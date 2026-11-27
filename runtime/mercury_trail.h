@@ -12,7 +12,7 @@
 #define MERCURY_TRAIL_H
 
 #include "mercury_conf.h"
-#include "mercury_memory.h"
+#include "mercury_memory_zones.h"
 
 #ifdef MR_USE_TRAIL
   #define MR_IF_USE_TRAIL(x) x
@@ -322,7 +322,7 @@ struct MR_TrailEntry_Struct {
 
     #if !defined(MR_USE_FIXED_SIZE_TRAIL)
         // A list of any previous trail zones.
-         extern MR_MemoryZones *MR_prev_trail_zones;
+        extern MR_MemoryZones *MR_prev_trail_zones;
     #endif
 
     // A pointer to the current top of the Mercury trail.

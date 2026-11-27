@@ -38,6 +38,7 @@
 
 #include "mercury_deep_copy.h"
 #include "mercury_layout_util.h"
+#include "mercury_memory_sizes.h"
 #include "mercury_agc_debug.h"
 
 ////////////////////////////////////////////////////////////////////////////

@@ -4,19 +4,48 @@
 // Copyright (C) 2014-2016, 2018, 2025-2026 The Mercury Team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
-// mercury_memory.h:
-// general memory-allocation related stuff for the Mercury runtime.
+// mercury_memory.h - general-purpose memory allocation for the runtime.
 //
-// This defines the different memory areas used by the Mercury runtime,
-// including the det & nondet stacks, the heap (and solutions heap),
-// and the fake_reg array for holding Mercury virtual registers.
-// It also provides interfaces for constructing new memory zones,
-// and for allocating (possibly shared) memory.
+// This module provides:
+//
+// - MR_malloc(), MR_NEW() and related functions and macros, which allocate
+//   memory that *is not* scanned by the garbage collector, and which abort
+//   the program instead of returning NULL when memory is exhausted;
+//
+// - MR_GC_malloc(), MR_GC_NEW() and related functions and macros,
+//   which allocate memory that *is* scanned by the Boehm collector,
+//   including their atomic and uncollectable variants.
+//
+// - support for finalizers and weak pointers with the Boehm collector.
+//
+// - attributed versions of the GC allocation functions and macros, which
+//   record the allocation site of each object in memory profiling grades,
+//   together with the builtin allocation site ids used by hand-written
+//   code;
+//
+// - MR_new_object_func() and MR_new_object_atomic_func(), which allocate
+//   objects on the Mercury heap on behalf of high-level C code;
+//
+// - MR_add_root(), which registers additional roots for accurate GC; and
+//
+// - a few utilities such as MR_copy_string().
+//
+// Related functionality is in other modules:
+//
+// - the sizes of the runtime's data areas, and the code that computes them,
+//   are in mercury_memory_sizes.h;
+//
+// - the memory zones that hold those data areas are managed by
+//   mercury_memory_zones.h;
+//
+// - overflows and memory access errors in those zones are handled by
+//   mercury_memory_handlers.h; and
+//
+// - the allocation of Mercury terms by generated code is done using
+//   the macros in mercury_heap.h.
 
 #ifndef MERCURY_MEMORY_H
 #define MERCURY_MEMORY_H
-
-#include "mercury_memory_zones.h"
 
 #include <stddef.h>     // for size_t
 
@@ -30,15 +59,6 @@
     #include "gc.h"     // for GC_FREE
   #endif
 #endif
-
-// MR_round_up(amount, align) returns `amount' rounded up to the nearest
-// alignment boundary. `align' must be a power of 2.
-
-#define MR_round_up(amount, align)  ((((amount) - 1) | ((align) - 1)) + 1)
-
-// For this function see the comments in mercury_memory.c.
-
-extern  void    MR_init_memory(void);
 
 ////////////////////////////////////////////////////////////////////////////
 
@@ -350,15 +370,6 @@ extern  void    *MR_new_object_atomic_func(size_t num_bytes,
 // using memory allocated with MR_malloc().
 
 extern char *MR_copy_string(const char *s);
-
-////////////////////////////////////////////////////////////////////////////
-
-// `MR_alloc_unit_bytes' is the size of the minimum unit of memory we
-// allocate (in bytes).
-// `MR_page_size_bytes' is the size of a single page of memory (in bytes).
-
-extern  size_t          MR_alloc_unit_bytes;
-extern  size_t          MR_page_size_bytes;
 
 ////////////////////////////////////////////////////////////////////////////
 

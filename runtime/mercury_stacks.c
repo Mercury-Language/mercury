@@ -35,6 +35,7 @@ ENDINIT
 #include "mercury_imp.h"
 #include "mercury_runtime_util.h"
 #include "mercury_memory_handlers.h"    // for MR_default_handler
+#include "mercury_memory_sizes.h"
 #include "mercury_context.h"
 
 #include <stdio.h>

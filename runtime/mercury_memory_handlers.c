@@ -47,6 +47,7 @@
 #endif
 
 #include "mercury_trace_base.h"
+#include "mercury_memory_sizes.h"
 #include "mercury_memory_zones.h"
 #include "mercury_memory_handlers.h"
 #include "mercury_threadscope.h"

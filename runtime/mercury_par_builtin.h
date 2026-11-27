@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 2009-2011 The University of Melbourne.
-// Copyright (C) 2014-2016, 2018 The Mercury team.
+// Copyright (C) 2014-2016, 2018, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 // This module contains the definitions of the primitive operations we use to
@@ -13,6 +13,7 @@
 #ifndef MERCURY_PAR_BUILTIN_H
 #define MERCURY_PAR_BUILTIN_H
 
+#include "mercury_memory_sizes.h"  // for MR_round_up.
 #include "mercury_context.h"
 #include "mercury_thread.h"
 #include "mercury_threadscope.h"

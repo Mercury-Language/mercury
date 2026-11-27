@@ -8,7 +8,7 @@
 // for managing the memory zones.
 //
 // The offset of each zone can be supplied to allow us to control how
-// they map onto direct mapped caches. The provided next_offset()
+// they map onto direct-mapped caches. The provided MR_next_offset()
 // function can be used to generate these offsets.
 //
 // We allocate a large arena, preferably aligned on a boundary that
@@ -57,6 +57,7 @@
 #endif
 
 #include "mercury_memory_handlers.h"
+#include "mercury_memory_sizes.h"
 #include "mercury_runtime_util.h"
 
 // This macro can be used to update a high water mark of a statistic.
@@ -417,11 +418,19 @@ MR_configure_redzone_size(MR_MemoryZone *zone, size_t new_redsize);
 static MR_MemoryZone    *MR_create_new_zone(size_t desired_size,
                             size_t redzone_size, size_t offset);
 
+// To reduce conflicts in the primary cache (which matter most with
+// direct-mapped caches), we try to make the first segment of each
+// memory area start at a different offset from a multiple of the primary
+// cache size, and at a different offset from the register array (MR_fake_reg).
+// MR_init_offsets() computes CACHE_SLICES - 1 such offsets, spaced evenly
+// across MR_pcache_size_bytes starting from the offset of the register
+// array, and MR_next_offset() hands them out in turn.
+//
 // We manage the handing out of offsets through the cache by computing
-// the offsets once and storing them in an array (in shared memory
-// if necessary). We then maintain a global counter used to index the array
-// which we increment (modulo the size of the array) after handing out
-// each offset.
+// the offsets once and storing them in an array shared by all engines.
+// We then maintain a global counter used to index the array which we
+// increment (modulo the size of the array) after handing out each offset.
+// In parallel grades, the increment is done atomically.
 //
 // We use this counter ONLY for the first segment of each memory area.
 // By the time we need a second, third etc segment in a memory area,
@@ -432,8 +441,6 @@ static MR_MemoryZone    *MR_create_new_zone(size_t desired_size,
 
 static  size_t          *offset_vector;
 static MR_THREADSAFE_VOLATILE MR_Integer offset_counter;
-extern  size_t          next_offset(void);
-
 static MR_THREADSAFE_VOLATILE MR_Unsigned zone_id_counter = 0;
 
 #if ! defined(MR_LL_PARALLEL_CONJ) && defined(MR_THREAD_SAFE)
@@ -593,7 +600,7 @@ get_zone_alloc_size(MR_MemoryZone *zone)
 #endif
 }
 
-// Successive calls to next_offset return offsets modulo the primary
+// Successive calls to MR_next_offset return offsets modulo the primary
 // cache size (carefully avoiding ever giving an offset that clashes
 // with fake_reg_array). This is used to give different memory zones
 // different starting points across the caches so that it is better utilized.

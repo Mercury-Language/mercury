@@ -4,31 +4,10 @@
 // Copyright (C) 2014-2016, 2018, 2025-2026 The Mercury Team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
-// This module defines the register array and data regions of the
-// execution algorithm.
-// They are defined together here to allow us to control how they map
-// onto direct mapped caches.
-// We allocate a large arena, preferably aligned on a boundary that
-// is a multiple of both the page size and the primary cache size.
+// mercury_memory.c - general-purpose memory allocation for the runtime.
 //
-// We then allocate the heap and the stacks in such a way that
-//
-//  the register array
-//  the bottom of the heap
-//  the bottom of the detstack
-//  the bottom of the nondetstack
-//
-// all start at different offsets from multiples of the primary cache size.
-// This should reduce cache conflicts (especially for small programs).
-//
-// If the operating system of the machine supports the mprotect syscall,
-// we also protect a chunk at the end of each area against access,
-// thus detecting area overflow.
-//
-// The code for handling the allocation and management of different
-// memory zones is in mercury_memory_zones.{c,h}.
-// The code for handling overflows and memory access errors in general
-// is in mercury_memory_handlers.{c,h}.
+// This module implements the memory allocation functions declared in
+// mercury_memory.h; see that file for their documentation.
 
 ////////////////////////////////////////////////////////////////////////////
 
@@ -65,71 +44,6 @@
 #include "mercury_trace_base.h"
 #include "mercury_memory_handlers.h"
 #include "mercury_wrapper.h" // For MR_compute_data_area_sizes().
-
-////////////////////////////////////////////////////////////////////////////
-
-// NOTE: getpagesize() is not officially supported on MinGW (there is no
-// declaration in the system headers), but one of the supporting libraries
-// used by GCC does define a symbol with that name. Consequently on MinGW,
-// we need to use GetSystemInfo() even though MR_HAVE_GETPAGESIZE is defined.
-
-#if defined(MR_HAVE_SYSCONF) && defined(_SC_PAGESIZE)
-  #define   getpagesize()   sysconf(_SC_PAGESIZE)
-#elif !defined(MR_HAVE_GETPAGESIZE) || defined(MR_MINGW)
-  #if defined(MR_WIN32_GETSYSTEMINFO)
-    #include "mercury_windows.h"
-
-    #define getpagesize() MR_win32_getpagesize()
-
-    // NOTE: we avoid naming the following getpagesize() since that name
-    // is already used on MinGW.
-
-    static size_t
-    MR_win32_getpagesize(void)
-    {
-        SYSTEM_INFO SysInfo;
-        GetSystemInfo(&SysInfo);
-        return (size_t) SysInfo.dwPageSize;
-    }
-  #else
-    #define getpagesize()   8192
-  #endif
-#endif
-
-////////////////////////////////////////////////////////////////////////////
-
-size_t      MR_alloc_unit_bytes;
-size_t      MR_page_size_bytes;
-
-void
-MR_init_memory(void)
-{
-    static MR_bool already_initialized = MR_FALSE;
-
-    if (already_initialized != MR_FALSE) {
-        return;
-    }
-
-    already_initialized = MR_TRUE;
-
-    // Compute MR_alloc_unit_bytes, the unit to which we round up the sizes of
-    // data areas, and then call MR_compute_data_area_sizes() to compute the
-    // "_bytes" version of each data area size. The comment on the data area
-    // size variables in mercury_wrapper.c describes the conversion and its
-    // exceptions.
-
-    MR_page_size_bytes = getpagesize();
-    MR_alloc_unit_bytes = MR_round_up(
-        MR_max(MR_page_size_bytes, MR_pcache_size_bytes), MR_page_size_bytes);
-
-    // Convert all the sizes from kilobytes to bytes and make sure
-    // (a) they are multiples of the page size, and
-    // (b) at least as big as the cache size.
-
-    MR_compute_data_area_sizes();
-    MR_init_zones();
-
-} // end MR_init_memory()
 
 ////////////////////////////////////////////////////////////////////////////
 

@@ -65,6 +65,7 @@ ENDINIT
 #endif
 
 #include "mercury_memory_handlers.h"
+#include "mercury_memory_sizes.h"
 #include "mercury_context.h"
 #include "mercury_engine.h"             // for `MR_memdebug'
 #include "mercury_threadscope.h"        // for data types and posting events

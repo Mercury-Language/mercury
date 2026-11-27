@@ -7,10 +7,12 @@
 // mercury_memory_zones.h
 //
 // This module defines a generic memory zone handler, which can be used for
-// stacks and heaps in the Mercury runtime. It provides functions for
+// stacks and heaps in the Mercury runtime. It also provides functions for
 // generating offsets so that different memory zones begin at different
-// offsets (improves performance with direct mapped caches). It also
-// handles the fake_reg array for holding Mercury virtual registers.
+// offsets (improves performance with direct-mapped caches).
+// (These offsets probably do not have any benefit with modern set-associative
+// caches, but the cost of the mechanism is very small, so there is no point
+// deleting it.)
 
 #ifndef MERCURY_MEMORY_ZONES_H
 #define MERCURY_MEMORY_ZONES_H

@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 1997-2000, 2006-2008, 2011 The University of Melbourne.
-// Copyright (C) 2015-2016, 2018 The Mercury team.
+// Copyright (C) 2015-2016, 2018, 2020, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 // mercury_trail.c - code for the Mercury trail.
@@ -12,6 +12,7 @@
 #include "mercury_trail.h"
 #include "mercury_memory.h"
 #include "mercury_memory_handlers.h"
+#include "mercury_memory_sizes.h"
 #include "mercury_misc.h"
 
 #ifdef MR_USE_TRAIL

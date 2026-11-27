@@ -55,6 +55,7 @@ ENDINIT
 #include    "mercury_deep_profiling.h"
 #include    "mercury_memory.h"          // for MR_copy_string()
 #include    "mercury_memory_handlers.h" // for MR_default_handler
+#include    "mercury_memory_sizes.h"
 #include    "mercury_runtime_util.h"    // for MR_get_program_basename()
 #include    "mercury_thread.h"          // for MR_debug_threads
 #include    "mercury_threadscope.h"
@@ -76,6 +77,7 @@ ENDINIT
 //   by mkinit.
 //
 // * The variable with the suffix "_bytes" gives the same size in bytes.
+//   That variable is declared in mercury_memory_sizes.h.
 //   It is zero until MR_compute_data_area_sizes() below computes it.
 //   Normally, MR_compute_data_area_sizes() multiplies the kilobyte value
 //   by 1024 and then rounds the result up to a multiple of
@@ -102,7 +104,7 @@ ENDINIT
 //     or the heap margin is at least as big as the heap, it is replaced
 //     by MR_alloc_unit_bytes. This applies to the heap, solutions heap,
 //     global heap, det stack, nondet stack and trail.
-//     (This part is done by MR_init_memory() in mercury_memory.c.)
+//     (This part is done by MR_init_memory() in mercury_memory_sizes.c.)
 //     (XXX Again, why?)
 //
 // Note that it is OK to allocate a large heap, since we will only touch
@@ -126,7 +128,6 @@ ENDINIT
 #else
   static size_t    MR_heap_size_kilobytes =  8192 * sizeof(MR_Word);
 #endif
-  size_t    MR_heap_size_bytes = 0;
 
 #ifdef MR_STACK_SEGMENTS
 static size_t      MR_detstack_size_kilobytes =    64 * sizeof(MR_Word);
@@ -137,33 +138,20 @@ static size_t      MR_nondetstack_size_kilobytes = 16 * sizeof(MR_Word);
 static size_t      MR_detstack_size_kilobytes =        4096 * sizeof(MR_Word);
 static size_t      MR_nondetstack_size_kilobytes =       64 * sizeof(MR_Word);
 static size_t      MR_small_detstack_size_kilobytes =   512 * sizeof(MR_Word);
-size_t             MR_small_detstack_size_bytes = 0;
 static size_t      MR_small_nondetstack_size_kilobytes =  8 * sizeof(MR_Word);
-size_t             MR_small_nondetstack_size_bytes = 0;
 #endif
-size_t      MR_detstack_size_bytes = 0;
-size_t      MR_nondetstack_size_bytes = 0;
 
 static size_t      MR_solutions_heap_size_kilobytes =  256 * sizeof(MR_Word);
-size_t             MR_solutions_heap_size_bytes = 0;
 static size_t      MR_global_heap_size_kilobytes =     256 * sizeof(MR_Word);
-size_t             MR_global_heap_size_bytes = 0;
 static size_t      MR_debug_heap_size_kilobytes =     1024 * sizeof(MR_Word);
-size_t             MR_debug_heap_size_bytes = 0;
 
 static size_t      MR_genstack_size_kilobytes =          8 * sizeof(MR_Word);
-size_t             MR_genstack_size_bytes = 0;
 static size_t      MR_cutstack_size_kilobytes =          8 * sizeof(MR_Word);
-size_t             MR_cutstack_size_bytes = 0;
 static size_t      MR_pnegstack_size_kilobytes =         8 * sizeof(MR_Word);
-size_t             MR_pnegstack_size_bytes = 0;
 static size_t      MR_gen_detstack_size_kilobytes =     16 * sizeof(MR_Word);
-size_t             MR_gen_detstack_size_bytes = 0;
 static size_t      MR_gen_nondetstack_size_kilobytes =  16 * sizeof(MR_Word);
-size_t             MR_gen_nondetstack_size_bytes = 0;
 
 static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
-size_t             MR_trail_size_bytes = 0;
 
 // Sizes of the redzones at the end of data areas.
 //
@@ -188,78 +176,35 @@ size_t             MR_trail_size_bytes = 0;
 #else
   static size_t        MR_heap_zone_size_kilobytes = 4 * sizeof(MR_Word);
 #endif
-size_t      MR_heap_zone_size_bytes = 0;
 
 #ifdef MR_STACK_SEGMENTS
 // We don't use redzones with stack segments.
-static size_t      MR_detstack_zone_size_kilobytes =     0;
-static size_t      MR_nondetstack_zone_size_kilobytes =  0;
+static size_t   MR_detstack_zone_size_kilobytes =     0;
+static size_t   MR_nondetstack_zone_size_kilobytes =  0;
 #else
-static size_t      MR_detstack_zone_size_kilobytes =     4 * sizeof(MR_Word);
-static size_t      MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
+static size_t   MR_detstack_zone_size_kilobytes =     4 * sizeof(MR_Word);
+static size_t   MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
 #endif
-size_t      MR_detstack_zone_size_bytes = 0;
-size_t      MR_nondetstack_zone_size_bytes = 0;
 
-static size_t   MR_solutions_heap_zone_size_kilobytes = 4 * sizeof(MR_Word);
-size_t          MR_solutions_heap_zone_size_bytes = 0;
-static size_t   MR_global_heap_zone_size_kilobytes =    4 * sizeof(MR_Word);
-size_t          MR_global_heap_zone_size_bytes = 0;
-static size_t   MR_debug_heap_zone_size_kilobytes =     4 * sizeof(MR_Word);
-size_t          MR_debug_heap_zone_size_bytes = 0;
+static size_t   MR_solutions_heap_zone_size_kilobytes =  4 * sizeof(MR_Word);
+static size_t   MR_global_heap_zone_size_kilobytes =     4 * sizeof(MR_Word);
+static size_t   MR_debug_heap_zone_size_kilobytes =      4 * sizeof(MR_Word);
 
 static size_t   MR_genstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
-size_t          MR_genstack_zone_size_bytes = 0;
 static size_t   MR_cutstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
-size_t          MR_cutstack_zone_size_bytes = 0;
 static size_t   MR_pnegstack_zone_size_kilobytes =       4 * sizeof(MR_Word);
-size_t          MR_pnegstack_zone_size_bytes = 0;
 static size_t   MR_gen_detstack_zone_size_kilobytes =    4 * sizeof(MR_Word);
-size_t          MR_gen_detstack_zone_size_bytes = 0;
 static size_t   MR_gen_nondetstack_zone_size_kilobytes = 4 * sizeof(MR_Word);
-size_t          MR_gen_nondetstack_zone_size_bytes = 0;
 
 // XXX FIXME the initial trail segment is being created with a redzone, but
 // subsequent segments do not have one.
-static size_t      MR_trail_zone_size_kilobytes =         4 * sizeof(MR_Word);
-size_t             MR_trail_zone_size_bytes = 0;
-
-double      MR_heap_expansion_factor = 2.0;
-
-// MR_heap_margin_size_bytes is used for accurate GC with the MLDS->C back-end.
-// It is used to decide when to actually do a garbage collection.
-// At each call to MR_GC_check(), which is normally done before
-// each allocation, we check whether there is less than this
-// amount of heap space still available, and if not, we call
-// MR_garbage_collect().
-//
-// XXX Actually, this variable is only used to set the initial value
-// of heap_zone->gc_threshold.
-// The collector recomputes heap_zone->gc_threshold automatically at
-// the end of each collection.
+static size_t   MR_trail_zone_size_kilobytes =           4 * sizeof(MR_Word);
 
 #ifdef MR_DEBUG_AGC_SMALL_HEAP
   static size_t    MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
 #else
   static size_t    MR_heap_margin_size_kilobytes = 7 * 1024 * sizeof(MR_Word);
 #endif
-size_t      MR_heap_margin_size_bytes = 0;
-
-// When we use stack segments, we reserve the last MR_stack_margin_size_words
-// words of each stack segment for leaf procedures. This way, leaf procedures
-// that do not need this much stack space can allocate their stack space
-// *without* incurring the cost of a test.
-//
-// MR_stack_margin_size_words is never consulted directly; instead, its value
-// is used to set the MR_zone_extend_threshold field in a stack's memory zone.
-//
-// The value of MR_stack_margin_size_words should always match the value of
-// max_leaf_stack_frame_size in compiler/llds_out_instr.m.
-
-size_t      MR_stack_margin_size_words = 32;
-
-// Primary cache size to optimize for, in bytes.
-size_t      MR_pcache_size_bytes = 8192;
 
 // Limits on the number of contexts we can create for parallel execution.
 // These allow 64MB of det stacks regardless of which grade is being used.
