@@ -92,7 +92,7 @@ ENDINIT
 //
 //   - In conservative GC grades, all the heap-related sizes (the heaps,
 //     their redzones, and the heap margin) are set to zero, since the
-//     Boehm ccollector manages the heap.
+//     Boehm collector manages the heap.
 //
 //   - The sizes of data areas that the current grade does not use
 //     (the generator, cut and pneg stacks outside minimal model stack copy
@@ -151,7 +151,9 @@ static size_t      MR_pnegstack_size_kilobytes =         8 * sizeof(MR_Word);
 static size_t      MR_gen_detstack_size_kilobytes =     16 * sizeof(MR_Word);
 static size_t      MR_gen_nondetstack_size_kilobytes =  16 * sizeof(MR_Word);
 
+#ifdef MR_USE_TRAIL
 static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
+#endif
 
 // Sizes of the redzones at the end of data areas.
 //
@@ -196,9 +198,14 @@ static size_t   MR_pnegstack_zone_size_kilobytes =       4 * sizeof(MR_Word);
 static size_t   MR_gen_detstack_zone_size_kilobytes =    4 * sizeof(MR_Word);
 static size_t   MR_gen_nondetstack_zone_size_kilobytes = 4 * sizeof(MR_Word);
 
-// XXX FIXME the initial trail segment is being created with a redzone, but
-// subsequent segments do not have one.
-static size_t   MR_trail_zone_size_kilobytes =           4 * sizeof(MR_Word);
+#ifdef MR_USE_TRAIL
+  #ifdef MR_USE_FIXED_SIZE_TRAIL
+    static size_t   MR_trail_zone_size_kilobytes = 4 * sizeof(MR_Word);
+  #else
+    // We do not use redzones with trail segments by default.
+    static size_t   MR_trail_zone_size_kilobytes = 0;
+  #endif
+#endif
 
 #ifdef MR_DEBUG_AGC_SMALL_HEAP
   static size_t    MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
@@ -1543,7 +1550,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                #if defined(MR_USE_FIXED_SIZE_TRAIL)
+                #if defined(MR_USE_TRAIL) && defined(MR_USE_FIXED_SIZE_TRAIL)
                     MR_trail_size_kilobytes = size;
                 #endif
                 break;
@@ -1553,7 +1560,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                #if defined(MR_USE_FIXED_SIZE_TRAIL)
+                #if defined(MR_USE_TRAIL) && defined(MR_USE_FIXED_SIZE_TRAIL)
                     MR_trail_size_kilobytes = size * sizeof(MR_Word);
                 #endif
                 break;
@@ -1563,7 +1570,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                #if !defined(MR_USE_FIXED_SIZE_TRAIL)
+                #if defined(MR_USE_TRAIL) && !defined(MR_USE_FIXED_SIZE_TRAIL)
                     MR_trail_size_kilobytes = size;
                 #endif
                 break;
@@ -1573,7 +1580,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                #if !defined(MR_USE_FIXED_SIZE_TRAIL)
+                #if defined(MR_USE_TRAIL) && !defined(MR_USE_FIXED_SIZE_TRAIL)
                     MR_trail_size_kilobytes = size * sizeof(MR_Word);
                 #endif
                 break;
@@ -1646,16 +1653,18 @@ MR_process_options(int argc, char **argv)
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
                     MR_usage();
                 }
-
-                MR_trail_zone_size_kilobytes = size;
+                #if defined(MR_USE_TRAIL)
+                    MR_trail_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_TRAIL_REDZONE_SIZE_KWORDS:
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
                     MR_usage();
                 }
-
-                MR_trail_zone_size_kilobytes = size * sizeof(MR_Word);
+                #if defined(MR_USE_TRAIL)
+                    MR_trail_zone_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_HEAP_MARGIN_SIZE:
@@ -2504,12 +2513,9 @@ MR_compute_data_area_sizes(void)
     MR_gen_nondetstack_zone_size_bytes = 0;
 #endif
 
-#ifdef  MR_USE_TRAIL
+#ifdef MR_USE_TRAIL
     set_bytes_from_kilobytes(MR_trail_size);
     set_bytes_from_kilobytes(MR_trail_zone_size);
-#else
-    MR_trail_size_bytes        = 0;
-    MR_trail_zone_size_bytes   = 0;
 #endif
 
 #undef set_bytes_from_kilobytes

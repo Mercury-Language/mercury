@@ -216,10 +216,12 @@ MR_new_trail_segment(void)
 
     old_trail_ptr = MR_trail_ptr;
 
-    // We perform explicit overflow checks so redzones just waste space.
+    // We perform explicit overflow checks, so by default trail segments have
+    // no redzone (see MR_trail_zone_size_kilobytes in mercury_wrapper.c); we
+    // use the same settings here as for the first trail segment.
 
     new_zone = MR_create_or_reuse_zone("trail_segment", MR_trail_size_bytes,
-        0, 0, MR_default_handler);
+        0, MR_trail_zone_size_bytes, MR_default_handler);
 
     list = MR_GC_malloc_uncollectable_attrib(sizeof(MR_MemoryZones),
         MR_ALLOC_SITE_RUNTIME);

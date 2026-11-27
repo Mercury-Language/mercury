@@ -62,7 +62,9 @@ size_t      MR_gen_detstack_size_bytes;
 size_t      MR_gen_nondetstack_size_bytes;
 
 // Size of the data areas used by the trail.
+#ifdef MR_USE_TRAIL
 size_t      MR_trail_size_bytes;
+#endif
 
 // Sizes of the redzones at the end of data areas.
 size_t      MR_detstack_zone_size_bytes;
@@ -79,7 +81,9 @@ size_t      MR_pnegstack_zone_size_bytes;
 size_t      MR_gen_detstack_zone_size_bytes;
 size_t      MR_gen_nondetstack_zone_size_bytes;
 
+#ifdef MR_USE_TRAIL
 size_t      MR_trail_zone_size_bytes;
+#endif
 
 // Parameters related to accurate garbage collection.
 size_t      MR_heap_margin_size_bytes;

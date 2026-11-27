@@ -85,7 +85,9 @@ extern size_t       MR_gen_detstack_size_bytes;
 extern size_t       MR_gen_nondetstack_size_bytes;
 
 // Size of the data areas used by the trail.
+#ifdef MR_USE_TRAIL
 extern size_t       MR_trail_size_bytes;
+#endif
 
 // Sizes of the redzones at the end of data areas.
 extern size_t       MR_detstack_zone_size_bytes;
@@ -102,7 +104,9 @@ extern size_t       MR_pnegstack_zone_size_bytes;
 extern size_t       MR_gen_detstack_zone_size_bytes;
 extern size_t       MR_gen_nondetstack_zone_size_bytes;
 
+#ifdef MR_USE_TRAIL
 extern size_t       MR_trail_zone_size_bytes;
+#endif
 
 // MR_heap_margin_size_bytes is used for accurate GC with the MLDS->C back-end.
 // It is used to decide when to actually do a garbage collection.
