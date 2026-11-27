@@ -220,8 +220,8 @@ extern int      MR_protect_pages(void *addr, size_t size, int prot_flags);
 
 extern void     MR_init_zones(void);
 
-// MR_create_zone(Name, Id, Size, Offset, RedZoneSize, FaultHandler)
-// allocates a new memory zone with name Name, and number Id, size Size
+// MR_create_or_reuse_zone(Name, Size, Offset, RedZoneSize, FaultHandler)
+// allocates a new memory zone with name Name, size Size
 // (in bytes - which gets rounded up to the nearest multiple of the page size),
 // an offset Offset from the page boundary at which to start using the
 // memory region (used to help avoid beating the cache), the amount Redzone
@@ -235,8 +235,8 @@ extern void     MR_init_zones(void);
 // name, redzone and handler.
 
 extern MR_MemoryZone    *MR_create_or_reuse_zone(const char *name,
-                            size_t size, size_t offset, size_t redsize,
-                            MR_ZoneHandler *handler);
+                            size_t size, size_t offset,
+                            size_t redzone_size, MR_ZoneHandler *handler);
 
 extern void             MR_release_zone(MR_MemoryZone *zone);
 
