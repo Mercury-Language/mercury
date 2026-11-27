@@ -47,8 +47,9 @@
 // specify memory areas that can be independently protected.
 extern size_t       MR_page_size_bytes;
 
-// MR_pcache_size_bytes is the size of the primary cache.
-extern size_t       MR_pcache_size_bytes;
+// MR_primary_cache_size_bytes is the size of the primary (i.e. level 1)
+// cache.
+extern size_t       MR_primary_cache_size_bytes;
 
 // MR_alloc_unit_bytes is the granularity we use when sizing memory zones:
 // it is the page size, rounded up to a multiple of the page size that is at
@@ -144,7 +145,7 @@ extern size_t       MR_stack_margin_size_words;
 // - sets MR_page_size_bytes to the system's page size;
 //
 // - sets MR_alloc_unit_bytes, the granularity used when sizing zones,
-//   from the page size and MR_pcache_size_bytes;
+//   from the page size and MR_primary_cache_size_bytes;
 //
 // - calls MR_compute_data_area_sizes() to set the "_bytes" size variables
 //   above from the sizes given by the runtime options; and
@@ -158,7 +159,7 @@ extern size_t       MR_stack_margin_size_words;
 // It must be called during startup, while the program is still single
 // threaded:
 // - after the runtime options have been processed (since it uses
-//   the sizes they specify, and MR_pcache_size_bytes);
+//   the sizes they specify, and MR_primary_cache_size_bytes);
 // - after the garbage collector (if any) has been initialized (since
 //   MR_init_zones() can allocate GC memory); and
 // - before any memory zone is created.

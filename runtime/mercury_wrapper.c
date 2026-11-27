@@ -2136,7 +2136,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_pcache_size_bytes = size * 1024;
+                MR_primary_cache_size_bytes = size * 1024;
                 break;
 
             case 'd':

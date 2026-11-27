@@ -27,9 +27,8 @@
 
 size_t      MR_page_size_bytes;
 
-// Here, "pcache" means "primary cache" (i.e. the level 1 cache).
 // 8kb is a very old guess.
-size_t      MR_pcache_size_bytes = 8192;
+size_t      MR_primary_cache_size_bytes = 8192;
 size_t      MR_alloc_unit_bytes;
 
 ////////////////////////////////////////////////////////////////////////////
@@ -143,7 +142,8 @@ MR_init_memory(void)
 
     MR_page_size_bytes = getpagesize();
     MR_alloc_unit_bytes = MR_round_up(
-        MR_max(MR_page_size_bytes, MR_pcache_size_bytes), MR_page_size_bytes);
+        MR_max(MR_page_size_bytes, MR_primary_cache_size_bytes),
+        MR_page_size_bytes);
 
     // Convert all the sizes from kilobytes to bytes and make sure
     // (a) they are multiples of the page size, and

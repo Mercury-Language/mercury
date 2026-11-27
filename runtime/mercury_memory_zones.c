@@ -419,11 +419,11 @@ static MR_MemoryZone    *MR_create_new_zone(size_t desired_size,
                             size_t redzone_size, size_t offset);
 
 // To reduce conflicts in the primary cache (which matter most with
-// direct-mapped caches), we try to make the first segment of each
-// memory area start at a different offset from a multiple of the primary
-// cache size, and at a different offset from the register array (MR_fake_reg).
+// direct-mapped caches), we try to make the first segment of each memory area
+// start at a different offset from a multiple of the primary cache size, and
+// at a different offset from the register array (MR_fake_reg).
 // MR_init_offsets() computes CACHE_SLICES - 1 such offsets, spaced evenly
-// across MR_pcache_size_bytes starting from the offset of the register
+// across MR_primary_cache_size_bytes starting from the offset of the register
 // array, and MR_next_offset() hands them out in turn.
 //
 // We manage the handing out of offsets through the cache by computing
@@ -501,12 +501,12 @@ MR_init_offsets(void)
     offset_vector = MR_GC_NEW_ARRAY_ATTRIB(size_t, CACHE_SLICES - 1,
         MR_ALLOC_SITE_RUNTIME);
 
-    fake_reg_offset = (MR_Unsigned) MR_fake_reg % MR_pcache_size_bytes;
+    fake_reg_offset = (MR_Unsigned) MR_fake_reg % MR_primary_cache_size_bytes;
 
     for (int i = 0; i < CACHE_SLICES - 1; i++) {
         offset_vector[i] =
-            (fake_reg_offset + MR_pcache_size_bytes * i / CACHE_SLICES)
-            % MR_pcache_size_bytes;
+            (fake_reg_offset + MR_primary_cache_size_bytes * i / CACHE_SLICES)
+            % MR_primary_cache_size_bytes;
     }
 }
 
@@ -1420,8 +1420,8 @@ MR_debug_memory(FILE *fp)
     MR_MemoryZone   *zone;
 
     fprintf(fp, "\n");
-    fprintf(fp, "pcache_size  = %zu (0x%zx)\n", MR_pcache_size_bytes,
-        MR_pcache_size_bytes);
+    fprintf(fp, "primary_cache_size = %zu (0x%zx)\n", MR_primary_cache_size_bytes,
+        MR_primary_cache_size_bytes);
     fprintf(fp, "page_size    = %zu (0x%zx)\n", MR_page_size_bytes, MR_page_size_bytes);
     fprintf(fp, "alloc_unit   = %zu (0x%zx)\n", MR_alloc_unit_bytes, MR_alloc_unit_bytes);
 
