@@ -85,11 +85,20 @@ size_t      MR_trail_zone_size_bytes;
 #endif
 
 // Parameters related to accurate garbage collection.
+
+#if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
 size_t      MR_heap_margin_size_bytes;
+#endif
+
+#if defined(MR_NATIVE_GC)
 double      MR_heap_expansion_factor = 2.0;
+#endif
 
 // Parameters related to stack segments.
+
+#if defined(MR_STACK_SEGMENTS)
 size_t      MR_stack_margin_size_words = 32;
+#endif
 
 ////////////////////////////////////////////////////////////////////////////
 

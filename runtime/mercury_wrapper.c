@@ -207,10 +207,12 @@ static size_t   MR_gen_nondetstack_zone_size_kilobytes = 4 * sizeof(MR_Word);
   #endif
 #endif
 
-#ifdef MR_DEBUG_AGC_SMALL_HEAP
-  static size_t    MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
-#else
-  static size_t    MR_heap_margin_size_kilobytes = 7 * 1024 * sizeof(MR_Word);
+#if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
+  #ifdef MR_DEBUG_AGC_SMALL_HEAP
+    static size_t    MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
+  #else
+    static size_t    MR_heap_margin_size_kilobytes = 7 * 1024 * sizeof(MR_Word);
+  #endif
 #endif
 
 // Limits on the number of contexts we can create for parallel execution.
@@ -1672,7 +1674,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_margin_size_kilobytes = size;
+                #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
+                    MR_heap_margin_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_HEAP_MARGIN_SIZE_KWORDS:
@@ -1680,14 +1684,22 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_margin_size_kilobytes = size * sizeof(MR_Word);
+                #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
+                    MR_heap_margin_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
-            case MR_HEAP_EXPANSION_FACTOR:
-                if (sscanf(MR_optarg, "%lf", &MR_heap_expansion_factor) != 1) {
+            case MR_HEAP_EXPANSION_FACTOR: {
+                double factor;
+                if (sscanf(MR_optarg, "%lf", &factor) != 1) {
                     MR_usage();
                 }
+
+                #if defined(MR_NATIVE_GC)
+                    MR_heap_expansion_factor = factor;
+                #endif
                 break;
+            }
 
             case MR_GENSTACK_SIZE:
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
@@ -2462,7 +2474,6 @@ MR_compute_data_area_sizes(void)
     MR_global_heap_zone_size_bytes    = 0;
     MR_debug_heap_size_bytes          = 0;
     MR_debug_heap_zone_size_bytes     = 0;
-    MR_heap_margin_size_bytes         = 0;
 #else
     set_bytes_from_kilobytes(MR_heap_size);
     set_bytes_from_kilobytes(MR_heap_zone_size);
@@ -2472,6 +2483,8 @@ MR_compute_data_area_sizes(void)
     set_bytes_from_kilobytes(MR_global_heap_zone_size);
     set_bytes_from_kilobytes(MR_debug_heap_size);
     set_bytes_from_kilobytes(MR_debug_heap_zone_size);
+#endif
+#if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
     // Note that there is no need for the heap margin to be rounded up.
     MR_heap_margin_size_bytes = MR_heap_margin_size_kilobytes * 1024;
 #endif
@@ -2521,7 +2534,7 @@ MR_compute_data_area_sizes(void)
 #undef set_bytes_from_kilobytes
 
     // If the zone sizes were set to something too big, then
-    // set them to a single unit.
+    // set them to a single allocation unit.
 
 #ifndef MR_CONSERVATIVE_GC
     if (MR_heap_zone_size_bytes >= MR_heap_size_bytes) {
@@ -2533,10 +2546,12 @@ MR_compute_data_area_sizes(void)
     if (MR_global_heap_zone_size_bytes >= MR_global_heap_size_bytes) {
         MR_global_heap_zone_size_bytes = MR_alloc_unit_bytes;
     }
-    if (MR_heap_margin_size_bytes >= MR_heap_size_bytes) {
-        MR_heap_margin_size_bytes = MR_alloc_unit_bytes;
-    }
-#endif
+    #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
+        if (MR_heap_margin_size_bytes >= MR_heap_size_bytes) {
+            MR_heap_margin_size_bytes = MR_alloc_unit_bytes;
+        }
+    #endif // MR_NATIVE_GC && MR_HIGHLEVEL_CODE
+#endif // ! MR_CONSERVATIVE_GC
 
     if (MR_detstack_zone_size_bytes >= MR_detstack_size_bytes) {
         MR_detstack_zone_size_bytes = MR_alloc_unit_bytes;
@@ -2552,10 +2567,12 @@ MR_compute_data_area_sizes(void)
     }
 #endif
 
+#if defined(MR_STACK_SEGMENTS)
     if ((MR_stack_margin_size_words * sizeof(MR_Word)) >= MR_detstack_size_bytes) {
         MR_fatal_error(
         "MR_compute_data_area_sizes: stack margin size far too big");
     }
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////////////

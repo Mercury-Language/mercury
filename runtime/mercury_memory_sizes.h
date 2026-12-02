@@ -109,6 +109,7 @@ extern size_t       MR_gen_nondetstack_zone_size_bytes;
 extern size_t       MR_trail_zone_size_bytes;
 #endif
 
+#if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
 // MR_heap_margin_size_bytes is used for accurate GC with the MLDS->C back-end.
 // It is used to decide when to actually do a garbage collection.
 // At each call to MR_GC_check(), which is normally done before
@@ -121,10 +122,17 @@ extern size_t       MR_trail_zone_size_bytes;
 // The collector recomputes heap_zone->gc_threshold automatically at
 // the end of each collection.
 extern size_t       MR_heap_margin_size_bytes;
+#endif // MR_NATIVE_GC && MR_HIGHLEVEL_CODE
 
-// Heap expansion factor for accurate GC (see mercury_accurate_gc.c).
+#if defined(MR_NATIVE_GC)
+// After each collection, both the LLDS and MLDS versions of the accurate
+// collector let the heap grow to MR_heap_expansion_factor times the amount
+// of heap still in use (but never less than the previous limit) before the
+// next collection. (See mercury_accurate_gc.c.)
 extern double       MR_heap_expansion_factor;
+#endif
 
+#if defined(MR_STACK_SEGMENTS)
 // When we use stack segments, we reserve the last MR_stack_margin_size_words
 // words of each stack segment for leaf procedures. This way, leaf procedures
 // that do not need this much stack space can allocate their stack space
@@ -136,6 +144,7 @@ extern double       MR_heap_expansion_factor;
 // The value of MR_stack_margin_size_words should always match the value of
 // max_leaf_stack_frame_size in compiler/llds_out_instr.m.
 extern size_t       MR_stack_margin_size_words;
+#endif // MR_STACK_SEGMENTS
 
 ////////////////////////////////////////////////////////////////////////////
 
