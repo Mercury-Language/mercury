@@ -123,12 +123,6 @@ ENDINIT
 // MR_heap_zone_size_kilobytes and/or the MR_heap_margin_size_kilobytes,
 // which are defined below.
 
-#ifdef MR_DEBUG_AGC_SMALL_HEAP
-  static size_t    MR_heap_size_kilobytes =    13 * sizeof(MR_Word);
-#else
-  static size_t    MR_heap_size_kilobytes =  8192 * sizeof(MR_Word);
-#endif
-
 #ifdef MR_STACK_SEGMENTS
 static size_t      MR_detstack_size_kilobytes =    64 * sizeof(MR_Word);
 static size_t      MR_nondetstack_size_kilobytes = 16 * sizeof(MR_Word);
@@ -141,9 +135,20 @@ static size_t      MR_small_detstack_size_kilobytes =   512 * sizeof(MR_Word);
 static size_t      MR_small_nondetstack_size_kilobytes =  8 * sizeof(MR_Word);
 #endif
 
-static size_t      MR_solutions_heap_size_kilobytes =  256 * sizeof(MR_Word);
-static size_t      MR_global_heap_size_kilobytes =     256 * sizeof(MR_Word);
-static size_t      MR_debug_heap_size_kilobytes =     1024 * sizeof(MR_Word);
+#ifndef MR_CONSERVATIVE_GC
+  #ifdef MR_DEBUG_AGC_SMALL_HEAP
+    static size_t    MR_heap_size_kilobytes =    13 * sizeof(MR_Word);
+  #else
+    static size_t    MR_heap_size_kilobytes =  8192 * sizeof(MR_Word);
+  #endif
+  #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+    static size_t    MR_solutions_heap_size_kilobytes = 256 * sizeof(MR_Word);
+    static size_t    MR_global_heap_size_kilobytes =    256 * sizeof(MR_Word);
+  #endif
+  #if !defined(MR_HIGHLEVEL_CODE) && defined(MR_NATIVE_GC)
+    static size_t    MR_debug_heap_size_kilobytes =  1024 * sizeof(MR_Word);
+  #endif
+#endif // ! MR_CONSERVATIVE_GC
 
 static size_t      MR_genstack_size_kilobytes =          8 * sizeof(MR_Word);
 static size_t      MR_cutstack_size_kilobytes =          8 * sizeof(MR_Word);
@@ -156,28 +161,6 @@ static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
 #endif
 
 // Sizes of the redzones at the end of data areas.
-//
-// For accurate GC, although we start out with a big heap (32 Mb on 32-bit
-// architectures -- see above), we don't want to touch all of it unless we
-// really need to. So with accurate GC in LLDS grades, we start out with
-// a 28 Mb redzone, leaving an active heap size of 4Mb. The collector
-// should (XXX it currently doesn't) resize this redzone automatically at
-// the end of each collection.
-//
-// For MLDS grades, we don't use redzones to schedule GC;
-// instead GCs are scheduled, based on MR_heap_margin_size_bytes (see below),
-// by explicit calls to MR_GC_check()
-
-#if defined(MR_NATIVE_GC) && !defined(MR_HIGHLEVEL_CODE)
-  #ifdef MR_DEBUG_AGC_SMALL_HEAP
-    static size_t      MR_heap_zone_size_kilobytes = 8 * sizeof(MR_Word);
-  #else
-    static size_t      MR_heap_zone_size_kilobytes =
-                            (4 + 7 * 1024) * sizeof(MR_Word);
-  #endif
-#else
-  static size_t        MR_heap_zone_size_kilobytes = 4 * sizeof(MR_Word);
-#endif
 
 #ifdef MR_STACK_SEGMENTS
 // We don't use redzones with stack segments.
@@ -188,9 +171,37 @@ static size_t   MR_detstack_zone_size_kilobytes =     4 * sizeof(MR_Word);
 static size_t   MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
 #endif
 
-static size_t   MR_solutions_heap_zone_size_kilobytes =  4 * sizeof(MR_Word);
-static size_t   MR_global_heap_zone_size_kilobytes =     4 * sizeof(MR_Word);
-static size_t   MR_debug_heap_zone_size_kilobytes =      4 * sizeof(MR_Word);
+#ifndef MR_CONSERVATIVE_GC
+
+  // For accurate GC, although we start out with a big heap (32 Mb on 32-bit
+  // architectures -- see above), we don't want to touch all of it unless we
+  // really need to. So with accurate GC in LLDS grades, we start out with
+  // a 28 Mb redzone, leaving an active heap size of 4Mb. The collector
+  // should (XXX it currently doesn't) resize this redzone automatically at
+  // the end of each collection.
+  //
+  // For MLDS grades, we don't use redzones to schedule GC;
+  // instead GCs are scheduled, based on MR_heap_margin_size_bytes (see below),
+  // by explicit calls to MR_GC_check()
+  #if defined(MR_NATIVE_GC) && !defined(MR_HIGHLEVEL_CODE)
+    #ifdef MR_DEBUG_AGC_SMALL_HEAP
+      static size_t      MR_heap_zone_size_kilobytes = 8 * sizeof(MR_Word);
+    #else
+      static size_t      MR_heap_zone_size_kilobytes =
+                            (4 + 7 * 1024) * sizeof(MR_Word);
+    #endif // MR_DEBUG_AGC_SMALL_HEAP
+  #else
+    static size_t        MR_heap_zone_size_kilobytes = 4 * sizeof(MR_Word);
+  #endif // ! MR_NATIVE_GC || MR_HIGHLEVEL_CODE
+
+  #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+    static size_t MR_solutions_heap_zone_size_kilobytes = 4 * sizeof(MR_Word);
+    static size_t MR_global_heap_zone_size_kilobytes =    4 * sizeof(MR_Word);
+  #endif
+  #if !defined(MR_HIGHLEVEL_CODE) && defined(MR_NATIVE_GC)
+    static size_t MR_debug_heap_zone_size_kilobytes =     4 * sizeof(MR_Word);
+  #endif
+#endif // ! MR_CONSERVATIVE_GC
 
 static size_t   MR_genstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
 static size_t   MR_cutstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
@@ -1449,7 +1460,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_size_kilobytes = size;
+                #ifndef MR_CONSERVATIVE_GC
+                    MR_heap_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_HEAP_SIZE_KWORDS:
@@ -1457,7 +1470,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_CONSERVATIVE_GC
+                    MR_heap_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_DETSTACK_SIZE:
@@ -1536,7 +1551,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_solutions_heap_size_kilobytes = size;
+                #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+                    MR_solutions_heap_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_SOLUTIONS_HEAP_SIZE_KWORDS:
@@ -1544,7 +1561,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_solutions_heap_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+                    MR_solutions_heap_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_TRAIL_SIZE:
@@ -1592,7 +1611,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_zone_size_kilobytes = size;
+                #ifndef MR_CONSERVATIVE_GC
+                    MR_heap_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_HEAP_REDZONE_SIZE_KWORDS:
@@ -1600,7 +1621,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_heap_zone_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_CONSERVATIVE_GC
+                    MR_heap_zone_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_DETSTACK_REDZONE_SIZE:
@@ -1640,7 +1663,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_solutions_heap_zone_size_kilobytes = size;
+                #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+                    MR_solutions_heap_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_SOLUTIONS_HEAP_REDZONE_SIZE_KWORDS:
@@ -1648,13 +1673,17 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_solutions_heap_zone_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+                    MR_solutions_heap_zone_size_kilobytes =
+                        size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_TRAIL_REDZONE_SIZE:
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
                     MR_usage();
                 }
+
                 #if defined(MR_USE_TRAIL)
                     MR_trail_zone_size_kilobytes = size;
                 #endif
@@ -1664,6 +1693,7 @@ MR_process_options(int argc, char **argv)
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
                     MR_usage();
                 }
+
                 #if defined(MR_USE_TRAIL)
                     MR_trail_zone_size_kilobytes = size * sizeof(MR_Word);
                 #endif
@@ -2465,25 +2495,21 @@ MR_compute_data_area_sizes(void)
                 MR_round_up(base##_kilobytes * 1024, MR_alloc_unit_bytes);  \
         } while (0)
 
-#ifdef MR_CONSERVATIVE_GC
-    MR_heap_size_bytes                = 0;
-    MR_heap_zone_size_bytes           = 0;
-    MR_solutions_heap_size_bytes      = 0;
-    MR_solutions_heap_zone_size_bytes = 0;
-    MR_global_heap_size_bytes         = 0;
-    MR_global_heap_zone_size_bytes    = 0;
-    MR_debug_heap_size_bytes          = 0;
-    MR_debug_heap_zone_size_bytes     = 0;
-#else
+#ifndef MR_CONSERVATIVE_GC
     set_bytes_from_kilobytes(MR_heap_size);
     set_bytes_from_kilobytes(MR_heap_zone_size);
-    set_bytes_from_kilobytes(MR_solutions_heap_size);
-    set_bytes_from_kilobytes(MR_solutions_heap_zone_size);
-    set_bytes_from_kilobytes(MR_global_heap_size);
-    set_bytes_from_kilobytes(MR_global_heap_zone_size);
-    set_bytes_from_kilobytes(MR_debug_heap_size);
-    set_bytes_from_kilobytes(MR_debug_heap_zone_size);
-#endif
+    #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+        set_bytes_from_kilobytes(MR_solutions_heap_size);
+        set_bytes_from_kilobytes(MR_solutions_heap_zone_size);
+        set_bytes_from_kilobytes(MR_global_heap_size);
+        set_bytes_from_kilobytes(MR_global_heap_zone_size);
+    #endif
+    #if !defined(MR_HIGHLEVEL_CODE) && defined(MR_NATIVE_GC)
+        set_bytes_from_kilobytes(MR_debug_heap_size);
+        set_bytes_from_kilobytes(MR_debug_heap_zone_size);
+    #endif
+#endif // ! MR_CONSERVATIVE_GC
+
 #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
     // Note that there is no need for the heap margin to be rounded up.
     MR_heap_margin_size_bytes = MR_heap_margin_size_kilobytes * 1024;
@@ -2540,12 +2566,14 @@ MR_compute_data_area_sizes(void)
     if (MR_heap_zone_size_bytes >= MR_heap_size_bytes) {
         MR_heap_zone_size_bytes = MR_alloc_unit_bytes;
     }
+    #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
     if (MR_solutions_heap_zone_size_bytes >= MR_solutions_heap_size_bytes) {
         MR_solutions_heap_zone_size_bytes = MR_alloc_unit_bytes;
     }
     if (MR_global_heap_zone_size_bytes >= MR_global_heap_size_bytes) {
         MR_global_heap_zone_size_bytes = MR_alloc_unit_bytes;
     }
+    #endif // MR_MIGHT_RECLAIM_HP_ON_FAILURE
     #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
         if (MR_heap_margin_size_bytes >= MR_heap_size_bytes) {
             MR_heap_margin_size_bytes = MR_alloc_unit_bytes;

@@ -438,7 +438,7 @@ typedef struct MR_mercury_engine_struct {
 #endif
 #ifdef  MR_NATIVE_GC
     MR_MemoryZone       *MR_eng_heap_zone2;
-  #ifdef MR_DEBUG_AGC_PRINT_VARS
+  #ifndef MR_HIGHLEVEL_CODE
     MR_MemoryZone       *MR_eng_debug_heap_zone;
   #endif
 #endif

@@ -118,7 +118,12 @@ MR_init_engine(MercuryEngine *eng)
         MR_heap_size_bytes, MR_next_offset(), MR_heap_zone_size_bytes,
         MR_default_handler);
 
-    #ifdef MR_DEBUG_AGC_PRINT_VARS
+    // For now, we always enable the debug heap for LLDS agc grades.
+    // If this ever changes, then you will also need to update the macros
+    // protecting MR_debug_heap_size_bytes and MR_debug_heap_zone_size_bytes
+    // in mercury_memory_sizes.[ch] and MR_debug_heap_size_kilobytes
+    // and MR_debug_heap_zone_size_kilobytes in mercury_wrapper.c.
+    #ifndef MR_HIGHLEVEL_CODE
     eng->MR_eng_debug_heap_zone = MR_create_or_reuse_zone("debug_heap",
         MR_debug_heap_size_bytes, MR_next_offset(),
         MR_debug_heap_zone_size_bytes, MR_default_handler);

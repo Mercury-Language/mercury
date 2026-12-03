@@ -73,10 +73,16 @@ extern size_t       MR_small_nondetstack_size_bytes;
 #endif
 
 // Sizes of data areas used when *not* using conservative GC.
+#ifndef MR_CONSERVATIVE_GC
 extern size_t       MR_heap_size_bytes;
-extern size_t       MR_solutions_heap_size_bytes;
-extern size_t       MR_global_heap_size_bytes;
-extern size_t       MR_debug_heap_size_bytes;
+  #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+    extern size_t   MR_solutions_heap_size_bytes;
+    extern size_t   MR_global_heap_size_bytes;
+  #endif
+  #if !defined(MR_HIGHLEVEL_CODE) && defined(MR_NATIVE_GC)
+    extern size_t   MR_debug_heap_size_bytes;
+  #endif
+#endif // ! MR_CONSERVATIVE_GC
 
 // Sizes of the data areas used by minimal model tabling.
 extern size_t       MR_genstack_size_bytes;
@@ -94,10 +100,16 @@ extern size_t       MR_trail_size_bytes;
 extern size_t       MR_detstack_zone_size_bytes;
 extern size_t       MR_nondetstack_zone_size_bytes;
 
+#ifndef MR_CONSERVATIVE_GC
 extern size_t       MR_heap_zone_size_bytes;
-extern size_t       MR_solutions_heap_zone_size_bytes;
-extern size_t       MR_global_heap_zone_size_bytes;
-extern size_t       MR_debug_heap_zone_size_bytes;
+  #ifdef MR_MIGHT_RECLAIM_HP_ON_FAILURE
+    extern size_t   MR_solutions_heap_zone_size_bytes;
+    extern size_t   MR_global_heap_zone_size_bytes;
+  #endif
+  #if !defined(MR_HIGHLEVEL_CODE) && defined(MR_NATIVE_GC)
+    extern size_t   MR_debug_heap_zone_size_bytes;
+  #endif
+#endif // ! MR_CONSERVATIVE_GC
 
 extern size_t       MR_genstack_zone_size_bytes;
 extern size_t       MR_cutstack_zone_size_bytes;

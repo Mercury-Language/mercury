@@ -59,8 +59,10 @@ MR_agc_dump_roots(MR_RootList roots)
             MR_copy_regs_to_saved_regs(MR_MAX_FAKE_REG - 1, saved_regs,
                 MR_MAX_VIRTUAL_F_REG - 1, saved_f_regs);
 
-            MR_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
-            MR_virtual_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
+            MR_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
+            MR_virtual_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
 #endif // !MR_HIGHLEVEL_CODE
 
             fflush(NULL);
@@ -270,8 +272,10 @@ MR_dump_live_variables(const MR_LabelLayout *label_layout,
         if (MR_debug_agc_print_vars) {
             // Call Mercury but use the debugging heap.
 
-            MR_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
-            MR_virtual_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
+            MR_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
+            MR_virtual_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
 
             if (MR_get_type_and_value_base(label_layout, i,
                     current_regs, stack_pointer, current_frame, current_f_regs,
@@ -299,8 +303,10 @@ MR_dump_live_variables(const MR_LabelLayout *label_layout,
         if (MR_debug_agc_print_vars) {
             // Call Mercury but use the debugging heap.
 
-            MR_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
-            MR_virtual_hp_word = MR_ENGINE(MR_eng_debug_heap_zone->MR_zone_min);
+            MR_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
+            MR_virtual_hp_word =
+                (MR_Word) MR_ENGINE(MR_eng_debug_heap_zone)->MR_zone_min;
 
             if (MR_get_type_and_value_base(label_layout, i,
                     current_regs, stack_pointer, current_frame, current_f_regs,
