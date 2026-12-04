@@ -90,15 +90,8 @@ ENDINIT
 //   - MR_heap_margin_size_bytes is converted to bytes, but not rounded.
 //     (XXX Why?)
 //
-//   - In conservative GC grades, all the heap-related sizes (the heaps,
-//     their redzones, and the heap margin) are set to zero, since the
-//     Boehm collector manages the heap.
-//
-//   - The sizes of data areas that the current grade does not use
-//     (the generator, cut and pneg stacks outside minimal model stack copy
-//     grades, the generator det and nondet stacks outside minimal model
-//     own stacks grades, and the trail outside trailing grades) are set
-//     to zero.
+//   - The size variables for a data area (and its redzone) are defined
+//     only in grades that use that data area.
 //
 //   - If a redzone size is at least as big as the size of its data area,
 //     or the heap margin is at least as big as the heap, it is replaced
@@ -123,17 +116,19 @@ ENDINIT
 // MR_heap_zone_size_kilobytes and/or the MR_heap_margin_size_kilobytes,
 // which are defined below.
 
-#ifdef MR_STACK_SEGMENTS
-static size_t      MR_detstack_size_kilobytes =    64 * sizeof(MR_Word);
-static size_t      MR_nondetstack_size_kilobytes = 16 * sizeof(MR_Word);
-#else
-// If you change these, you should also change the description of the
-// default stack sizes in doc/user_guide.texi.
-static size_t      MR_detstack_size_kilobytes =        4096 * sizeof(MR_Word);
-static size_t      MR_nondetstack_size_kilobytes =       64 * sizeof(MR_Word);
-static size_t      MR_small_detstack_size_kilobytes =   512 * sizeof(MR_Word);
-static size_t      MR_small_nondetstack_size_kilobytes =  8 * sizeof(MR_Word);
-#endif
+#ifndef MR_HIGHLEVEL_CODE
+  #ifdef MR_STACK_SEGMENTS
+    static size_t MR_detstack_size_kilobytes =    64 * sizeof(MR_Word);
+    static size_t MR_nondetstack_size_kilobytes = 16 * sizeof(MR_Word);
+  #else // ! MR_STACK_SEGMENTS
+    // If you change these, you should also change the description of the
+    // default stack sizes in doc/user_guide.texi.
+    static size_t MR_detstack_size_kilobytes =        4096 * sizeof(MR_Word);
+    static size_t MR_nondetstack_size_kilobytes =       64 * sizeof(MR_Word);
+    static size_t MR_small_detstack_size_kilobytes =   512 * sizeof(MR_Word);
+    static size_t MR_small_nondetstack_size_kilobytes =  8 * sizeof(MR_Word);
+  #endif // ! MR_STACK_SEGMENTS
+#endif // ! MR_HIGHLEVEL_CODE
 
 #ifndef MR_CONSERVATIVE_GC
   #ifdef MR_DEBUG_AGC_SMALL_HEAP
@@ -167,14 +162,16 @@ static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
 
 // Sizes of the redzones at the end of data areas.
 
-#ifdef MR_STACK_SEGMENTS
-// We don't use redzones with stack segments.
-static size_t   MR_detstack_zone_size_kilobytes =     0;
-static size_t   MR_nondetstack_zone_size_kilobytes =  0;
-#else
-static size_t   MR_detstack_zone_size_kilobytes =     4 * sizeof(MR_Word);
-static size_t   MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
-#endif
+#ifndef MR_HIGHLEVEL_CODE
+  #ifdef MR_STACK_SEGMENTS
+    // We don't use redzones with stack segments.
+    static size_t   MR_detstack_zone_size_kilobytes =     0;
+    static size_t   MR_nondetstack_zone_size_kilobytes =  0;
+  #else // ! MR_STACK_SEGMENTS
+    static size_t   MR_detstack_zone_size_kilobytes =     4 * sizeof(MR_Word);
+    static size_t   MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
+  #endif // ! MR_STACK_SEGMENTS
+#endif // ! MR_HIGHLEVEL_CODE
 
 #ifndef MR_CONSERVATIVE_GC
 
@@ -1490,7 +1487,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_detstack_size_kilobytes = size;
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_detstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_DETSTACK_SIZE_KWORDS:
@@ -1498,7 +1497,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_detstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_detstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_NONDETSTACK_SIZE:
@@ -1506,7 +1507,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_nondetstack_size_kilobytes = size;
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_nondetstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_NONDETSTACK_SIZE_KWORDS:
@@ -1514,7 +1517,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_nondetstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_nondetstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_SMALL_DETSTACK_SIZE:
@@ -1522,7 +1527,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-#ifndef MR_STACK_SEGMENTS
+#if !defined(MR_HIGHLEVEL_CODE) && !defined(MR_STACK_SEGMENTS)
                 MR_small_detstack_size_kilobytes = size;
 #endif
                 break;
@@ -1532,7 +1537,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-#ifndef MR_STACK_SEGMENTS
+#if !defined(MR_HIGHLEVEL_CODE) && !defined(MR_STACK_SEGMENTS)
                 MR_small_detstack_size_kilobytes = size * sizeof(MR_Word);
 #endif
                 break;
@@ -1542,7 +1547,7 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-#ifndef MR_STACK_SEGMENTS
+#if !defined(MR_HIGHLEVEL_CODE) && !defined(MR_STACK_SEGMENTS)
                 MR_small_nondetstack_size_kilobytes = size;
 #endif
                 break;
@@ -1551,7 +1556,8 @@ MR_process_options(int argc, char **argv)
                 if (sscanf(MR_optarg, "%zu", &size) != 1) {
                     MR_usage();
                 }
-#ifndef MR_STACK_SEGMENTS
+
+#if !defined(MR_HIGHLEVEL_CODE) && !defined(MR_STACK_SEGMENTS)
                 MR_small_nondetstack_size_kilobytes = size * sizeof(MR_Word);
 #endif
                 break;
@@ -1641,7 +1647,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_detstack_zone_size_kilobytes = size;
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_detstack_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_DETSTACK_REDZONE_SIZE_KWORDS:
@@ -1649,7 +1657,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_detstack_zone_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_detstack_zone_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_NONDETSTACK_REDZONE_SIZE:
@@ -1657,7 +1667,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_nondetstack_zone_size_kilobytes = size;
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_nondetstack_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_NONDETSTACK_REDZONE_SIZE_KWORDS:
@@ -1665,7 +1677,10 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_nondetstack_zone_size_kilobytes = size * sizeof(MR_Word);
+                #ifndef MR_HIGHLEVEL_CODE
+                    MR_nondetstack_zone_size_kilobytes =
+                        size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_SOLUTIONS_HEAP_REDZONE_SIZE:
@@ -2535,6 +2550,17 @@ MR_compute_data_area_sizes(void)
                 MR_round_up(base##_kilobytes * 1024, MR_alloc_unit_bytes);  \
         } while (0)
 
+#ifndef MR_HIGHLEVEL_CODE
+    set_bytes_from_kilobytes(MR_detstack_size);
+    set_bytes_from_kilobytes(MR_nondetstack_size);
+    set_bytes_from_kilobytes(MR_detstack_zone_size);
+    set_bytes_from_kilobytes(MR_nondetstack_zone_size);
+    #ifndef MR_STACK_SEGMENTS
+        set_bytes_from_kilobytes(MR_small_detstack_size);
+        set_bytes_from_kilobytes(MR_small_nondetstack_size);
+    #endif
+#endif // ! MR_HIGHLEVEL_CODE
+
 #ifndef MR_CONSERVATIVE_GC
     set_bytes_from_kilobytes(MR_heap_size);
     set_bytes_from_kilobytes(MR_heap_zone_size);
@@ -2554,16 +2580,6 @@ MR_compute_data_area_sizes(void)
     // Note that there is no need for the heap margin to be rounded up.
     MR_heap_margin_size_bytes = MR_heap_margin_size_kilobytes * 1024;
 #endif
-    set_bytes_from_kilobytes(MR_detstack_size);
-#ifndef MR_STACK_SEGMENTS
-    set_bytes_from_kilobytes(MR_small_detstack_size);
-#endif
-    set_bytes_from_kilobytes(MR_detstack_zone_size);
-    set_bytes_from_kilobytes(MR_nondetstack_size);
-#ifndef MR_STACK_SEGMENTS
-    set_bytes_from_kilobytes(MR_small_nondetstack_size);
-#endif
-    set_bytes_from_kilobytes(MR_nondetstack_zone_size);
 
 #ifdef  MR_USE_MINIMAL_MODEL_STACK_COPY
     set_bytes_from_kilobytes(MR_genstack_size);
@@ -2610,6 +2626,7 @@ MR_compute_data_area_sizes(void)
     #endif // MR_NATIVE_GC && MR_HIGHLEVEL_CODE
 #endif // ! MR_CONSERVATIVE_GC
 
+#ifndef MR_HIGHLEVEL_CODE
     if (MR_detstack_zone_size_bytes >= MR_detstack_size_bytes) {
         MR_detstack_zone_size_bytes = MR_alloc_unit_bytes;
     }
@@ -2617,6 +2634,7 @@ MR_compute_data_area_sizes(void)
     if (MR_nondetstack_zone_size_bytes >= MR_nondetstack_size_bytes) {
         MR_nondetstack_zone_size_bytes = MR_alloc_unit_bytes;
     }
+#endif
 
 #ifdef MR_USE_TRAIL
     if (MR_trail_zone_size_bytes >= MR_trail_size_bytes) {
@@ -2624,7 +2642,7 @@ MR_compute_data_area_sizes(void)
     }
 #endif
 
-#if defined(MR_STACK_SEGMENTS)
+#if !defined(MR_HIGHLEVEL_CODE) && defined(MR_STACK_SEGMENTS)
     if ((MR_stack_margin_size_words * sizeof(MR_Word)) >= MR_detstack_size_bytes) {
         MR_fatal_error(
         "MR_compute_data_area_sizes: stack margin size far too big");

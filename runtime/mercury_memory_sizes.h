@@ -64,13 +64,16 @@ extern size_t       MR_alloc_unit_bytes;
 // Sizes of the data areas, *including* the redzone size.
 
 // Sizes of data areas used for the det and nondet stacks.
-extern size_t       MR_detstack_size_bytes;
-extern size_t       MR_nondetstack_size_bytes;
+#ifndef MR_HIGHLEVEL_CODE
+  extern size_t       MR_detstack_size_bytes;
+  extern size_t       MR_nondetstack_size_bytes;
 
-#ifndef MR_STACK_SEGMENTS
-extern size_t       MR_small_detstack_size_bytes;
-extern size_t       MR_small_nondetstack_size_bytes;
-#endif
+  #ifndef MR_STACK_SEGMENTS
+    extern size_t       MR_small_detstack_size_bytes;
+    extern size_t       MR_small_nondetstack_size_bytes;
+  #endif // ! MR_STACK_SEGMENTS
+
+#endif // ! MR_HIGHLEVEL_CODE
 
 // Sizes of data areas used when *not* using conservative GC.
 #ifndef MR_CONSERVATIVE_GC
@@ -103,8 +106,11 @@ extern size_t       MR_trail_size_bytes;
 #endif
 
 // Sizes of the redzones at the end of data areas.
+
+#ifndef MR_HIGHLEVEL_CODE
 extern size_t       MR_detstack_zone_size_bytes;
 extern size_t       MR_nondetstack_zone_size_bytes;
+#endif
 
 #ifndef MR_CONSERVATIVE_GC
 extern size_t       MR_heap_zone_size_bytes;

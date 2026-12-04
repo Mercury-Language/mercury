@@ -39,13 +39,16 @@ size_t      MR_alloc_unit_bytes;
 // Their values are set by the call to MR_init_memory().
 
 // Sizes of data areas used for the det and nondet stacks.
+#ifndef MR_HIGHLEVEL_CODE
 size_t      MR_detstack_size_bytes;
 size_t      MR_nondetstack_size_bytes;
 
-#ifndef MR_STACK_SEGMENTS
-size_t      MR_small_detstack_size_bytes;
-size_t      MR_small_nondetstack_size_bytes;
-#endif
+  #ifndef MR_STACK_SEGMENTS
+    size_t      MR_small_detstack_size_bytes;
+    size_t      MR_small_nondetstack_size_bytes;
+  #endif // ! MR_STACK_SEGMENTS
+
+#endif // ! MR_HIGHLEVEL_CODE
 
 // Sizes of data areas used when *not* using conservative GC.
 #ifndef MR_CONSERVATIVE_GC
@@ -78,8 +81,11 @@ size_t      MR_trail_size_bytes;
 #endif
 
 // Sizes of the redzones at the end of data areas.
+
+#ifndef MR_HIGHLEVEL_CODE
 size_t      MR_detstack_zone_size_bytes;
 size_t      MR_nondetstack_zone_size_bytes;
+#endif
 
 #ifndef MR_CONSERVATIVE_GC
 size_t      MR_heap_zone_size_bytes;
