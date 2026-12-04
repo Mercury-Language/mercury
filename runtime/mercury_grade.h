@@ -281,10 +281,10 @@
         defined(MR_USE_MINIMAL_MODEL_OWN_STACKS))
   // One implementation of minimal model tabling works by saving and restoring
   // segments of the nondet stack, the other by creating a separate stack for
-  // each generator. Since in high level code grades we don't have a nondet
-  // stack that we can save and restore and we can't establish extra stacks,
+  // each generator. Since in high-level code grades we do not have a nondet
+  // stack that we can save and restore and we cannot establish extra stacks,
   // both forms of minimal model tabling are fundamentally incompatible
-  // with high level code.
+  // with high-level code.
 
   #if defined(MR_HIGHLEVEL_CODE)
     #error "high level code and minimal model tabling are not compatible"

@@ -150,11 +150,16 @@ static size_t      MR_small_nondetstack_size_kilobytes =  8 * sizeof(MR_Word);
   #endif
 #endif // ! MR_CONSERVATIVE_GC
 
+#ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
 static size_t      MR_genstack_size_kilobytes =          8 * sizeof(MR_Word);
 static size_t      MR_cutstack_size_kilobytes =          8 * sizeof(MR_Word);
 static size_t      MR_pnegstack_size_kilobytes =         8 * sizeof(MR_Word);
+#endif
+
+#ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
 static size_t      MR_gen_detstack_size_kilobytes =     16 * sizeof(MR_Word);
 static size_t      MR_gen_nondetstack_size_kilobytes =  16 * sizeof(MR_Word);
+#endif
 
 #ifdef MR_USE_TRAIL
 static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
@@ -203,11 +208,16 @@ static size_t   MR_nondetstack_zone_size_kilobytes =  4 * sizeof(MR_Word);
   #endif
 #endif // ! MR_CONSERVATIVE_GC
 
+#ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
 static size_t   MR_genstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
 static size_t   MR_cutstack_zone_size_kilobytes =        4 * sizeof(MR_Word);
 static size_t   MR_pnegstack_zone_size_kilobytes =       4 * sizeof(MR_Word);
+#endif
+
+#ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
 static size_t   MR_gen_detstack_zone_size_kilobytes =    4 * sizeof(MR_Word);
 static size_t   MR_gen_nondetstack_zone_size_kilobytes = 4 * sizeof(MR_Word);
+#endif
 
 #ifdef MR_USE_TRAIL
   #ifdef MR_USE_FIXED_SIZE_TRAIL
@@ -1736,7 +1746,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_genstack_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_genstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_GENSTACK_SIZE_KWORDS:
@@ -1744,7 +1756,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_genstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_genstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_CUTSTACK_SIZE:
@@ -1752,7 +1766,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_cutstack_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_cutstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_CUTSTACK_SIZE_KWORDS:
@@ -1760,7 +1776,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_cutstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_cutstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_PNEGSTACK_SIZE:
@@ -1768,7 +1786,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_pnegstack_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_pnegstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_PNEGSTACK_SIZE_KWORDS:
@@ -1776,7 +1796,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_pnegstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+                    MR_pnegstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_GEN_DETSTACK_SIZE:
@@ -1784,7 +1806,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_detstack_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_detstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_GEN_DETSTACK_SIZE_KWORDS:
@@ -1792,7 +1816,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_detstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_detstack_size_kilobytes = size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_GEN_NONDETSTACK_SIZE:
@@ -1800,7 +1826,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_nondetstack_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_nondetstack_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_GEN_NONDETSTACK_SIZE_KWORDS:
@@ -1808,7 +1836,10 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_nondetstack_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_nondetstack_size_kilobytes =
+                        size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_GEN_DETSTACK_REDZONE_SIZE:
@@ -1816,7 +1847,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_detstack_zone_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_detstack_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_GEN_DETSTACK_REDZONE_SIZE_KWORDS:
@@ -1824,7 +1857,10 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_detstack_zone_size_kilobytes = size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_detstack_zone_size_kilobytes =
+                        size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_GEN_NONDETSTACK_REDZONE_SIZE:
@@ -1832,7 +1868,9 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_nondetstack_zone_size_kilobytes = size;
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_nondetstack_zone_size_kilobytes = size;
+                #endif
                 break;
 
             case MR_GEN_NONDETSTACK_REDZONE_SIZE_KWORDS:
@@ -1840,8 +1878,10 @@ MR_process_options(int argc, char **argv)
                     MR_usage();
                 }
 
-                MR_gen_nondetstack_zone_size_kilobytes =
-                    size * sizeof(MR_Word);
+                #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                    MR_gen_nondetstack_zone_size_kilobytes =
+                        size * sizeof(MR_Word);
+                #endif
                 break;
 
             case MR_MAX_ENGINES:
@@ -2524,6 +2564,7 @@ MR_compute_data_area_sizes(void)
     set_bytes_from_kilobytes(MR_small_nondetstack_size);
 #endif
     set_bytes_from_kilobytes(MR_nondetstack_zone_size);
+
 #ifdef  MR_USE_MINIMAL_MODEL_STACK_COPY
     set_bytes_from_kilobytes(MR_genstack_size);
     set_bytes_from_kilobytes(MR_genstack_zone_size);
@@ -2531,13 +2572,6 @@ MR_compute_data_area_sizes(void)
     set_bytes_from_kilobytes(MR_cutstack_zone_size);
     set_bytes_from_kilobytes(MR_pnegstack_size);
     set_bytes_from_kilobytes(MR_pnegstack_zone_size);
-#else
-    MR_genstack_size_bytes       = 0;
-    MR_genstack_zone_size_bytes  = 0;
-    MR_cutstack_size_bytes       = 0;
-    MR_cutstack_zone_size_bytes  = 0;
-    MR_pnegstack_size_bytes      = 0;
-    MR_pnegstack_zone_size_bytes = 0;
 #endif
 
 #ifdef  MR_USE_MINIMAL_MODEL_OWN_STACKS
@@ -2545,11 +2579,6 @@ MR_compute_data_area_sizes(void)
     set_bytes_from_kilobytes(MR_gen_nondetstack_size);
     set_bytes_from_kilobytes(MR_gen_detstack_zone_size);
     set_bytes_from_kilobytes(MR_gen_nondetstack_zone_size);
-#else
-    MR_gen_detstack_size_bytes         = 0;
-    MR_gen_nondetstack_size_bytes      = 0;
-    MR_gen_detstack_zone_size_bytes    = 0;
-    MR_gen_nondetstack_zone_size_bytes = 0;
 #endif
 
 #ifdef MR_USE_TRAIL

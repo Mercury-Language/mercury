@@ -84,12 +84,18 @@ extern size_t       MR_heap_size_bytes;
   #endif
 #endif // ! MR_CONSERVATIVE_GC
 
-// Sizes of the data areas used by minimal model tabling.
+// Sizes of the data areas used by stack copy minimal model tabling.
+#ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
 extern size_t       MR_genstack_size_bytes;
 extern size_t       MR_cutstack_size_bytes;
 extern size_t       MR_pnegstack_size_bytes;
+#endif
+
+// Sizes of the data areas used by own stacks minimal model tabling.
+#ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
 extern size_t       MR_gen_detstack_size_bytes;
 extern size_t       MR_gen_nondetstack_size_bytes;
+#endif
 
 // Size of the data areas used by the trail.
 #ifdef MR_USE_TRAIL
@@ -111,11 +117,16 @@ extern size_t       MR_heap_zone_size_bytes;
   #endif
 #endif // ! MR_CONSERVATIVE_GC
 
+#ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
 extern size_t       MR_genstack_zone_size_bytes;
 extern size_t       MR_cutstack_zone_size_bytes;
 extern size_t       MR_pnegstack_zone_size_bytes;
+#endif
+
+#ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
 extern size_t       MR_gen_detstack_zone_size_bytes;
 extern size_t       MR_gen_nondetstack_zone_size_bytes;
+#endif
 
 #ifdef MR_USE_TRAIL
 extern size_t       MR_trail_zone_size_bytes;

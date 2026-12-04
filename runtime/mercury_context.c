@@ -1056,9 +1056,15 @@ MR_init_context_maybe_generator(MR_Context *c, const char *id,
 #endif
     if (c->MR_ctxt_detstack_zone == NULL) {
         if (gen != NULL) {
-            c->MR_ctxt_detstack_zone = MR_create_or_reuse_zone("gen_detstack",
-                    MR_gen_detstack_size_bytes, MR_next_offset(),
-                    MR_gen_detstack_zone_size_bytes, MR_default_handler);
+            #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                c->MR_ctxt_detstack_zone =
+                    MR_create_or_reuse_zone("gen_detstack",
+                        MR_gen_detstack_size_bytes, MR_next_offset(),
+                        MR_gen_detstack_zone_size_bytes, MR_default_handler);
+            #else
+                MR_fatal_error("MR_init_context_maybe_generator: "
+                    "det generator in non-mmos grade");
+            #endif
         } else {
             c->MR_ctxt_detstack_zone = MR_create_or_reuse_zone(detstack_name,
                     detstack_size_bytes, MR_next_offset(),
@@ -1083,10 +1089,16 @@ MR_init_context_maybe_generator(MR_Context *c, const char *id,
 #endif
     if (c->MR_ctxt_nondetstack_zone == NULL) {
         if (gen != NULL) {
-            c->MR_ctxt_nondetstack_zone =
-                MR_create_or_reuse_zone("gen_nondetstack",
-                    MR_gen_nondetstack_size_bytes, MR_next_offset(),
-                    MR_gen_nondetstack_zone_size_bytes, MR_default_handler);
+            #ifdef MR_USE_MINIMAL_MODEL_OWN_STACKS
+                c->MR_ctxt_nondetstack_zone =
+                    MR_create_or_reuse_zone("gen_nondetstack",
+                        MR_gen_nondetstack_size_bytes, MR_next_offset(),
+                        MR_gen_nondetstack_zone_size_bytes,
+                        MR_default_handler);
+            #else
+                MR_fatal_error("MR_init_context_maybe_generator: "
+                    "nondet generator in non-mmos grade");
+            #endif
         } else {
             c->MR_ctxt_nondetstack_zone =
                 MR_create_or_reuse_zone(nondetstack_name,
