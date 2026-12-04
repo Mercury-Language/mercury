@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 1993-2007, 2011 The University of Melbourne.
-// Copyright (C) 2016-2018, 2020 The Mercury team.
+// Copyright (C) 2016-2018, 2020, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 #ifndef MERCURY_REGS_H
@@ -524,7 +524,7 @@
                                 MR_sol_hp_var)
 #define MR_min_hp_rec       MR_count_usage(MR_MIN_HP_REC_SLOT,          \
                                 MR_min_hp_rec_var)
-#define MR_min_sol_hp_rec   MR_count_usage(MR_MIN_HP_REC_SLOT,          \
+#define MR_min_sol_hp_rec   MR_count_usage(MR_MIN_SOL_HP_REC_SLOT,      \
                                 MR_min_sol_hp_rec_var)
 #define MR_global_hp        MR_count_usage(MR_GLOBAL_HP_SLOT,           \
                                 MR_global_hp_var)
@@ -551,13 +551,13 @@
                                 MR_gen_next_var)
 #define MR_gen_stack        MR_count_usage(MR_GEN_STACK_SLOT,           \
                                 MR_gen_stack_var)
-#define MR_cut_next     MR_count_usage(MR_CUT_NEXT_SLOT,                \
+#define MR_cut_next         MR_count_usage(MR_CUT_NEXT_SLOT,            \
                                 MR_cut_next_var)
 #define MR_cut_stack        MR_count_usage(MR_CUT_STACK_SLOT,           \
                                 MR_cut_stack_var)
-#define MR_pneg_next        MR_count_usage(MR_CUT_NEXT_SLOT,            \
+#define MR_pneg_next        MR_count_usage(MR_PNEG_NEXT_SLOT,           \
                                 MR_pneg_next_var)
-#define MR_pneg_stack       MR_count_usage(MR_CUT_STACK_SLOT,           \
+#define MR_pneg_stack       MR_count_usage(MR_PNEG_STACK_SLOT,          \
                                 MR_pneg_stack_var)
 
 #define MR_parent_sp        MR_count_usage(MR_PARENT_SP_SLOT,           \
