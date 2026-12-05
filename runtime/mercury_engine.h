@@ -92,12 +92,12 @@ extern  MR_bool MR_debugflag[];
 // allocate memory on the heap.
 //
 // MR_tabledebug controls whether we should generate diagnostics for tabling
-// operations. MR_tablestackdebug control whether these should include the
+// operations. MR_tablestackdebug controls whether these should include the
 // contents of stack segments manipulated by minimal model tabling.
 // MR_hashdebug controls whether these should include details of hash table
 // accesses.
 //
-// MR_agcdebug controls whether we should generate diagnostics for accurate
+// MR_agc_debug controls whether we should generate diagnostics for accurate
 // gc operations.
 //
 // MR_detaildebug controls whether we want more or less detail in some
@@ -116,7 +116,7 @@ extern  MR_bool MR_debugflag[];
 // the runtime system looks up locations recorded in RTTI data structures.
 //
 // MR_lld_debug_enabled turns on the generation of diagnostic output even when
-// they would otherwise be disabled.
+// it would otherwise be disabled.
 //
 // MR_not_nearest_flag, if set, tells minimal model tabling to save stack
 // segments only to the nearest generator, not to the nearest common ancestor

@@ -164,7 +164,8 @@ MR_init_engine(MercuryEngine *eng)
 // The engine must be removed from MR_all_engine_bases BEFORE calling this
 // function.
 
-void MR_finalize_engine(MercuryEngine *eng)
+void
+MR_finalize_engine(MercuryEngine *eng)
 {
     // XXX There are lots of other resources in MercuryEngine that
     // might need to be finalized.
@@ -243,7 +244,7 @@ MR_dump_prev_locations(void)
 // The virtual machine registers must be set up correctly before the call
 // to MR_call_engine(). Specifically, the non-transient real registers
 // must have valid values, and the fake_reg copies of the transient
-// (register window) registers must have valid values; call_engine()
+// (register window) registers must have valid values; MR_call_engine()
 // will call MR_restore_transient_registers() and will then assume that
 // all the registers have been correctly set up.
 //
@@ -253,7 +254,7 @@ MR_dump_prev_locations(void)
 // Beware, however, that if you are planning to return to C code that did
 // not #include "mercury_regs.h" (directly or via e.g. "mercury_imp.h"),
 // and you have fiddled with the Mercury registers or invoked
-// call_engine() or anything like that, then you will need to
+// MR_call_engine() or anything like that, then you will need to
 // save the real registers that C is using before modifying the
 // Mercury registers and then restore them afterwards.
 //
@@ -262,7 +263,7 @@ MR_dump_prev_locations(void)
 // have to change if we start using the caller-save registers.
 //
 // The called routine may invoke C functions which in turn
-// invoke call_engine() to invoke Mercury routines (which
+// invoke MR_call_engine() to invoke Mercury routines (which
 // in turn invoke C functions which ... etc. ad infinitum.)
 //
 // MR_call_engine() calls setjmp() and then invokes call_engine_inner()
@@ -332,9 +333,9 @@ MR_call_engine(MR_Code *entry_point, MR_bool catch_exceptions)
             if (exception != NULL) {
                 return exception;
             }
-            // If we added an exception handler, but we didn't get an exception,
-            // then we need to remove the exception handler frames from the
-            // nondet stack and prune the trail ticket allocated by
+            // If we added an exception handler, but we didn't get an
+            // exception, then we need to remove the exception handler frames
+            // from the nondet stack and prune the trail ticket allocated by
             // MR_create_exception_handler().
 
             this_frame = MR_curfr;
