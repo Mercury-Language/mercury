@@ -536,7 +536,7 @@ MR_define_label(engine_done_2);
     MR_ENGINE(MR_eng_c_depth)--;
 #endif
 
-    MR_debugmsg1("in label `engine_done', locals at %p\n", locals);
+    MR_debugmsg1("in label `engine_done', locals at %p\n", (void *) locals);
 
 #ifdef MR_DEBUG_THE_RUNTIME
     // Check how much of the space we reserved for local variables
