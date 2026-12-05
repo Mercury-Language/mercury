@@ -579,7 +579,7 @@ MR_printheap(FILE *fp, const MR_Word *h)
     }
 
     fprintf(fp, "offset %6ld words\n",
-        (long) (MR_Integer) (h - MR_ENGINE(MR_eng_heap_zone)->min));
+        (long) (MR_Integer) (h - MR_ENGINE(MR_eng_heap_zone)->MR_zone_min));
 #else
     fprintf(fp, "ptr %p\n", (const void *) h);
 #endif
@@ -664,8 +664,8 @@ MR_print_ordinary_regs(FILE *fp)
         value = (MR_Integer) MR_get_reg(i+1);
 
 #ifndef MR_CONSERVATIVE_GC
-        if ((MR_Integer) MR_ENGINE(MR_eng_heap_zone)->min <= value
-            && value < (MR_Integer) MR_ENGINE(MR_eng_heap_zone)->top)
+        if ((MR_Integer) MR_ENGINE(MR_eng_heap_zone)->MR_zone_min <= value
+            && value < (MR_Integer) MR_ENGINE(MR_eng_heap_zone)->MR_zone_top)
         {
             fprintf(fp, "(heap) ");
         }

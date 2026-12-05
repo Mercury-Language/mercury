@@ -2706,8 +2706,8 @@ mercury_runtime_main(void)
 
 #ifdef MR_DEBUG_THE_RUNTIME
   #ifndef MR_CONSERVATIVE_GC
-    MR_ENGINE(MR_eng_heap_zone)->max =
-        MR_ENGINE(MR_eng_heap_zone)->min;
+    MR_ENGINE(MR_eng_heap_zone)->MR_zone_max =
+        MR_ENGINE(MR_eng_heap_zone)->MR_zone_min;
   #endif
     MR_CONTEXT(MR_ctxt_detstack_zone)->MR_zone_max =
         MR_CONTEXT(MR_ctxt_detstack_zone)->MR_zone_min;
@@ -2763,8 +2763,8 @@ mercury_runtime_main(void)
         printf("\n");
   #ifndef MR_CONSERVATIVE_GC
         printf("max heap used:      %6ld words\n",
-            (long) (MR_ENGINE(MR_eng_heap_zone)->max
-                - MR_ENGINE(MR_eng_heap_zone)->min));
+            (long) (MR_ENGINE(MR_eng_heap_zone)->MR_zone_max
+                - MR_ENGINE(MR_eng_heap_zone)->MR_zone_min));
   #endif
         printf("max detstack used:    %6ld words\n",
             (long)(MR_CONTEXT(MR_ctxt_detstack_zone)->MR_zone_max
