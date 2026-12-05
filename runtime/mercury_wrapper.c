@@ -97,7 +97,7 @@ ENDINIT
 //     or the heap margin is at least as big as the heap, it is replaced
 //     by MR_alloc_unit_bytes. This applies to the heap, solutions heap,
 //     global heap, det stack, nondet stack and trail.
-//     (This part is done by MR_init_memory() in mercury_memory_sizes.c.)
+//     (This part is done by MR_compute_data_area_sizes() below.)
 //     (XXX Again, why?)
 //
 // Note that it is OK to allocate a large heap, since we will only touch
@@ -227,9 +227,9 @@ static size_t   MR_gen_nondetstack_zone_size_kilobytes = 4 * sizeof(MR_Word);
 
 #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
   #ifdef MR_DEBUG_AGC_SMALL_HEAP
-    static size_t    MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
+    static size_t  MR_heap_margin_size_kilobytes = 4 * sizeof(MR_Word);
   #else
-    static size_t    MR_heap_margin_size_kilobytes = 7 * 1024 * sizeof(MR_Word);
+    static size_t  MR_heap_margin_size_kilobytes = 7 * 1024 * sizeof(MR_Word);
   #endif
 #endif
 
@@ -264,10 +264,10 @@ MR_bool     MR_force_readline = MR_FALSE;
 
 // Low-level debugging options.
 //
-// If MR_watch_addr is not NULL, then the some of the low-level debugging
-// messages will print the value it points to.
+// If MR_watch_addr is not NULL, then some of the low-level debugging messages
+// will print the value it points to.
 //
-// If MR_watch_csd_addr is not NULL, then the some of the low-level debugging
+// If MR_watch_csd_addr is not NULL, then some of the low-level debugging
 // messages will print the MR_CallSiteDynamic structure it points to. Since
 // this structure is typically in memory that is not part of the address space
 // of the program at startup, this printing will be inhibited until
@@ -397,8 +397,7 @@ struct MR_TypeStat_Struct {
     int             type_ctor_name_next;
 };
 
-// We depend on these five structs being initialized to zero.
-// XXX Five?
+// We depend on these four structs being initialized to zero.
 MR_TypeStat         MR_type_stat_mer_unify;
 MR_TypeStat         MR_type_stat_c_unify;
 MR_TypeStat         MR_type_stat_mer_compare;
@@ -571,8 +570,8 @@ mercury_runtime_init(int argc, char **argv)
 #endif
 
 #if defined(MR_PROFILE_PARALLEL_EXECUTION_SUPPORT)
-    // Setup support for reading the CPU's TSC and detect the clock speed of the
-    // processor. This is currently used by profiling of the parallelism
+    // Setup support for reading the CPU's TSC and detect the clock speed of
+    // the processor. This is currently used by profiling of the parallelism
     // runtime and the threadscope support but may be used by other profiling
     // or timing code. On architectures other than i386 and amd64 this is a
     // no-op.
@@ -808,7 +807,7 @@ mercury_runtime_init(int argc, char **argv)
 
 #ifdef MR_CONSERVATIVE_GC
 
-// Boehm will call this callback when it runs out of memory, We print an error
+// Boehm will call this callback when it runs out of memory. We print an error
 // and abort. Our error is printed after Boehm GC's own error, so we don't need
 // to say much.
 
@@ -1373,7 +1372,7 @@ struct MR_option MR_long_opts[] = {
         1, 0, MR_NONDETSTACK_REDZONE_SIZE_KWORDS },
     { "nondet-stack-redzone-size-kwords",
         1, 0, MR_NONDETSTACK_REDZONE_SIZE_KWORDS },
-    { "solutions-heap-redzone-size",1, 0, MR_SOLUTIONS_HEAP_REDZONE_SIZE },
+    { "solutions-heap-redzone-size", 1, 0, MR_SOLUTIONS_HEAP_REDZONE_SIZE },
     { "solutions-heap-redzone-size-kwords",
         1, 0, MR_SOLUTIONS_HEAP_REDZONE_SIZE_KWORDS },
     { "trail-redzone-size",             1, 0, MR_TRAIL_REDZONE_SIZE },
@@ -1448,7 +1447,6 @@ struct MR_option MR_long_opts[] = {
     // This needs to be kept at the end.
     { NULL,                             0, 0, 0 }
 };
-
 
 static void
 MR_process_options(int argc, char **argv)
@@ -2212,7 +2210,7 @@ MR_process_options(int argc, char **argv)
                             fflush(stdout);
                             exit(1);
                         }
-                   }
+                    }
                 }
 #else
                 printf("Mercury runtime: `--fp-rounding-mode' is specified "
