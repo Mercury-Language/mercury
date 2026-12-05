@@ -543,8 +543,10 @@ extern  void            MR_finalize_engine(MercuryEngine *engine);
 // Functions that act on the current Mercury engine.
 // See the comments in mercury_engine.c for documentation on MR_call_engine().
 
+#ifndef MR_HIGHLEVEL_CODE
 extern  MR_Word         *MR_call_engine(MR_Code *entry_point,
                             MR_bool catch_exceptions);
+#endif
 extern  void            MR_terminate_engine(void);
 extern  void            MR_dump_prev_locations(void);
 
@@ -552,12 +554,15 @@ extern  void            MR_dump_prev_locations(void);
 
 // Builtin labels that point to some standard code fragments.
 
+#ifndef MR_HIGHLEVEL_CODE
+
 MR_declare_entry(MR_do_redo);
 MR_declare_entry(MR_do_fail);
-MR_declare_entry(MR_do_reset_hp_fail);
-MR_declare_entry(MR_do_reset_framevar0_fail);
 MR_declare_entry(MR_do_succeed);
+MR_declare_entry(MR_do_last_succeed);
 MR_declare_entry(MR_do_not_reached);
 MR_declare_entry(MR_exception_handler_do_fail);
+
+#endif
 
 #endif // not MERCURY_ENGINE_H
