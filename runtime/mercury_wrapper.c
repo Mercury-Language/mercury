@@ -184,7 +184,7 @@ static size_t      MR_trail_size_kilobytes =            32 * sizeof(MR_Word);
   //
   // For MLDS grades, we don't use redzones to schedule GC;
   // instead GCs are scheduled, based on MR_heap_margin_size_bytes (see below),
-  // by explicit calls to MR_GC_check()
+  // by explicit calls to MR_GC_check().
   #if defined(MR_NATIVE_GC) && !defined(MR_HIGHLEVEL_CODE)
     #ifdef MR_DEBUG_AGC_SMALL_HEAP
       static size_t      MR_heap_zone_size_kilobytes = 8 * sizeof(MR_Word);
@@ -247,7 +247,7 @@ MR_Unsigned MR_max_outstanding_contexts;
 
 // The number of contexts per loop control per thread.
 
-MR_Unsigned MR_num_contexts_per_loop_control_per_thread = 4;
+static MR_Unsigned MR_num_contexts_per_loop_control_per_thread = 4;
 MR_Unsigned MR_num_contexts_per_loop_control;
 
 // File names for mdb's debugger I/O streams.
@@ -686,7 +686,7 @@ mercury_runtime_init(int argc, char **argv)
         MR_ws_engine_threads = MR_GC_NEW_ARRAY(MercuryThread,
             MR_num_ws_engines - 1);
 
-        for (int i = 0; i < MR_num_ws_engines - 1; i++) {
+        for (MR_Unsigned i = 0; i < MR_num_ws_engines - 1; i++) {
             MR_ws_engine_threads[i] = MR_create_worksteal_thread();
         }
 
@@ -1331,7 +1331,7 @@ enum MR_long_option {
     MR_FP_ROUNDING_MODE
 };
 
-struct MR_option MR_long_opts[] = {
+static struct MR_option MR_long_opts[] = {
     { "heap-size",                      1, 0, MR_HEAP_SIZE },
     { "heap-size-kwords",               1, 0, MR_HEAP_SIZE_KWORDS },
     { "detstack-size",                  1, 0, MR_DETSTACK_SIZE },
@@ -2964,7 +2964,7 @@ MR_do_interpreter(void)
         }
     }
 
-  #if defined(MR_HIGHLEVEL_CODE) && defined(MR_THREAD_SAFE)
+  #if defined(MR_THREAD_SAFE)
     assert(MR_thread_equal(pthread_self(), MR_primordial_thread));
     MR_LOCK(&MR_thread_barrier_lock, "MR_do_interpreter");
     while (MR_thread_barrier_count > 0) {
@@ -3240,13 +3240,13 @@ mercury_runtime_terminate(void)
         MR_table_report_statistics(stdout);
     }
 
-#if !defined(MR_HIGHLEVEL_CODE) && defined(MR_THREAD_SAFE)
+#if defined(MR_LL_PARALLEL_CONJ)
     MR_shutdown_ws_engines();
 
     // Each work-stealing engine has been notified to shut down.
     // Wait for the threads that they are running on to terminate before
     // continuing.
-    for (int i = 0; i < MR_num_ws_engines - 1; i++) {
+    for (MR_Unsigned i = 0; i < MR_num_ws_engines - 1; i++) {
         pthread_join(MR_ws_engine_threads[i], NULL);
         MR_ws_engine_threads[i] = MR_null_thread();
     }
@@ -3262,7 +3262,7 @@ mercury_runtime_terminate(void)
     MR_primordial_thread = MR_null_thread();
 
     MR_finalize_context_stuff();
-#endif
+#endif // MR_LL_PARALLEL_CONJ
 
 #ifdef MR_HAVE_SYS_STAT_H
     if (MR_mem_usage_report_prefix != NULL) {
@@ -3277,6 +3277,7 @@ mercury_runtime_terminate(void)
                 // Filename exists; try next name.
                 continue;
             }
+            // XXX The following in only meaningful on Linux.
             cmd = MR_make_string(MR_ALLOC_SITE_RUNTIME,
                 "cp /proc/%d/status %s", getpid(), filename);
             if (system(cmd) != 0) {
