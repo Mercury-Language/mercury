@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 1997-2007, 2009-2011 The University of Melbourne.
-// Copyright (C) 2013-2018, 2025 The Mercury team.
+// Copyright (C) 2013-2018, 2025-2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 // mercury_conf_param.h:
@@ -47,7 +47,7 @@
 // Mac OS X specific.
 
 // MR_USE_LIBDISPATCH is defined if we should use libdispatch to provide
-// concurrency operations.  Currently, we only do this on OS X.  In the
+// concurrency operations. Currently, we only do this on OS X. In the
 // future, we may do so for other OSs (e.g. FreeBSD).
 
 #if defined(__APPLE__) && defined(__MACH__)
@@ -156,7 +156,6 @@
 // MR_RBMM_PROFILING
 // See the documentation for
 //    --high-level-code
-//    --high-level-data
 //    --gcc-global-registers
 //    --gcc-non-local-gotos
 //    --gcc-asm-labels
@@ -164,6 +163,7 @@
 //    --gc accurate
 //    --no-type-layout
 //    --unboxed-float
+//    --unboxed-int64s
 //    --use-trail
 //    --use-minimal-model
 //    --minimal-model-debug
@@ -438,7 +438,7 @@
 // runtime/mercury_atomic_ops.h, MR_PAUSE is used in spin-wait loops and the
 // implementation of spin locks which is also in mercury_atomic_ops.h.
 
-// Execution tracing and deep profiling both need stack traces, e.g.
+// Execution tracing and deep profiling both need stack traces, e.g. to
 // simulate exits from calls between an exception being thrown and being
 // caught. Stack tracing is therefore automatically enabled in debugging and
 // deep profiling grades.
@@ -501,7 +501,7 @@
 // enable low-level debugging.)
 //
 // MR_DO_CALL_STATS
-// Enable this is you want to collect statistics about the number of arguments
+// Enable this if you want to collect statistics about the number of arguments
 // hidden inside closures. The stats will be appended to the file named by the
 // HO_CALL_STATS environment variable.
 //
@@ -571,7 +571,7 @@
 // Enable this if you want to perform unifications and comparisons on types
 // with standard equality by interpreting the RTTI data structures instead of
 // invoking the type-specific unify and compare procedures. The last time we
-// measured it, this lead to about a 6% slowdown. Since the code interpreting
+// measured it, this led to about a 6% slowdown. Since the code interpreting
 // the data structures calls C functions, defining this macro also leads to
 // problems if user-defined unify procedures abort: the exception could be
 // transmitted to the parent Mercury code only by catching and retransmitting
@@ -841,8 +841,7 @@
 // memory profiling and hooks in Boehm GC.
 
 #ifdef MR_MPROF_PROFILE_MEMORY_ATTRIBUTION
-  #error "MR_MPROF_PROFILE_MEMORY_ATTRIBUTION should not be defined "   \
-    "on the command line"
+  #error "MR_MPROF_PROFILE_MEMORY_ATTRIBUTION should not be defined on the command line"
 #endif
 #if defined(MR_BOEHM_GC) && defined(MR_MPROF_PROFILE_MEMORY)
   #define MR_MPROF_PROFILE_MEMORY_ATTRIBUTION
@@ -908,14 +907,14 @@
 #endif
 
 // MR_NEED_ENTRY_LABEL_ARRAY
-// we need an array of the procedure entry code addresses and possibly
+// We need an array of the procedure entry code addresses and possibly
 // their label names, sorted by the code address before use.
 //
 // This is required by garbage collection and for some kinds of low level
 // debugging.
 //
 // MR_NEED_ENTRY_LABEL_INFO
-// we need to register procedure entry code addresses.
+// We need to register procedure entry code addresses.
 //
 // This is required in order to construct the sorted array of procedure entry
 // code addresses, to let the mprof profiling system turn program counter
