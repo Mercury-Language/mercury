@@ -1519,7 +1519,7 @@ The intersection of @var{Vars} and the @var{ArbVars} list
 of any @code{arbitrary @var{ArbVars} @var{ArbGoal}} goal
 included inside @var{Goal} must be empty.
 
-The overall @var{promise_equivalent_solution_sets} goal promises that
+The overall @code{promise_equivalent_solution_sets} goal promises that
 the set of solutions computed for @var{Vars} by @var{Goal}
 is not influenced by which of the possible solutions
 for @var{ArbVars} is computed by each @var{ArbGoal};
@@ -1537,9 +1537,10 @@ There is no requirement that given one of the @var{ArbGoal}s,
 all its solutions must be equivalent with respect to the equality theories
 of the corresponding @var{ArbVars};
 in fact, in typical usage, this won't be the case.
-The different solutions of the nested @var{arbitrary} goals
+The different solutions of the nested @code{arbitrary} goals
 are not required to be equivalent in any context
-except the @var{promise_equivalent_solution_sets} goal they are nested inside.
+except the @code{promise_equivalent_solution_sets} goal they are
+nested inside.
 
 @item arbitrary @var{ArbVars} @var{ArbGoal}
 Goals of this form are only allowed to occur inside
@@ -2322,7 +2323,7 @@ Given a negated goal of the form @samp{not @var{NegatedGoal}},
 @item creates a fresh variable @var{DummyX}, and then
 @item replaces @samp{not @var{NegatedGoal}} with
 @example
-@samp{not} substitute(@samp{NegatedGoal}, [!.@var{X} -> @var{CurX}, !:@var{X} -> @var{DummyX}]),
+@samp{not} substitute(@var{NegatedGoal}, [!.@var{X} -> @var{CurX}, !:@var{X} -> @var{DummyX}]),
 @var{NextX} = @var{CurX}
 @end example
 @end itemize
@@ -3517,7 +3518,7 @@ Example:
 
 :- implementation.
 
-:- import list.
+:- import_module list.
 
 :- type non_empty_list(T) =< list(T)
     --->    [T | list(T)].
@@ -3920,7 +3921,7 @@ For instance:
 :- mode in        ^ in      = out is semidet.
 Map ^ elem(Key) = map.lookup(Map, Key).
 
-:- func (map(K, V) ^ elem(K) := V)  = V.
+:- func (map(K, V) ^ elem(K) := V)  = map(K, V).
 :- mode (in        ^ in      := in) = out is semidet.
 (Map ^ elem(Key) := Value) = map.set(Map, Key, Value).
 @end example
@@ -5736,7 +5737,7 @@ then that operation has determinism @code{cc_multi}.
 @item
 Any attempts to examine the representation of a variable of type @var{T}
 using facilities of the standard library
-(e.g.@: @samp{argument}/3 and @samp{functor/3} in @samp{deconstruct})
+(e.g.@: @samp{arg}/4 and @samp{functor/4} in @samp{deconstruct})
 that do not have determinism @code{cc_multi} or @code{cc_nondet}
 will result in a run-time error.
 
@@ -10671,7 +10672,7 @@ For example:
 "
    extern struct foo *init_struct(void);
    extern struct foo *perform_calculation(int, struct foo *);
-");
+").
 
 :- pragma foreign_proc("C",
     initialise_complicated_structure(Structure::uo),
@@ -10877,7 +10878,7 @@ must be included using a @samp{foreign_decl} declaration of the form
 @var{HeaderCode} can be a C @samp{#include} line, for example
 
 @example
-:- pragma foreign_decl("C", "#include <math.h>")
+:- pragma foreign_decl("C", "#include <math.h>").
 @end example
 
 @noindent
@@ -11555,7 +11556,7 @@ Impure predicates may perform I/O or modify hidden state,
 even if these side effects alter the operational semantics of other code.
 However, impure predicates may not change
 the declarative semantics of pure code.
-They must be type-, mode-, determinism- and uniqueness correct.
+They must be type-, mode-, determinism- and uniqueness-correct.
 
 @end table
 
