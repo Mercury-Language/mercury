@@ -141,10 +141,10 @@ or:
 
     pacman -S clang
 
-For the `UCRT64` environment, the GCC package is `mingw-w64-ucrt64-x86_64-gcc`.
+For the `UCRT64` environment, the GCC package is `mingw-w64-ucrt-x86_64-gcc`.
 You can install it by doing:
 
-    pacman -S mingw-w64-ucrt64-x86_64-gcc
+    pacman -S mingw-w64-ucrt-x86_64-gcc
 
 For the `MINGW64` environment, the GCC package is `mingw-w64-x86_64-gcc`.
 You can install it by doing:
