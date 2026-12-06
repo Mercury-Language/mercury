@@ -2225,7 +2225,7 @@ We record the result of exception analysis for @code{f}
 in @file{module_f.trans_opt}.
 Creating @file{module_f.trans_opt}
 requires reading @file{module_g.trans_opt},
-which makes @file{module_f.trans_opt} depends on
+which makes @file{module_f.trans_opt} depend on
 @file{module_g.trans_opt} directly, and on
 @file{module_h.trans_opt} and @file{module_i.trans_opt} indirectly.
 @end itemize
@@ -2520,7 +2520,6 @@ to specify a different name for it, if you wish.
 The other way to create an executable for a multi-module program
 is to compile each module separately.
 When targeting C,
-
 use @samp{mmc -c},
 @findex -c
 and then link the resulting object files together.
@@ -6796,7 +6795,7 @@ or with the @samp{--trace deep} or @samp{--trace rep} compiler options)
 and then running the program under @samp{mtc}.
 This will generate a file with the prefix
 @samp{.mercury_trace_counts} and a unique suffix,
-that contains a summary of the program's execution
+that contains a summary of the program's execution.
 This summary is called a slice.
 Copy the generated slice to a new file for each test case,
 to end up with a failing slice, say @samp{fail},
@@ -8318,7 +8317,7 @@ pass the @samp{--deep-profiling} option to @samp{mmc},
 @c ZZZ THREADSCOPE should we comment threadscope out?
 @item
 To build your program with threadscope profiling enabled
-(for @samp{threadscope}).
+(for @samp{threadscope})
 pass the @samp{--parallel} and @samp{--threadscope} options to @samp{mmc},
 @samp{mgnuc} and @samp{ml}.
 @end itemize
@@ -8649,7 +8648,7 @@ Alternatively, you can use @samp{mprof}'s @samp{-M}
 This will profile memory in units of ``cells''.
 A cell is a group of words allocated together in a single allocation,
 to hold a single object.
-Selecting this option this will therefore profile
+Selecting this option will therefore profile
 the number of memory allocations,
 while ignoring the size of each memory allocation.
 
@@ -8802,7 +8801,7 @@ in all ancestor contexts.
 Module pages give the total cost of all the procedures of a module.
 
 @item Module getters and setters pages
-These pages identifies the getter and setter procedures in a module.
+These pages identify the getter and setter procedures in a module.
 Getters and setters are simply predicates and functions
 that contain @samp{_get_} and @samp{_set_} respectively in their names;
 they are usually used to access fields of data structures.
@@ -9258,7 +9257,7 @@ Sets the size of the solutions heap to @var{size} kilobytes.
 Sets the size of the solutions heap to @var{size} kilobytes
 multiplied by the word size in bytes.
 
-@c These two options are commented out as we support a fixed size tail ONLY
+@c These two options are commented out as we support a fixed size trail ONLY
 @c for developers.
 @c
 @c @sp 1
@@ -9288,7 +9287,7 @@ This option is ignored in grades that do not use a trail.
 @findex --trail-segment-size-kwords (runtime option)
 @cindex Trail size
 Set the size of each trail segment to be @var{size} kilobytes multiplied by the
-words size in bytes.
+word size in bytes.
 This option is ignored in grades that do not use trail.
 
 @sp 1
@@ -9688,7 +9687,7 @@ it will print the diagnostics for the errors it finds
 
 The programmer can ask for the usual ordering of diagnostics
 to be reversed by giving the @samp{--reverse-error-order} option.
-This options makes things easier for programmers
+This option makes things easier for programmers
 when they want to work on the last errors in a file first.
 This can be a good idea for example
 if the module you are working on (e.g. by rearranging a data structure)
@@ -9959,7 +9958,7 @@ to specify what colors to use for each role,
 to decide whether the use of color in diagnostics is enabled.
 @end itemize
 
-This arrangement allow programmers to turn off the use of color temporarily
+This arrangement allows programmers to turn off the use of color temporarily
 without having to specify the color scheme again in full
 when they want to turn it back on again.
 
@@ -9977,7 +9976,7 @@ that the Mercury compiler consults in its decision:
 @samp{MERCURY_ENABLE_COLOR}, and @samp{NO_COLOR}.
 As their names show, the first is specific to Mercury,
 while the second is not.
-It is in fact a defacto standard for disabling color;
+It is in fact a de facto standard for disabling color;
 see @samp{https://no-color.org}.
 
 The rules the compiler uses to decide
@@ -10069,7 +10068,7 @@ code with @samp{--no-static-ground-terms}.
 Mercury allows the code of a procedure
 to be specified in a target language
 using a @code{pragma foreign_proc} declaration.
-A procedure may have more than one @code{pragma foreign_proc} declarations,
+A procedure may have more than one @code{pragma foreign_proc} declaration,
 provided they are in different languages.
 A procedure that has some @code{pragma foreign_proc} declarations
 may also have a Mercury definition.
@@ -10192,7 +10191,7 @@ contained in the set of libraries
 for which the stand-alone interface was generated.
 @end table
 
-The basename of the object and header file are provided
+The basename of the object and header file is provided
 as the argument of @samp{--generate-standalone-interface} option.
 
 @c XXX Mention that stand-alone interfaces work with debugging or
