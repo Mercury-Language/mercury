@@ -958,7 +958,7 @@ MR_do_init_modules_complexity(void)
 // Also returns args, argv, and argc. It is the caller's responsibility to
 // MR_GC_free() args and argv when they are no longer needed.
 
-const char *
+static const char *
 MR_make_argv(const char *string,
     char **args_ptr, char ***argv_ptr, int *argc_ptr)
 {
