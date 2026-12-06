@@ -480,7 +480,7 @@
   #endif
 #endif
 
-#if MR_DEBUG_AGC_ALL
+#if defined(MR_DEBUG_AGC_ALL)
   #define MR_DEBUG_AGC_SCHEDULING
   #define MR_DEBUG_AGC_COLLECTION
   #define MR_DEBUG_AGC_FORWARDING

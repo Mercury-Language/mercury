@@ -192,7 +192,7 @@ typedef enum {
 typedef void MR_untrail_func_type(void *datum, MR_untrail_reason);
 
 struct MR_TrailEntry_Struct {
-#if !(MR_USE_TAGGED_TRAIL)
+#if !defined(MR_USE_TAGGED_TRAIL)
     MR_trail_entry_kind MR_entry_kind;
 #endif
     union {
@@ -210,7 +210,7 @@ struct MR_TrailEntry_Struct {
 // Macros for accessing these fields, taking tagging into account.
 // DO NOT ACCESS THE FIELDS DIRECTLY.
 
-#if MR_USE_TAGGED_TRAIL
+#if defined(MR_USE_TAGGED_TRAIL)
   #define MR_func_trail_tag     MR_mktag(MR_func_entry)
   #define MR_value_trail_tag    MR_mktag(MR_val_entry)
 

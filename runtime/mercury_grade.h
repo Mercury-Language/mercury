@@ -256,7 +256,7 @@
   #endif
 #endif
 
-#ifdef MR_USE_MINIMAL_MODEL_STACK_COPY
+#if defined(MR_USE_MINIMAL_MODEL_STACK_COPY)
   #ifdef MR_MINIMAL_MODEL_DEBUG
     #define MR_GRADE_PART_9     MR_PASTE2(MR_GRADE_PART_8, _dmmsc)
     #define MR_GRADE_OPT_PART_9 MR_GRADE_OPT_PART_8 ".dmmsc"
@@ -264,7 +264,7 @@
     #define MR_GRADE_PART_9     MR_PASTE2(MR_GRADE_PART_8, _mmsc)
     #define MR_GRADE_OPT_PART_9 MR_GRADE_OPT_PART_8 ".mmsc"
   #endif
-#elif MR_USE_MINIMAL_MODEL_OWN_STACKS
+#elif defined(MR_USE_MINIMAL_MODEL_OWN_STACKS)
   #ifdef MR_MINIMAL_MODEL_DEBUG
     #define MR_GRADE_PART_9     MR_PASTE2(MR_GRADE_PART_8, _dmmos)
     #define MR_GRADE_OPT_PART_9 MR_GRADE_OPT_PART_8 ".dmmos"

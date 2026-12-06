@@ -18,7 +18,7 @@
 // This is necessary to support DLLs on Windows.
 
 #include "mercury_conf.h" // for MR_USE_DLLS
-#if MR_USE_DLLS
+#if defined(MR_USE_DLLS)
   #include "libmer_rt_dll.h"
 #endif
 

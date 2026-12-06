@@ -50,7 +50,7 @@ MR_strerror(int errnum, char *buf, size_t buflen)
     // The GNU-specific strerror_r does not always populate buf.
 
   #if !defined(__GNU_LIBRARY__) || \
-       ((_POSIX_C_SOURCE >= 200112L || _XOPEN_SOURCE >= 600) && ! _GNU_SOURCE)
+       ((_POSIX_C_SOURCE >= 200112L || _XOPEN_SOURCE >= 600) && !defined(_GNU_SOURCE))
     int x = strerror_r(errnum, buf, buflen);
     if (x != 0) {
         generic_strerror(buf, buflen, errnum);

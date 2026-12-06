@@ -96,11 +96,11 @@ typedef MR_Code                 *MR_CodePtr;
 // MR_Float64 is required for the bytecode.
 // XXX: We should also check for IEEE-754 compliance.
 
-#if     MR_FLOAT_IS_64_BIT
+#if defined(MR_FLOAT_IS_64_BIT)
         typedef float                   MR_Float64;
-#elif   MR_DOUBLE_IS_64_BIT
+#elif defined(MR_DOUBLE_IS_64_BIT)
         typedef double                  MR_Float64;
-#elif   MR_LONG_DOUBLE_IS_64_BIT
+#elif defined(MR_LONG_DOUBLE_IS_64_BIT)
         typedef long double             MR_Float64;
 #else
         #error  "For Mercury bytecode, we require 64-bit IEEE-754 floating point"

@@ -1039,11 +1039,11 @@ MR_UNIFY_COMPARE_REP_DECLS(private_builtin, type_ctor_info, 0)
 MR_UNIFY_COMPARE_REP_DECLS(private_builtin, type_info, 0)
 MR_UNIFY_COMPARE_REP_DECLS(private_builtin, base_typeclass_info, 0)
 MR_UNIFY_COMPARE_REP_DECLS(private_builtin, typeclass_info, 0)
-MR_UNIFY_COMPARE_REP_DECLS(type_desc, type_ctor_desc, 0);
-MR_UNIFY_COMPARE_REP_DECLS(type_desc, pseudo_type_desc, 0);
-MR_UNIFY_COMPARE_REP_DECLS(type_desc, type_desc, 0);
-MR_UNIFY_COMPARE_REP_DECLS(builtin, user_by_rtti, 0);
-MR_UNIFY_COMPARE_REP_DECLS(builtin, dummy, 0);
+MR_UNIFY_COMPARE_REP_DECLS(type_desc, type_ctor_desc, 0)
+MR_UNIFY_COMPARE_REP_DECLS(type_desc, pseudo_type_desc, 0)
+MR_UNIFY_COMPARE_REP_DECLS(type_desc, type_desc, 0)
+MR_UNIFY_COMPARE_REP_DECLS(builtin, user_by_rtti, 0)
+MR_UNIFY_COMPARE_REP_DECLS(builtin, dummy, 0)
 
 MR_UNIFY_COMPARE_REP_DEFNS(builtin, int, 0)
 MR_UNIFY_COMPARE_REP_DEFNS(builtin, uint, 0)

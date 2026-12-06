@@ -372,7 +372,7 @@
   // If we are using position-independent code, then we need to set up
   // the correct value of the GOT register (ebx on 386 or a5 on m68000).
 
-  #if MR_PIC
+  #if defined(MR_PIC)
 
     // At each entry point, where we may have been jump to from code in a
     // different C file, we need to set up `ebx'. We do this by pushing
