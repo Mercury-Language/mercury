@@ -5607,7 +5607,7 @@ This command will report an error
 if there is no execution trace information about the requested descendant.
 @sp 1
 The option @samp{-d} or @samp{--detailed}
-specifies that for each ancestor call,
+specifies that for each descendant call,
 the call's event number, sequence number and depth should also be printed
 if the call is to a procedure that is being execution traced.
 @sp 1
@@ -8824,7 +8824,7 @@ you often want only the ancestors
 that are at or above a certain level of abstraction.
 Effectively you want to draw a line through the procedures of the program,
 such that you are interested in the procedures on or above the line
-but those below the line.
+but not those below the line.
 Since we want to exclude procedures below the line
 from procedure caller pages,
 we call this line an @emph{exclusion contour}.
@@ -8837,7 +8837,7 @@ but with the suffix @samp{.data} replaced with @samp{.contour}.
 This file should consist of a sequence of lines,
 and each line should contain two words.
 The first word should be either @samp{all} or @samp{internal};
-the second should the name of a module.
+the second should be the name of a module.
 If the first word is @samp{all}, then
 all procedures in the named module are below the exclusion contour;
 if the first word is @samp{internal}, then
@@ -8905,7 +8905,7 @@ Another work-around that sometimes works is to set the environment variable
 @node Invocation
 @chapter Invocation
 
-This section contains a brief description of all the options
+This chapter contains a brief description of all the options
 available for @samp{mmc}, the Melbourne Mercury compiler.
 Sometimes this list is a little out-of-date;
 use @samp{mmc --help} to get the most up-to-date list.
@@ -9286,9 +9286,9 @@ This option is ignored in grades that do not use a trail.
 @item --trail-segment-size-kwords @var{size}
 @findex --trail-segment-size-kwords (runtime option)
 @cindex Trail size
-Set the size of each trail segment to be @var{size} kilobytes multiplied by the
-word size in bytes.
-This option is ignored in grades that do not use trail.
+Sets the size of each trail segment to be @var{size} kilobytes multiplied
+by the word size in bytes.
+This option is ignored in grades that do not use a trail.
 
 @sp 1
 @item --genstack-size @var{size}
@@ -9502,7 +9502,7 @@ Documented alongside the @samp{--trace-count} option.
 @item --trace-count-summary-max @var{N}
 @findex --trace-count-summary-max (runtime option)
 If @env{MERCURY_OPTIONS} includes both
-the @samp{--trace-count option}
+the @samp{--trace-count} option
 (or one of the other options that imply @samp{--trace-count})
 and the @samp{--trace-count-summary-file @var{basename}} option,
 then the generated program will put the generated trace counts
@@ -9862,7 +9862,7 @@ Each @var{Role} must be one of the five strings
 @samp{inconsistent}, and
 @samp{hint}.
 @item
-Each @var{Color} must have of the following two forms.
+Each @var{Color} must have one of the following two forms.
     @itemize
     @item
     The first form is a decimal integer in the range 0 to 255 (both inclusive).
