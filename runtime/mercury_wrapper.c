@@ -659,12 +659,12 @@ mercury_runtime_init(int argc, char **argv)
 
   #ifdef MR_LL_PARALLEL_CONJ
     #ifdef MR_HAVE_THREAD_PINNING
+    // Pin the primordial thread, if thread pinning is configured.
     MR_pin_primordial_thread();
     #endif
 
     #ifdef MR_THREADSCOPE
     // We must setup threadscope before we setup the first engine.
-    // Pin the primordial thread, if thread pinning is configured.
     MR_setup_threadscope();
 
     // Setup the threadscope string tables before the standard library is
