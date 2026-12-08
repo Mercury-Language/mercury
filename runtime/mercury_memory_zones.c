@@ -95,6 +95,7 @@ static  void    MR_setup_redzones(MR_MemoryZone *zone);
 static  void    MR_alloc_zone_memory(size_t size,
                     void **base_alloc,
                     MR_Word **base);
+
 // Reallocate memory for a zone. old_base_alloc and old_base must contain
 // the addresses previously returned by MR_alloc_zone_memory or a previous
 // reallocation.
@@ -110,6 +111,7 @@ static  void    MR_realloc_zone_memory(
                   size_t new_size,
                   void **new_base_alloc,
                   MR_Word **new_base);
+
 // Deallocate memory for a zone. base_alloc must contain an allocated address
 // previously returned by MR_alloc_zone_memory or MR_realloc_zone_memory.
 static void     MR_dealloc_zone_memory(void *base_alloc);

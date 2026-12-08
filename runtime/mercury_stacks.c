@@ -93,7 +93,7 @@ MR_print_stack_frame_stats(void)
     fprintf(fp, "average size of a det stack frame:   %.3f\n",
         det_frame_total_size / det_frame_count);
     fprintf(fp, "max size of det stack:               %td\n",
-        (MR_det_frame_max - MR_CONTEXT(MR_ctxt_detstack_zone)->min));
+        (MR_det_frame_max - MR_CONTEXT(MR_ctxt_detstack_zone)->MR_zone_min));
     fprintf(fp, "\n");
 
     fprintf(fp, "number of non stack frames created:  %.0f\n",
@@ -103,7 +103,7 @@ MR_print_stack_frame_stats(void)
     fprintf(fp, "average size of a non stack frame:   %.3f\n",
         non_frame_total_size / non_frame_count);
     fprintf(fp, "max size of non stack:               %td\n",
-        (MR_non_frame_max - MR_CONTEXT(MR_ctxt_nondetstack_zone)->min));
+        (MR_non_frame_max - MR_CONTEXT(MR_ctxt_nondetstack_zone)->MR_zone_min));
     fprintf(fp, "-------------------------------------------\n");
 
     MR_checked_fclose(fp, MR_STACK_FRAME_STATS);
@@ -811,9 +811,9 @@ MR_commit_mark(void)
 
 // Record the leaving of a committed choice context, and clean up the
 // generators that were created within the context that are still active.
-// We need to clean them up because otherwise, consumers will be depend on this
-// generator to find all the answers to the generator's subgoal, but the
-// generation will never compute any more answers, since it will never be
+// We need to clean them up because otherwise consumers will depend on
+// these generators to find all the answers to their subgoals, but the
+// generators will never compute any more answers, since they will never be
 // backtracked into.
 
 void

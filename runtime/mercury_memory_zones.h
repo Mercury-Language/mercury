@@ -101,10 +101,10 @@ typedef MR_bool     MR_ZoneHandler(MR_Word *addr, MR_MemoryZone *zone,
 //
 // gc_threshold
 //          This field, which is only used for heap zones, points to
-//          MR_heap_margin_size bytes before MR_zone_end (which is defined
-//          as one the fields above by the macros below). It is used to decide
-//          when to do garbage collection without incurring the expense of
-//          a subtraction on every allocation.
+//          MR_heap_margin_size_bytes before MR_zone_end (which is defined
+//          as one of the fields above by the macros below). It is used to
+//          decide when to do garbage collection without incurring the
+//          expense of a subtraction on every allocation.
 //
 // extend_threshold
 //          This field, which is only used for stack zones, points to
@@ -190,7 +190,7 @@ struct MR_MemoryZonesFree_Struct {
     ((void) MR_memset((start_address), 0,                               \
         (char*)((zone)->MR_zone_end) - (char *)(start_address)))
 
-// Rather then using mprotect directly, we call MR_protect_pages which
+// Rather than using mprotect directly, we call MR_protect_pages which
 // is OS independent.
 
 #ifdef MR_PROTECTPAGE
@@ -248,7 +248,7 @@ extern MR_Integer       MR_extend_zone(MR_MemoryZone *zone,
                             size_t new_size);
 
 // MR_reset_redzone(Zone) resets the redzone on the given MR_MemoryZone to the
-// original zone specified in the call to create_or_reuse_zone() if
+// original zone specified in the call to MR_create_or_reuse_zone() if
 // MR_CHECK_OVERFLOW_VIA_MPROTECT is defined. Otherwise it does nothing.
 
 extern void             MR_reset_redzone(MR_MemoryZone *zone);
@@ -260,7 +260,7 @@ extern void             MR_reset_redzone(MR_MemoryZone *zone);
 
 extern MR_MemoryZone    *MR_get_used_memory_zones_readonly(void);
 
-// Returns true iff ptr is the given zone.
+// Returns true iff ptr is in the given zone.
 
 extern MR_bool          MR_in_zone(const MR_Word *ptr,
                             const MR_MemoryZone *zone);
@@ -280,7 +280,7 @@ extern void             MR_debug_memory_zone(FILE *fp, MR_MemoryZone *zone);
 
 extern size_t           MR_next_offset(void);
 
-// MR_print_zone_stats() print statistics about memory zone allocation.
+// MR_print_zone_stats() prints statistics about memory zone allocation.
 
 #ifdef MR_PROFILE_ZONES
 extern void             MR_print_zone_stats(void);

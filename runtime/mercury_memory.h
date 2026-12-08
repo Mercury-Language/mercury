@@ -14,9 +14,9 @@
 //
 // - MR_GC_malloc(), MR_GC_NEW() and related functions and macros,
 //   which allocate memory that *is* scanned by the Boehm collector,
-//   including their atomic and uncollectable variants.
+//   including their atomic and uncollectable variants;
 //
-// - support for finalizers and weak pointers with the Boehm collector.
+// - support for finalizers and weak pointers with the Boehm collector;
 //
 // - attributed versions of the GC allocation functions and macros, which
 //   record the allocation site of each object in memory profiling grades,
@@ -165,7 +165,7 @@ extern  void    MR_ensure_big_enough_buffer(char **buffer_ptr,
 //
 // MR_GC_register_finalizer(ptr, finalize_func, data):
 //  When ptr is garbage collected, invoke (*finalize_func)(ptr, data).
-//  ptr must have be a pointer to memory allocated by the garbage collector.
+//  ptr must be a pointer to memory allocated by the garbage collector.
 //  data is a pointer to some user-defined data.
 //  XXX Currently this only works with the Boehm collector,
 //  i.e. in .gc grades. It is a no-op in non .gc grades.
@@ -242,7 +242,7 @@ typedef void*               MR_weak_ptr;
         *(weak_ptr) = GC_HIDE_POINTER((obj));                                 \
         /*                                                                    \
         ** This call takes a double pointer, so it can clear the              \
-        ** user's pointer. Recall that *weak_ptr is a hidden pointer          \
+        ** user's pointer. Recall that *weak_ptr is a hidden pointer,         \
         ** a pointer cast to an int.                                          \
         */                                                                    \
                                                                               \
@@ -293,8 +293,8 @@ MR_weak_ptr_read_unsafe(void* weak_ptr);
 // MR_GC_malloc_uncollectable_attrib(bytes, attrib):
 // MR_GC_realloc_attrib(ptr, num_bytes):
 //  In grades with memory attribution support, these variants will allocate
-//  an extra word before the object. The value stored `attrib' is stored
-//  in that extra word.
+//  an extra word before the object. The value `attrib' is stored in that
+//  extra word.
 //
 // MR_GC_RESIZE_ARRAY_ATTRIB(ptr, type, num):
 // MR_GC_free_attrib(ptr):

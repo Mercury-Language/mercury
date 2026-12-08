@@ -141,10 +141,9 @@ extern size_t       MR_trail_zone_size_bytes;
 #if defined(MR_NATIVE_GC) && defined(MR_HIGHLEVEL_CODE)
 // MR_heap_margin_size_bytes is used for accurate GC with the MLDS->C back-end.
 // It is used to decide when to actually do a garbage collection.
-// At each call to MR_GC_check(), which is normally done before
-// each allocation, we check whether there is less than this
-// amount of heap space still available, and if not, we call
-// MR_garbage_collect().
+// At each call to MR_GC_check(), which is normally done before each
+// allocation, we check whether there is less than this amount of heap space
+// still available, and if so, we call MR_garbage_collect().
 //
 // XXX Actually, this variable is only used to set the initial value
 // of heap_zone->gc_threshold.
