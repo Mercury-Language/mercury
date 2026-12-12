@@ -1548,12 +1548,12 @@ However, only the Boehm-Demers-Weiser collector has stood the test of time.
 @node Grade modifiers for single precision floats
 @subsection Grade modifiers for single precision floats
 
-Many imperative languages have at least two floating point types,
+Many imperative languages have at least two floating-point types,
 one single precision and one double precision,
 which usually means they are 32 bits and 64 bits in size respectively.
-Mercury has only one floating point type, @code{float},
+Mercury has only one floating-point type, @code{float},
 which by default is implemented
-as an IEEE 754 double-precision 64-bit floating point number.
+as an IEEE 754 double-precision 64-bit floating-point number.
 
 When targeting Java or C#,
 this default cannot be overridden:
@@ -1575,7 +1575,7 @@ On those platforms, 64-bit floats are twice the size of a machine word,
 which means that they cannot be stored the same way as all other values,
 and must instead be stored on the heap.
 This means that every operation
-that generates a new 64-bit floating point value
+that generates a new 64-bit floating-point value
 must allocate a heap cell for it, and write those 64 bits to that cell.
 (This is usually called @dfn{boxing} the 64-bit value.)
 Representing Mercury @code{float}s as 32-bit single-precision values
@@ -9583,10 +9583,11 @@ to report this information.
 @sp 1
 @item --fp-rounding-mode @var{mode}
 @findex --fp-rounding-mode (runtime option)
-Set the rounding mode for floating point operations to @var{mode}.
-Recognised modes are @samp{downward}, @samp{upward}, @samp{to_nearest}
-and @samp{toward_zero}.  Exactly what modes are available and even
-if it is possible to set the rounding mode is system dependent.
+Set the rounding mode for floating-point operations to @var{mode}.
+Recognised modes are @samp{downward}, @samp{upward}, @samp{to_nearest} and
+@samp{toward_zero}.
+Exactly what modes are available and even if it is possible to set the rounding
+mode is system dependent.
 
 @end table
 

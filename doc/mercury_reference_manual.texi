@@ -2040,9 +2040,9 @@ could be written equivalently using state variable syntax as
         nl(!IO).
 @end example
 @noindent
-One advantage of doing this is that
-if in future more operations need to be added in the middle of the sequence,
-the state variables will not need to be renumbered.
+One advantage of doing this is that if, in future, more operations need to be
+added in the middle of the sequence, the state variables will not need to be
+renumbered.
 
 A state variable is written @samp{!.@var{X}} or @samp{!:@var{X}},
 denoting the ``current'' or ``next'' value of the sequence labelled @var{X}.
@@ -4712,7 +4712,7 @@ the two clauses have different semantics,
 so the predicate must be declared as impure:
 
 @example
-        :- impure pred var(T).
+:- impure pred var(T).
 @end example
 
 @node Unique modes
