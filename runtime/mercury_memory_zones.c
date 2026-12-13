@@ -9,10 +9,21 @@
 //
 // The offset of each zone can be supplied to allow us to control how
 // they map onto direct-mapped caches. The provided MR_next_offset()
-// function can be used to generate these offsets.
+// function can be used to generate these offsets. (On most modern
+// machines, the primary cache is set-associative, so this functionality
+// is pretty much obsolete.)
 //
 // We allocate a large arena, preferably aligned on a boundary that
 // is a multiple of both the page size and the primary cache size.
+// (The only time when we cared about primary cache size was when
+// Mercury was very new, and we wanted to compare the performance
+// of Mercury against the performance of various Prolog systems
+// on standard Prolog benchmarks that used very little memory.
+// At that time, there was no real way to determine the size and
+// associativity of a cache, so we used a hardwired value that was
+// the actual size of the machine we used for our benchmarks.
+// That size, 8 kb, can be appropriate for a modern machine
+// only by accident.)
 //
 // If the operating system of the machine supports the mprotect syscall,
 // we also protect a chunk at the end of each area against access,
@@ -100,14 +111,13 @@ static  void    MR_setup_redzones(MR_MemoryZone *zone);
 // - In conservative GC grades, it is aligned to a page boundary.
 //
 // - The posix_memalign and memalign implementations align it to
-//   MR_alloc_unit_bytes, which is always a multiple of the page size,
+//   MR_alloc_unit_bytes, which should always be a multiple of the page size,
 //   so it is also aligned to a page boundary.
-//   (XXX Since MR_alloc_unit_bytes is a multiple of both the page size and
-//   the primary cache size, this alignment lets the offsets handed out by
-//   MR_next_offset() stagger zones across the primary cache.
-//   That probably only benefits only direct-mapped caches, and the
-//   conservative GC implementation does not do it, so should we just align to
-//   the page size here too?).
+//   (We also used to ensure that MR_alloc_unit_bytes is a multiple of
+//   the primary cache size, allowing MR_next_offset() to stagger the initial
+//   parts of different zones across a direct-mapped primary cache. However,
+//   as explained in the comment at the top of this module, that functionality
+//   is long obsolete.)
 //
 // - The fallback malloc implementation guarantees only the alignment
 //   that malloc() provides, which is not enough for memory protection.
@@ -520,11 +530,10 @@ static MR_MemoryZone    *MR_create_new_zone(size_t desired_size,
 // the existing segments of the other memory areas.
 
 #define CACHE_SLICES    8
-
 static  size_t          *offset_vector;
 static MR_THREADSAFE_VOLATILE MR_Integer offset_counter;
-static MR_THREADSAFE_VOLATILE MR_Unsigned zone_id_counter = 0;
 
+static MR_THREADSAFE_VOLATILE MR_Unsigned zone_id_counter = 0;
 #if ! defined(MR_LL_PARALLEL_CONJ) && defined(MR_THREAD_SAFE)
 static MercuryLock  zone_id_counter_lock;
 #endif
@@ -690,6 +699,9 @@ get_zone_alloc_size(MR_MemoryZone *zone)
 // An alternative implementation would be to increment the offset by
 // a fixed amount (eg 2Kb) so that as primary caches get bigger, we allocate
 // more offsets across them.
+//
+// XXX This alternative implementation would be both better and simpler
+// than the current setup.
 
 size_t
 MR_next_offset(void)
@@ -1502,8 +1514,6 @@ MR_debug_memory(FILE *fp)
     MR_MemoryZone   *zone;
 
     fprintf(fp, "\n");
-    fprintf(fp, "primary_cache_size = %zu (0x%zx)\n", MR_primary_cache_size_bytes,
-        MR_primary_cache_size_bytes);
     fprintf(fp, "page_size    = %zu (0x%zx)\n", MR_page_size_bytes, MR_page_size_bytes);
     fprintf(fp, "alloc_unit   = %zu (0x%zx)\n", MR_alloc_unit_bytes, MR_alloc_unit_bytes);
 
