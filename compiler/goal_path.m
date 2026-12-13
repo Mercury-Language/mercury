@@ -92,8 +92,8 @@ fill_goal_id_slots_in_clauses(ModuleInfo, ContainingGoalMap,
     % If there is exactly one clause, we could theoretically start the counter
     % at zero, assigning goal_id(1u) to the whole clause, since it is also
     % the whole procedure body. However, all passes that care about the whole
-    % procedure body work on procedures, not clauses, and are there unaffected
-    % by what we do here. So we don't bother.
+    % procedure body work on procedures, not clauses, and are therefore
+    % unaffected by what we do here. So we don't bother.
     list.map_foldl3(fill_goal_id_slots_in_clause(SlotInfo),
         Clauses0, Clauses, 1, _, counter.uinit(2u), _,
         [], ContainingGoalList),
