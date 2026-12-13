@@ -87,33 +87,98 @@ static  MR_Integer  MR_max_total_zone_size_gross = 0;
 
 static  void    MR_setup_redzones(MR_MemoryZone *zone);
 
-// Allocate memory to be used for a zone.
-// On success, *base_alloc will contain the address of the allocated memory,
-// and *base will contain an address aligned to a page boundary (except in the
-// fallback malloc implementation).
-// On failure, both *base_alloc and *base will be set to NULL.
-static  void    MR_alloc_zone_memory(size_t size,
+// MR_alloc_zone_memory(size_bytes, base_alloc, base_aligned) allocates the
+// memory for a memory zone whose total size (including its redzone and
+// hardzone) is `size_bytes'.
+//
+// On success:
+//
+// *base_aligned points to the start of a block of memory at least
+// `size_bytes' in length. The alignment of *base_aligned depends on the
+// implementation:
+//
+// - In conservative GC grades, it is aligned to a page boundary.
+//
+// - The posix_memalign and memalign implementations align it to
+//   MR_alloc_unit_bytes, which is always a multiple of the page size,
+//   so it is also aligned to a page boundary.
+//   (XXX Since MR_alloc_unit_bytes is a multiple of both the page size and
+//   the primary cache size, this alignment lets the offsets handed out by
+//   MR_next_offset() stagger zones across the primary cache.
+//   That probably only benefits only direct-mapped caches, and the
+//   conservative GC implementation does not do it, so should we just align to
+//   the page size here too?).
+//
+// - The fallback malloc implementation guarantees only the alignment
+//   that malloc() provides, which is not enough for memory protection.
+//
+// *base_alloc points to the address returned by the underlying allocator.
+// This address may be below *base_aligned. It is this address that must be
+// passed to calls to MR_realloc_zone_memory() or MR_dealloc_zone_memory().
+//
+// This function does not initialize the block: on return, the contents of
+// all `size_bytes' bytes starting at *base_aligned are unspecified.
+// (Some implementations zero the block, others do not.) Any padding between
+// *base_alloc and *base_aligned is not part of the zone.
+//
+// This function does not protect any of the memory that it allocates.
+// If supported and required, the caller later protects the memory that
+// forms the redzone and hardzone.
+//
+// On failure:
+//
+// Both *base_alloc and *base_aligned are set to NULL.
+static  void    MR_alloc_zone_memory(size_t size_bytes,
                     void **base_alloc,
-                    MR_Word **base);
+                    MR_Word **base_aligned);
 
-// Reallocate memory for a zone. old_base_alloc and old_base must contain
-// the addresses previously returned by MR_alloc_zone_memory or a previous
-// reallocation.
-// On success, *new_base_alloc will contain the address of the newly allocated
-// memory, and *base will contain an address aligned to a page boundary (except
-// in the fallback malloc implementation). The first copy_size bytes starting
-// at old_base will be copied to the new memory region starting at *new_base.
-// On failure, *new_base_alloc and *new_base will be set to NULL.
+// MR_realloc_zone_memory(old_base_alloc, old_base_aligned, copy_size_bytes,
+//     new_size_bytes, new_base_alloc, new_base_aligned)
+// replaces the memory of a zone with a new block whose total size
+// (including the zone's redzone and hardzone) is `new_size_bytes'.
+//
+// `old_base_alloc' and `old_base_aligned' must be the addresses returned for
+// the zone's current block by MR_alloc_zone_memory(), or by a previous call
+// to this function. The caller must remove any memory protection from the
+// old block before the call.
+//
+// On success:
+//
+// *new_base_aligned and *new_base_alloc are set as described
+// for MR_alloc_zone_memory(), and the first `copy_size_bytes' bytes starting
+// at old_base_aligned are copied to the start of the new block.
+// `copy_size_bytes' must not exceed `new_size_bytes'.
+// The rest of the new block has unspecified contents, and none of it is
+// protected.
+//
+// The old block must not be used again. It is freed, except in the memalign
+// implementation, which cannot portably free it. The new block may, and
+// probably will, be at a different address.
+//
+// On failure:
+//
+// Both *new_base_alloc and *new_base_aligned are set to NULL, and the old
+// block is left allocated and unchanged.
 static  void    MR_realloc_zone_memory(
                   void *old_base_alloc,
-                  MR_Word *old_base,
-                  size_t copy_size,
-                  size_t new_size,
+                  MR_Word *old_base_aligned,
+                  size_t copy_size_bytes,
+                  size_t new_size_bytes,
                   void **new_base_alloc,
-                  MR_Word **new_base);
+                  MR_Word **new_base_aligned);
 
-// Deallocate memory for a zone. base_alloc must contain an allocated address
-// previously returned by MR_alloc_zone_memory or MR_realloc_zone_memory.
+// MR_dealloc_zone_memory(base_alloc) frees the block of memory of a zone.
+// base_alloc must be the *base_alloc address returned for that block by
+// MR_alloc_zone_memory() or MR_realloc_zone_memory(), NOT the aligned base
+// address.
+//
+// The caller must remove any memory protection from the whole block, since the
+// underlying allocator may reuse the memory or write to it. After the call,
+// the block must not be used again.
+//
+// This function frees only the zone's memory, not its MR_MemoryZone
+// structure. In the memalign implementation, it does nothing, since memory
+// allocated with memalign cannot portably be freed.
 static void     MR_dealloc_zone_memory(void *base_alloc);
 
 ////////////////////////////////////////////////////////////////////////////
@@ -136,24 +201,27 @@ MR_protect_pages(void *addr, size_t size, int prot_flags)
 #if defined(MR_CONSERVATIVE_GC)
 
 static void
-MR_alloc_zone_memory(size_t size, void **base_alloc, MR_Word **base_aligned)
+MR_alloc_zone_memory(size_t size_bytes, void **base_alloc,
+    MR_Word **base_aligned)
 {
     void        *alloc_ptr;
     uintptr_t   addr;
-    size_t      alloc_size;
+    size_t      alloc_size_bytes;
 
     // For the common 4096 byte page size, avoid extra allocation, relying on
     // the alignment of Boehm GC allocations. In other cases, allocate enough
     // extra space to align the address to a page boundary. The alignment is
     // required for memory protection, which works in terms of pages.
     if (MR_page_size_bytes == 4096) {
-        alloc_size = size;
+        alloc_size_bytes = size_bytes;
     } else {
-        assert(size <= SIZE_MAX - (MR_page_size_bytes - 1));
-        alloc_size = size + MR_page_size_bytes - 1;
+        assert(size_bytes <= SIZE_MAX - (MR_page_size_bytes - 1));
+        alloc_size_bytes = size_bytes + MR_page_size_bytes - 1;
     }
 
-    alloc_ptr = GC_MALLOC_UNCOLLECTABLE(alloc_size);
+    // The memory is allocated as uncollectable, so the collector scans it but
+    // never frees it.
+    alloc_ptr = GC_MALLOC_UNCOLLECTABLE(alloc_size_bytes);
     if (alloc_ptr == NULL) {
         *base_alloc = NULL;
         *base_aligned = NULL;
@@ -170,7 +238,7 @@ MR_alloc_zone_memory(size_t size, void **base_alloc, MR_Word **base_aligned)
 
     assert(addr % MR_page_size_bytes == 0);
     assert(addr >= (uintptr_t) alloc_ptr);
-    assert(addr - (uintptr_t) alloc_ptr <= alloc_size - size);
+    assert(addr - (uintptr_t) alloc_ptr <= alloc_size_bytes - size_bytes);
 
     *base_alloc = alloc_ptr;
     *base_aligned = (void *) addr;
@@ -184,19 +252,19 @@ static void
 MR_realloc_zone_memory(
     void *old_base_alloc,
     MR_Word *old_base_aligned,
-    size_t copy_size,
-    size_t new_size,
+    size_t copy_size_bytes,
+    size_t new_size_bytes,
     void **new_base_alloc,
     MR_Word **new_base_aligned)
 {
-    assert(copy_size <= new_size);
+    assert(copy_size_bytes <= new_size_bytes);
 
-    MR_alloc_zone_memory(new_size, new_base_alloc, new_base_aligned);
+    MR_alloc_zone_memory(new_size_bytes, new_base_alloc, new_base_aligned);
     if (*new_base_aligned == NULL) {
         return;
     }
 
-    (void) MR_memcpy(*new_base_aligned, old_base_aligned, copy_size);
+    (void) MR_memcpy(*new_base_aligned, old_base_aligned, copy_size_bytes);
 
     GC_free(old_base_alloc);
 }
@@ -210,12 +278,13 @@ MR_dealloc_zone_memory(void *base_alloc)
 #elif defined(MR_HAVE_POSIX_MEMALIGN)
 
 static void
-MR_alloc_zone_memory(size_t size, void **base_alloc, MR_Word **base_aligned)
+MR_alloc_zone_memory(size_t size_bytes, void **base_alloc,
+    MR_Word **base_aligned)
 {
     void    *ptr;
     int     res;
 
-    res = posix_memalign(&ptr, MR_alloc_unit_bytes, size);
+    res = posix_memalign(&ptr, MR_alloc_unit_bytes, size_bytes);
     if (res != 0) {
         *base_alloc = NULL;
         *base_aligned = NULL;
@@ -230,22 +299,22 @@ static void
 MR_realloc_zone_memory(
     void *old_base_alloc,
     MR_Word *old_base_aligned,
-    size_t copy_size,
-    size_t new_size,
+    size_t copy_size_bytes,
+    size_t new_size_bytes,
     void **new_base_alloc,
     MR_Word **new_base_aligned)
 {
     void    *ptr;
     int     res;
 
-    res = posix_memalign(&ptr, MR_alloc_unit_bytes, new_size);
+    res = posix_memalign(&ptr, MR_alloc_unit_bytes, new_size_bytes);
     if (res != 0) {
         *new_base_alloc = NULL;
         *new_base_aligned = NULL;
         return;
     }
 
-    (void) MR_memcpy(ptr, old_base_aligned, copy_size);
+    (void) MR_memcpy(ptr, old_base_aligned, copy_size_bytes);
 
     free(old_base_alloc);
 
@@ -261,12 +330,15 @@ MR_dealloc_zone_memory(void *base_alloc)
 
 #elif defined(MR_HAVE_MEMALIGN)
 
+// XXX memalign() is obsolete; we should just get rid of this branch.
+
 static void
-MR_alloc_zone_memory(size_t size, void **base_alloc, MR_Word **base_aligned)
+MR_alloc_zone_memory(size_t size_bytes, void **base_alloc,
+    MR_Word **base_aligned)
 {
     void    *ptr;
 
-    ptr = memalign(MR_alloc_unit_bytes, size);
+    ptr = memalign(MR_alloc_unit_bytes, size_bytes);
     if (ptr == NULL) {
         *base_alloc = NULL;
         *base_aligned = NULL;
@@ -281,21 +353,21 @@ static void
 MR_realloc_zone_memory(
     void *old_base_alloc,
     MR_Word *old_base_aligned,
-    size_t copy_size,
-    size_t new_size,
+    size_t copy_size_bytes,
+    size_t new_size_bytes,
     void **new_base_alloc,
     MR_Word **new_base_aligned)
 {
     void    *ptr;
 
-    ptr = memalign(MR_alloc_unit_bytes, new_size);
+    ptr = memalign(MR_alloc_unit_bytes, new_size_bytes);
     if (ptr == NULL) {
         *new_base_alloc = NULL;
         *new_base_aligned = NULL;
         return;
     }
 
-    (void) MR_memcpy(ptr, old_base_aligned, copy_size);
+    (void) MR_memcpy(ptr, old_base_aligned, copy_size_bytes);
 
     // We should call free(old_base) here. However, there is no guarantee that
     // the system supports the freeing of memory allocated with memalign via
@@ -310,52 +382,60 @@ static void
 MR_dealloc_zone_memory(void *base_alloc)
 {
     // See above about calling free(base_alloc) here.
+    // XXX free() in glibc *does* support freeing memory allocated using
+    // memalign, so we could test which libc we are using here.
     (void) base_alloc;
 }
 
 #else
 
+// XXX If we have a C11 compiler that supports aligned_alloc() we could use
+// that instead of malloc().
+// If we are using MSVC, which doesn't support aligned_alloc(), we could use
+// _aligned_malloc(), _aligned_realloc() and _aligned_free().
+
 static void
-MR_alloc_zone_memory(size_t size, void **base_alloc, MR_Word **base)
+MR_alloc_zone_memory(size_t size_bytes, void **base_alloc,
+    MR_Word **base_aligned)
 {
     void    *ptr;
 
-    ptr = malloc(size);
+    ptr = malloc(size_bytes);
     if (ptr == NULL) {
         *base_alloc = NULL;
-        *base = NULL;
+        *base_aligned = NULL;
         return;
     }
 
     // malloc does not guarantee page alignment. This code path is not really
     // intended to be used, and will not work with memory protection.
     *base_alloc = ptr;
-    *base = (MR_Word *) ptr;
+    *base_aligned = (MR_Word *) ptr;
 }
 
 static void
 MR_realloc_zone_memory(
     void *old_base_alloc,
-    MR_Word *old_base,
-    size_t copy_size,
-    size_t new_size,
+    MR_Word *old_base_aligned,
+    size_t copy_size_bytes,
+    size_t new_size_bytes,
     void **new_base_alloc,
-    MR_Word **new_base)
+    MR_Word **new_base_aligned)
 {
     void    *ptr;
 
     // The copying is done by realloc.
-    ptr = realloc(old_base_alloc, new_size);
+    ptr = realloc(old_base_alloc, new_size_bytes);
     if (ptr == NULL) {
         *new_base_alloc = NULL;
-        *new_base = NULL;
+        *new_base_aligned = NULL;
         return;
     }
 
     // realloc does not guarantee page alignment. This code path is not really
     // intended to be used, and will not work with memory protection.
     *new_base_alloc = ptr;
-    *new_base = (MR_Word *) ptr;
+    *new_base_aligned = (MR_Word *) ptr;
 }
 
 static void
