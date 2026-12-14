@@ -863,10 +863,9 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
     size_t          copy_size;
     size_t          new_total_size;
     MR_Integer      base_incr;
+#ifdef  MR_CHECK_OVERFLOW_VIA_MPROTECT
     int             res;
     char            errbuf[MR_STRERROR_BUF_SIZE];
-#ifdef MR_PROFILE_ZONES
-    size_t          size_delta;
 #endif
 
     if (zone == NULL) {
@@ -885,8 +884,8 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
 
     old_base_alloc = zone->MR_zone_bottom_alloc;
     old_base = zone->MR_zone_bottom;
-    copy_size = zone->MR_zone_end - zone->MR_zone_bottom;
-    offset = zone->MR_zone_min - zone->MR_zone_bottom;
+    copy_size = (char *) zone->MR_zone_end - (char *) zone->MR_zone_bottom;
+    offset = (char *) zone->MR_zone_min - (char *) zone->MR_zone_bottom;
 
 #ifdef MR_PROFILE_ZONES
     MR_LOCK(&memory_zones_stats_lock, "MR_extend_zone");
@@ -904,18 +903,18 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
     if (res < 0) {
         MR_fatal_error(
             "unable to reset %s#%" MR_INTEGER_LENGTH_MODIFIER
-                "d total area\nbase=%p, redzone=%p, errno=%s",
+                "u total area\nbase=%p, top=%p, errno=%s",
             zone->MR_zone_name, zone->MR_zone_id,
-            zone->MR_zone_bottom, zone->MR_zone_top,
+            (void *) zone->MR_zone_bottom, (void *) zone->MR_zone_top,
             MR_strerror(errno, errbuf, sizeof(errbuf)));
     }
 #endif  // MR_CHECK_OVERFLOW_VIA_MPROTECT
 
-    MR_realloc_zone_memory(old_base_alloc, old_base, copy_size, new_size,
+    MR_realloc_zone_memory(old_base_alloc, old_base, copy_size, new_total_size,
         &new_base_alloc, &new_base);
     if (new_base == NULL) {
         MR_fatal_error("unable to reallocate memory zone: %s#%"
-                MR_INTEGER_LENGTH_MODIFIER "d",
+                MR_INTEGER_LENGTH_MODIFIER "u",
             zone->MR_zone_name, zone->MR_zone_id);
     }
 
