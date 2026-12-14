@@ -993,29 +993,29 @@ MR_write_out_proc_static(FILE *deep_fp, FILE *procrep_fp,
             }
 
             switch (ps->MR_ps_call_sites[i].MR_css_kind) {
-                case MR_normal_call:
+                case MR_callsite_normal_call:
                     fprintf(deep_fp, "css_normal(%ld, %ld)",
                         (long) &ps->MR_ps_call_sites[i],
                         (long) &ps->MR_ps_call_sites[i].
                             MR_css_callee_ptr_if_known->MR_sle_proc_static);
                     break;
 
-                case MR_special_call:
+                case MR_callsite_special_call:
                     fprintf(deep_fp, "css_special(%ld)",
                         (long) &ps->MR_ps_call_sites[i]);
                     break;
 
-                case MR_higher_order_call:
+                case MR_callsite_higher_order_call:
                     fprintf(deep_fp, "css_higher_order(%ld)",
                         (long) &ps->MR_ps_call_sites[i]);
                     break;
 
-                case MR_method_call:
+                case MR_callsite_method_call:
                     fprintf(deep_fp, "css_method(%ld)",
                         (long) &ps->MR_ps_call_sites[i]);
                     break;
 
-                case MR_callback:
+                case MR_callsite_callback:
                     fprintf(deep_fp, "css_callback(%ld)",
                         (long) &ps->MR_ps_call_sites[i]);
                     break;
