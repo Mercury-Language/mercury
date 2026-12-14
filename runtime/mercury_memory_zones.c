@@ -507,8 +507,8 @@ static void
 MR_configure_redzone_size(MR_MemoryZone *zone, size_t new_redsize);
 #endif
 
-static MR_MemoryZone    *MR_create_new_zone(size_t desired_size,
-                            size_t redzone_size, size_t offset);
+static MR_MemoryZone    *MR_create_new_zone(size_t desired_size_bytes,
+                            size_t redzone_size_bytes, size_t offset);
 
 // To reduce conflicts in the primary cache (which matter most with
 // direct-mapped caches), we try to make the first segment of each memory area
@@ -728,43 +728,43 @@ MR_next_offset(void)
 }
 
 MR_MemoryZone *
-MR_create_or_reuse_zone(const char *name, size_t size, size_t offset,
-    size_t redzone_size, MR_ZoneHandler *handler)
+MR_create_or_reuse_zone(const char *name, size_t size_bytes, size_t offset,
+    size_t redzone_size_bytes, MR_ZoneHandler *handler)
 {
     MR_MemoryZone   *zone;
     MR_bool         is_new_zone;
 
-    zone = MR_get_free_zone(size + redzone_size);
+    zone = MR_get_free_zone(size_bytes + redzone_size_bytes);
     if (zone != NULL) {
 #ifdef MR_DEBUG_STACK_SEGMENTS
         MR_debug_log_message("reusing existing zone");
 #endif
         is_new_zone = MR_FALSE;
-        zone->MR_zone_desired_size = size;
+        zone->MR_zone_desired_size = size_bytes;
     } else {
 #ifdef  MR_DEBUG_STACK_SEGMENTS
         MR_debug_log_message("allocating new zone");
 #endif
         is_new_zone = MR_TRUE;
-        zone = MR_create_new_zone(size, redzone_size, offset);
+        zone = MR_create_new_zone(size_bytes, redzone_size_bytes, offset);
     }
 
     zone->MR_zone_name = name;
 #ifdef MR_CHECK_OVERFLOW_VIA_MPROTECT
     zone->MR_zone_handler = handler;
-    if (!is_new_zone && (redzone_size != zone->MR_zone_redzone_size)) {
+    if (!is_new_zone && (redzone_size_bytes != zone->MR_zone_redzone_size)) {
         // The redzone must be reconfigured.
 
-        MR_configure_redzone_size(zone, redzone_size);
+        MR_configure_redzone_size(zone, redzone_size_bytes);
         MR_reset_redzone(zone);
     }
 #else
     if (!is_new_zone) {
-        zone->MR_zone_redzone_size = redzone_size;
+        zone->MR_zone_redzone_size = redzone_size_bytes;
     }
 #endif
 
-    if (redzone_size > 0 || (handler != MR_null_handler)) {
+    if (redzone_size_bytes > 0 || (handler != MR_null_handler)) {
         // Any zone with a redzone or a non-default handler must be
         // added to the used zones list.
 
@@ -775,45 +775,45 @@ MR_create_or_reuse_zone(const char *name, size_t size, size_t offset,
 }
 
 static MR_MemoryZone *
-MR_create_new_zone(size_t desired_size, size_t redzone_size, size_t offset)
+MR_create_new_zone(size_t desired_size_bytes, size_t redzone_size_bytes,
+    size_t offset)
 {
     MR_MemoryZone   *zone;
     void            *base_alloc;
-    MR_Word         *base;
-    size_t          total_size;
+    MR_Word         *base_aligned;
+    size_t          total_size_bytes;
 
     // Ignore the offset if it is at least half the desired size of the zone.
     // This should only happen for very small zones.
-
-    if ((offset * 2) > desired_size) {
+    if ((offset * 2) > desired_size_bytes) {
         offset = 0;
     }
 
     // The redzone must be page aligned and its size must be a multiple of
     // the page size.
+    redzone_size_bytes = MR_round_up(redzone_size_bytes, MR_page_size_bytes);
 
-    redzone_size = MR_round_up(redzone_size, MR_page_size_bytes);
     // Include an extra page size for the hardzone.
+    total_size_bytes = desired_size_bytes + redzone_size_bytes +
+        MR_page_size_bytes;
 
-    total_size = desired_size + redzone_size + MR_page_size_bytes;
     // The total size must also be rounded to a page boundary, so that it can
     // be allocated from mmap if we are using accurate GC.
-
-    total_size = MR_round_up(total_size, MR_page_size_bytes);
+    total_size_bytes = MR_round_up(total_size_bytes, MR_page_size_bytes);
 
 #ifdef MR_PROFILE_ZONES
     MR_LOCK(&memory_zones_stats_lock, "MR_create_new_zone");
     MR_num_zones++;
-    MR_total_zone_size_net += desired_size;
-    MR_total_zone_size_gross += total_size;
+    MR_total_zone_size_net += desired_size_bytes;
+    MR_total_zone_size_gross += total_size_bytes;
     MR_UPDATE_HIGHWATER(MR_max_num_zones, MR_num_zones);
     MR_UPDATE_HIGHWATER(MR_max_total_zone_size_net, MR_total_zone_size_net);
     MR_UPDATE_HIGHWATER(MR_max_total_zone_size_gross, MR_total_zone_size_gross);
     MR_UNLOCK(&memory_zones_stats_lock, "MR_create_new_zone");
 #endif
 
-    MR_alloc_zone_memory(total_size, &base_alloc, &base);
-    if (base == NULL) {
+    MR_alloc_zone_memory(total_size_bytes, &base_alloc, &base_aligned);
+    if (base_aligned == NULL) {
         MR_fatal_error("Unable to allocate memory for zone");
     }
 
@@ -830,8 +830,8 @@ MR_create_new_zone(size_t desired_size, size_t redzone_size, size_t offset)
 #else
     zone->MR_zone_id = ++zone_id_counter;
 #endif
-    zone->MR_zone_desired_size = desired_size;
-    zone->MR_zone_redzone_size = redzone_size;
+    zone->MR_zone_desired_size = desired_size_bytes;
+    zone->MR_zone_redzone_size = redzone_size_bytes;
 
 #ifdef  MR_CHECK_OVERFLOW_VIA_MPROTECT
     // Our caller will set the handler.
@@ -839,10 +839,10 @@ MR_create_new_zone(size_t desired_size, size_t redzone_size, size_t offset)
 #endif // MR_CHECK_OVERFLOW_VIA_MPROTECT
 
     zone->MR_zone_bottom_alloc = base_alloc;
-    zone->MR_zone_bottom = base;
+    zone->MR_zone_bottom = base_aligned;
 
-    zone->MR_zone_top = (MR_Word *) ((char *) base + total_size);
-    zone->MR_zone_min = (MR_Word *) ((char *) base + offset);
+    zone->MR_zone_top = (MR_Word *) ((char *) base_aligned + total_size_bytes);
+    zone->MR_zone_min = (MR_Word *) ((char *) base_aligned + offset);
 #ifdef  MR_DEBUG_THE_RUNTIME
     zone->MR_zone_max = zone->MR_zone_min;
 #endif  // MR_DEBUG_THE_RUNTIME

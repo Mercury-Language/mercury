@@ -231,12 +231,13 @@ extern void     MR_init_zones(void);
 // If MR_CHECK_OVERFLOW_VIA_MPROTECT is unavailable, then the last two
 // arguments are ignored.
 //
-// This may reuse previously allocated memory but will re-configure the
+// This may reuse previously allocated memory, but will re-configure the
 // name, redzone and handler.
 
 extern MR_MemoryZone    *MR_create_or_reuse_zone(const char *name,
-                            size_t size, size_t offset,
-                            size_t redzone_size, MR_ZoneHandler *handler);
+                            size_t size_bytes, size_t offset,
+                            size_t redzone_size_bytes,
+                            MR_ZoneHandler *handler);
 
 extern void             MR_release_zone(MR_MemoryZone *zone);
 
