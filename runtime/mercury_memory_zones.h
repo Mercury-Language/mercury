@@ -246,7 +246,7 @@ extern void             MR_release_zone(MR_MemoryZone *zone);
 // the zone and the old.
 
 extern MR_Integer       MR_extend_zone(MR_MemoryZone *zone,
-                            size_t new_size);
+                            size_t new_size_bytes);
 
 // MR_reset_redzone(Zone) resets the redzone on the given MR_MemoryZone to the
 // original zone specified in the call to MR_create_or_reuse_zone() if

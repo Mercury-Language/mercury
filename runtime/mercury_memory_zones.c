@@ -853,15 +853,15 @@ MR_create_new_zone(size_t desired_size_bytes, size_t redzone_size_bytes,
 }
 
 MR_Integer
-MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
+MR_extend_zone(MR_MemoryZone *zone, size_t new_size_bytes)
 {
     void            *old_base_alloc;
-    MR_Word         *old_base;
+    MR_Word         *old_base_aligned;
     void            *new_base_alloc;
-    MR_Word         *new_base;
-    size_t          offset;
-    size_t          copy_size;
-    size_t          new_total_size;
+    MR_Word         *new_base_aligned;
+    size_t          offset_bytes;
+    size_t          copy_size_bytes;
+    size_t          new_total_size_bytes;
     MR_Integer      base_incr;
 #ifdef  MR_CHECK_OVERFLOW_VIA_MPROTECT
     int             res;
@@ -877,15 +877,15 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
     // We should fix this in the future.
 
 #ifdef  MR_PROTECTPAGE
-    new_total_size = new_size + 2 * MR_alloc_unit_bytes;
+    new_total_size_bytes = new_size_bytes + 2 * MR_alloc_unit_bytes;
 #else
-    new_total_size = new_size + MR_alloc_unit_bytes;
+    new_total_size_bytes = new_size_bytes + MR_alloc_unit_bytes;
 #endif
 
     old_base_alloc = zone->MR_zone_bottom_alloc;
-    old_base = zone->MR_zone_bottom;
-    copy_size = (char *) zone->MR_zone_end - (char *) zone->MR_zone_bottom;
-    offset = (char *) zone->MR_zone_min - (char *) zone->MR_zone_bottom;
+    old_base_aligned = zone->MR_zone_bottom;
+    copy_size_bytes = (char *) zone->MR_zone_end - (char *) zone->MR_zone_bottom;
+    offset_bytes = (char *) zone->MR_zone_min - (char *) zone->MR_zone_bottom;
 
 #ifdef MR_PROFILE_ZONES
     MR_LOCK(&memory_zones_stats_lock, "MR_extend_zone");
@@ -910,9 +910,9 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
     }
 #endif  // MR_CHECK_OVERFLOW_VIA_MPROTECT
 
-    MR_realloc_zone_memory(old_base_alloc, old_base, copy_size, new_total_size,
-        &new_base_alloc, &new_base);
-    if (new_base == NULL) {
+    MR_realloc_zone_memory(old_base_alloc, old_base_aligned, copy_size_bytes,
+        new_total_size_bytes, &new_base_alloc, &new_base_aligned);
+    if (new_base_aligned == NULL) {
         MR_fatal_error("unable to reallocate memory zone: %s#%"
                 MR_INTEGER_LENGTH_MODIFIER "u",
             zone->MR_zone_name, zone->MR_zone_id);
@@ -922,13 +922,15 @@ MR_extend_zone(MR_MemoryZone *zone, size_t new_size)
     // on the gcc extension that allows arithmetic on void pointers;
     // this breaks when compiling with Visual C - juliensf.
 
-    base_incr = (MR_Integer) new_base - (MR_Integer) old_base;
+    base_incr = (MR_Integer) new_base_aligned - (MR_Integer) old_base_aligned;
 
-    zone->MR_zone_desired_size = new_size;
+    zone->MR_zone_desired_size = new_size_bytes;
     zone->MR_zone_bottom_alloc = new_base_alloc;
-    zone->MR_zone_bottom = new_base;
-    zone->MR_zone_top = (MR_Word *) ((char *) new_base + new_total_size);
-    zone->MR_zone_min = (MR_Word *) ((char *) new_base + offset);
+    zone->MR_zone_bottom = new_base_aligned;
+    zone->MR_zone_top =
+        (MR_Word *) ((char *) new_base_aligned + new_total_size_bytes);
+    zone->MR_zone_min =
+        (MR_Word *) ((char *) new_base_aligned + offset_bytes);
 #ifdef  MR_DEBUG_THE_RUNTIME
     zone->MR_zone_max = zone->MR_zone_min;
 #endif  // MR_DEBUG_THE_RUNTIME
