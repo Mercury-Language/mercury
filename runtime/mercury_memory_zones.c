@@ -494,7 +494,7 @@ MR_dealloc_zone_memory(void *base_alloc)
 
 static void             MR_init_offsets(void);
 
-static MR_MemoryZone    *MR_get_free_zone(size_t size);
+static MR_MemoryZone    *MR_get_free_zone(size_t size_bytes);
 static void             MR_add_zone_to_used_list(MR_MemoryZone *zone);
 static void             MR_remove_zone_from_used_list(MR_MemoryZone *zone);
 static void             MR_return_zone_to_free_list(MR_MemoryZone *zone);
@@ -1133,7 +1133,7 @@ MR_in_zone(const MR_Word *ptr, const MR_MemoryZone *zone)
 #ifdef MR_DO_NOT_CACHE_FREE_MEMORY_ZONES
 
 static MR_MemoryZone *
-MR_get_free_zone(size_t size)
+MR_get_free_zone(size_t size_bytes)
 {
     return NULL;
 }
@@ -1226,7 +1226,7 @@ static MR_THREADSAFE_VOLATILE MR_Unsigned free_memory_zones_pages = 0;
 static MR_THREADSAFE_VOLATILE MR_Unsigned lru_memory_zone_token = 0;
 
 static MR_MemoryZone *
-MR_get_free_zone(size_t size)
+MR_get_free_zone(size_t size_bytes)
 {
     MR_MemoryZone       *zone;
     MR_MemoryZonesFree  *zones_list;
@@ -1247,7 +1247,7 @@ MR_get_free_zone(size_t size)
     zones_list = free_memory_zones;
     zones_list_prev = NULL;
     while (zones_list != NULL) {
-        if (zones_list->MR_zonesfree_size <= size) {
+        if (zones_list->MR_zonesfree_size <= size_bytes) {
             // A zone on this list will fit our needs.
             break;
         }
@@ -1298,9 +1298,9 @@ MR_return_zone_to_free_list(MR_MemoryZone *zone)
 {
     // The current list in iterations over the list of free lists.
     MR_MemoryZonesFree      *cur_list;
-    size_t                  size;
+    size_t                  size_bytes;
 
-    size = get_zone_alloc_size(zone);
+    size_bytes = get_zone_alloc_size(zone);
 
 #ifdef MR_CONSERVATIVE_GC
     // Make sure the GC doesn't find any pointers in this zone.
@@ -1310,19 +1310,19 @@ MR_return_zone_to_free_list(MR_MemoryZone *zone)
     MR_LOCK(&memory_zones_lock, "MR_return_zone_to_free_list");
 
     free_memory_zones_num++;
-    free_memory_zones_pages += size / MR_page_size_bytes;
+    free_memory_zones_pages += size_bytes / MR_page_size_bytes;
 
     zone->MR_zone_lru_token = lru_memory_zone_token++;
 
     cur_list = free_memory_zones;
     while (cur_list) {
-        if (cur_list->MR_zonesfree_size == size)
+        if (cur_list->MR_zonesfree_size == size_bytes)
         {
             // We found the correct zone list.
             break;
         }
         // Test to see if we can exit the loop early.
-        else if (cur_list->MR_zonesfree_size > size)
+        else if (cur_list->MR_zonesfree_size > size_bytes)
         {
             // Set this to null to represent our failure to find a zone list
             // of the right size.
@@ -1338,13 +1338,13 @@ MR_return_zone_to_free_list(MR_MemoryZone *zone)
         MR_MemoryZonesFree *prev_list;
 
         new_list = MR_GC_NEW_ATTRIB(MR_MemoryZonesFree, MR_ALLOC_SITE_RUNTIME);
-        new_list->MR_zonesfree_size = size;
+        new_list->MR_zonesfree_size = size_bytes;
         new_list->MR_zonesfree_minor_head = NULL;
         new_list->MR_zonesfree_minor_tail = NULL;
         cur_list = free_memory_zones;
         prev_list = NULL;
         while (cur_list) {
-            if (cur_list->MR_zonesfree_size > size) {
+            if (cur_list->MR_zonesfree_size > size_bytes) {
                 // We've just passed the position where this list item belongs.
                 break;
             }
