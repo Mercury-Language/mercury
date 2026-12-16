@@ -105,8 +105,10 @@ MR_bool MR_CALL mercury__builtin____Unify____uint64_0_0(uint64_t x,
                     uint64_t y);
 MR_bool MR_CALL mercury__builtin____Unify____string_0_0(MR_String x,
                     MR_String y);
-MR_bool MR_CALL mercury__builtin____Unify____float_0_0(MR_Float x, MR_Float y);
-MR_bool MR_CALL mercury__builtin____Unify____character_0_0(MR_Char x, MR_Char);
+MR_bool MR_CALL mercury__builtin____Unify____float_0_0(MR_Float x,
+                    MR_Float y);
+MR_bool MR_CALL mercury__builtin____Unify____character_0_0(MR_Char x,
+                    MR_Char y);
 MR_bool MR_CALL mercury__builtin____Unify____void_0_0(MR_Void x, MR_Void y);
 MR_bool MR_CALL mercury__builtin____Unify____c_pointer_0_0(
                     MR_C_Pointer x, MR_C_Pointer y);
@@ -117,7 +119,8 @@ MR_bool MR_CALL mercury__private_builtin____Unify____ref_1_0(
                     MR_Reference x, MR_Reference y);
 MR_bool MR_CALL mercury__builtin____Unify____func_0_0(MR_Func x, MR_Func y);
 MR_bool MR_CALL mercury__builtin____Unify____pred_0_0(MR_Pred x, MR_Pred y);
-MR_bool MR_CALL mercury__builtin____Unify____tuple_0_0(MR_Tuple x, MR_Tuple y);
+MR_bool MR_CALL mercury__builtin____Unify____tuple_0_0(MR_Tuple x,
+                MR_Tuple y);
 MR_bool MR_CALL mercury__type_desc____Unify____type_ctor_desc_0_0(
                     MR_Type_Ctor_Desc x, MR_Type_Ctor_Desc y);
 MR_bool MR_CALL mercury__type_desc____Unify____pseudo_type_desc_0_0(
@@ -137,7 +140,8 @@ MR_bool MR_CALL mercury__private_builtin____Unify____base_typeclass_info_0_0(
 void MR_CALL    mercury__builtin____Compare____int_0_0(
                     MR_Comparison_Result *result, MR_Integer x, MR_Integer y);
 void MR_CALL    mercury__builtin____Compare____uint_0_0(
-                    MR_Comparison_Result *result, MR_Unsigned x, MR_Unsigned y);
+                    MR_Comparison_Result *result, MR_Unsigned x,
+                    MR_Unsigned y);
 void MR_CALL    mercury__builtin____Compare____int8_0_0(
                     MR_Comparison_Result *result, int8_t x, int8_t y);
 void MR_CALL    mercury__builtin____Compare____uint8_0_0(

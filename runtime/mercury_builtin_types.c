@@ -1,20 +1,20 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 2002-2007, 2010 The University of Melbourne.
-// Copyright (C) 2016-2018 The Mercury team.
+// Copyright (C) 2016-2018, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 // mercury_builtin_types.c
 //
 // This file defines the operations on the builtin types of Mercury.
-// It has separate implementations for the high level and low level C
+// It has separate implementations for the high-level and low-level C
 // back ends.
 
 // Note that the routines here don't need any special handling for accurate GC,
-// since they only do tail-calls (or equivalent); their stack stack frames
-// will never be live on the stack when a garbage collection occurs (or if
-// they are, will never contain any live variables that might contain pointers
-// to the Mercury heap).
+// since they only do tail-calls (or equivalent); their stack frames will never
+// be live on the stack when a garbage collection occurs (or if they are, will
+// never contain any live variables that might contain pointers to the Mercury
+// heap).
 
 #ifdef MR_HIGHLEVEL_CODE
   #include "mercury.h"
@@ -812,7 +812,7 @@ mercury__builtin__do_compare__int64_0_0(
     MR_Comparison_Result *result, MR_Box x, MR_Box y)
 {
     mercury__builtin____Compare____int64_0_0(result,
-       MR_unbox_int64(x), MR_unbox_int64(y));
+        MR_unbox_int64(x), MR_unbox_int64(y));
 }
 
 void MR_CALL
@@ -1497,8 +1497,8 @@ MR_BEGIN_CODE
 
 // For c_pointer, we assume that equality and comparison
 // can be based on object identity (i.e. using address comparisons).
-// This is correct for types like io__stream, and necessary since
-// the io__state contains a map(io__stream, filename).
+// This is correct for types like io.stream, and necessary since
+// the io.state contains a map(io.stream, filename).
 // However, it might not be correct in general...
 
 #define module          builtin
@@ -1861,9 +1861,9 @@ MR_BEGIN_CODE
 #define type            typeclass_info
 #define arity           0
 #define unify_code      MR_fatal_error( \
-                            "called unify/2 for `base_typeclass_info' type");
+                            "called unify/2 for `typeclass_info' type");
 #define compare_code    MR_fatal_error( \
-                            "called compare/3 for `base_typeclass_info' type");
+                            "called compare/3 for `typeclass_info' type");
 
 #include "mercury_hand_unify_compare_body.h"
 
