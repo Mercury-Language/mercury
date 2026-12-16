@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 1999-2006, 2011 The University of Melbourne.
-// Copyright (C) 2014, 2015-2016, 2018, 2022 The Mercury team.
+// Copyright (C) 2014, 2015-2016, 2018, 2022, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 // mercury.h - This file defines the macros, types, etc. that
@@ -289,7 +289,7 @@ extern  MR_Word mercury__private_builtin__dummy_var;
       }
     #endif
 
-    #define MR_unbox_float(ptr) (*(MR_Float *)ptr)
+    #define MR_unbox_float(ptr) (*(MR_Float *) (ptr))
 
   #else  // ! MR_BOXED_FLOAT
 
@@ -366,8 +366,8 @@ extern  MR_Word mercury__private_builtin__dummy_var;
       }
     #endif
 
-    #define MR_unbox_int64(ptr)  (*(int64_t *) ptr)
-    #define MR_unbox_uint64(ptr) (*(uint64_t *) ptr)
+    #define MR_unbox_int64(ptr)  (*(int64_t *) (ptr))
+    #define MR_unbox_uint64(ptr) (*(uint64_t *) (ptr))
 
   #else  // not MR_BOXED_INT64S
 
