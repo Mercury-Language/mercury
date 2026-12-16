@@ -39,6 +39,7 @@
 #include "mercury_deep_copy.h"
 #include "mercury_layout_util.h"
 #include "mercury_memory_sizes.h"
+#include "mercury_accurate_gc.h"
 #include "mercury_agc_debug.h"
 
 ////////////////////////////////////////////////////////////////////////////
@@ -46,12 +47,11 @@
 
 #ifdef MR_HIGHLEVEL_CODE
 
-  void          MR_garbage_collect(void);
   static void   traverse_stack(struct MR_StackChain *top);
   static void   resize_and_reset_gc_threshold(MR_MemoryZone *old_heap,
                     MR_MemoryZone *new_heap);
 
-#else // !MR_HIGHLEVEL_CODE
+#else // ! MR_HIGHLEVEL_CODE
 
   MR_define_extern_entry(mercury__garbage_collect_0_0);
 
@@ -81,7 +81,7 @@
                         MR_bool registers_live, MR_Word *stack_pointer,
                         MR_Word *current_frame);
 
-#endif
+#endif // ! MR_HIGHLEVEL_CODE
 
 static void     notify_gc_start(const MR_MemoryZone *old_heap,
                     const MR_MemoryZone *new_heap);

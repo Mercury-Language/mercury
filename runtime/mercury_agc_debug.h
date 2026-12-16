@@ -7,6 +7,8 @@
 #ifndef MERCURY_AGC_DEBUG_H
 #define MERCURY_AGC_DEBUG_H
 
+#ifdef MR_NATIVE_GC
+
 // mercury_agc_debug.h:
 //
 // Support for debugging accurate garbage collection.
@@ -42,5 +44,7 @@ extern  void    MR_agc_dump_nondet_stack_frames(MR_Internal *label,
 // Dump the extra rootset, writing all information about each root.
 
 extern  void    MR_agc_dump_roots(MR_RootList roots);
+
+#endif // MR_NATIVE_GC
 
 #endif // not MERCURY_AGC_DEBUG_H

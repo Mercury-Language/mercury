@@ -11,6 +11,8 @@
 //
 // Definitions for use by the accurate garbage collector and supporting code.
 
+#ifdef MR_NATIVE_GC
+
 #include "mercury_types.h"
 #include "mercury_type_info.h"
 
@@ -51,5 +53,7 @@ typedef struct MR_RootNode  *MR_RootList;
 // by type_info to the list of additional roots.
 
 extern  void    MR_agc_add_root(MR_Word *root_addr, MR_TypeInfo type_info);
+
+#endif // MR_NATIVE_GC
 
 #endif // not MERCURY_ACCURATE_GC_H
