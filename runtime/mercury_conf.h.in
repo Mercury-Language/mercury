@@ -450,13 +450,28 @@
 
 #undef  MR_SYNC_TERM_SIZE
 
-// The following macros specify the ordering of bytes within words.
-// They are used by the bytecode compiler and the bytecode interpreter
-// when writing/reading floats from/to bytecode files.
+// The following macros specify the ordering of bytes within words
+// on this system.
 //
-// MR_BIG_ENDIAN: defined iff the host system is big-endian.
-// MR_LITTLE_ENDIAN: defined iff the host system is little-endian.
-// (Weird-endian systems should define neither of these.)
+// MR_BIG_ENDIAN: defined iff this system is big-endian.
+// MR_LITTLE_ENDIAN: defined iff this system is little-endian.
+//
+// They are used by:
+//
+// - the standard library functions that convert values of the primitive
+//   multibyte integer types to and from sequences of bytes;
+//
+// - the predicates in the io module that write integers to, and read
+//   them from, binary streams; and
+//
+// - the MR_MAYBE_BOX_FOREIGN_TYPE and MR_MAYBE_UNBOX_FOREIGN_TYPE macros
+//   in mercury_heap.h, which store a foreign type value that is smaller
+//   than MR_Box in the least significant bits of the box.
+//
+// Code that uses these macros assumes that exactly one of them is defined;
+// some of it tests only MR_BIG_ENDIAN, and some only MR_LITTLE_ENDIAN.
+// Mercury does not support systems that are neither big-endian nor
+// little-endian.
 
 #undef  MR_BIG_ENDIAN
 #undef  MR_LITTLE_ENDIAN
