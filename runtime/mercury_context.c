@@ -1837,8 +1837,8 @@ MR_schedule_context(MR_Context *ctxt)
         // to notify the engine to ensure that it re-checks the runqueue.
         //
         // This is only a problem when only a single engine can execute a
-        // context. In any other case the current engine will eventually check
-        // the runqueue.
+        // context. In any other case, some suitable engine will eventually
+        // check the runqueue.
         //
         // The updates to the run queue are guaranteed by the compiler and
         // the processor to be visible before the runqueue is unlocked.
