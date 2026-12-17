@@ -1195,7 +1195,8 @@ MR_init_context_maybe_generator(MR_Context *c, const char *id,
 
 #ifndef MR_CONSERVATIVE_GC
     if (gen != NULL) {
-        MR_fatal_error("MR_init_context: generator and no conservative gc");
+        MR_fatal_error("MR_init_context_maybe_generator: "
+            "generator and no conservative gc");
     }
 
     c->MR_ctxt_hp = NULL;
