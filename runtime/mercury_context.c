@@ -241,7 +241,7 @@ static unsigned         MR_num_threads_left_to_pin;
 MR_Unsigned             MR_primordial_thread_cpu;
 #endif
 
-#endif  // MR_THREAD_SAFE
+#endif // MR_THREAD_SAFE
 
 #if defined(MR_LL_PARALLEL_CONJ) && \
     defined(MR_PROFILE_PARALLEL_EXECUTION_SUPPORT)
@@ -256,7 +256,7 @@ static MR_ContextId
 allocate_context_id(void);
 #endif
 
-// free_context_list and free_small_context_list are a global linked lists
+// free_context_list and free_small_context_list are global linked lists
 // of unused context structures, with regular and small stacks respectively.
 // If the MR_MemoryZone pointers are not NULL, then they point to allocated
 // MR_MemoryZones.
@@ -269,7 +269,7 @@ static MR_Context       *free_small_context_list = NULL;
   static MercuryLock    free_context_list_lock;
 #endif
 
-#ifdef  MR_LL_PARALLEL_CONJ
+#ifdef MR_LL_PARALLEL_CONJ
 MR_Integer volatile         MR_num_idle_ws_engines = 0;
 static MR_Integer volatile  MR_num_outstanding_contexts = 0;
 
@@ -1830,11 +1830,11 @@ MR_schedule_context(MR_Context *ctxt)
 
 #ifdef MR_LL_PARALLEL_CONJ
     if (engine_required) {
-        // The engine is only runnable on a single context, that context was
-        // busy earlier and couldn't be handed the engine. If that context
-        // is now idle or stealing it may have already checked the runqueue
-        // (where we just put the context). Therefore we re-attempt to
-        // notify the engine to ensure that it re-checks the runqueue.
+        // The context is only runnable on a single engine; that engine was
+        // busy earlier and could not be handed the context. If that engine
+        // is now idle or stealing, then it may have already checked the
+        // runqueue (where we just put the context). Therefore, we re-attempt
+        // to notify the engine to ensure that it re-checks the runqueue.
         //
         // This is only a problem when only a single engine can execute a
         // context. In any other case the current engine will eventually check
