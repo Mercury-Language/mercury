@@ -1779,7 +1779,7 @@ MR_schedule_context(MR_Context *ctxt)
         // buggy in other ways so I cannot commit it yet. For now I'm
         // documenting it in this comment.
         //
-        // See runtime/design/par_engine_state.{txt,dot} for details of the
+        // See runtime/notes/par_engine_state.{txt,dot} for details of the
         // proposed changes to the engine notification code. Although the
         // proposed changes in these files are much more complex than is
         // strictly needed, we believe that they avoid other problems.
