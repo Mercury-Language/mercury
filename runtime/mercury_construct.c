@@ -58,7 +58,7 @@ MR_get_enum_functor_ordinal(MR_TypeCtorInfo type_ctor_info,
 //
 // Extract the information for functor number `functor_number',
 // for the type represented by type_info.
-// We succeed if the type is some sort of discriminated union or tuple.
+// We succeed if the type is some sort of discriminated union or a tuple.
 //
 // You need to save and restore transient registers around
 // calls to this function.
