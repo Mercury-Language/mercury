@@ -1,7 +1,7 @@
 // vim: ts=4 sw=4 expandtab ft=c
 
 // Copyright (C) 1997, 2000, 2002, 2006-2007 The University of Melbourne.
-// Copyright (C) 2013-2014, 2016, 2018 The Mercury team.
+// Copyright (C) 2013-2014, 2016, 2018, 2026 The Mercury team.
 // This file is distributed under the terms specified in COPYING.LIB.
 
 #include    "mercury_imp.h"
@@ -14,7 +14,7 @@
 // The function `MR_hash_float()' is used by the library predicate
 // `float.hash' and also for hashing floats for `pragma fact_table' indexing.
 // It computes a non-negative MR_Integer hash value for a MR_Float.
-// The exact hash function used depend on the relative sizes of MR_Float and
+// The exact hash function used depends on the relative sizes of MR_Float and
 // MR_Integer.
 
 union MR_Float_Integer {
@@ -55,7 +55,7 @@ MR_hash_float(MR_Float f)
 // the string representation has enough precision to represent the
 // float, f.
 //
-// Note that buf must have size at least ML_SPRINTF_FLOAT_BUF_SIZE.
+// Note that buf must have size at least MR_SPRINTF_FLOAT_BUF_SIZE.
 
 void
 MR_sprintf_float(char *buf, MR_Float f)
