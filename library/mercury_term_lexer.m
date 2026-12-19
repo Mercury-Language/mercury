@@ -295,11 +295,11 @@
 % token lists do so in a tail-recursive manner. I (zs) tried to change
 % the one used by the compiler (linestr_get_token_list_max) into tail
 % recursive code (by building up a list of tokens in reverse, and
-% unreversing it at the end), but the result was a roughly 2 percent
-% slowdown. The benchmark was "mmc --generate-dependencies mercury_compile.m",
+% unreversing it at the end), but the result was a roughly 2 percent slowdown.
+% (The benchmark was "mmc --generate-dependencies mercury_compile.m",
 % which is probably the compiler invocation that spends the highest fraction
-% of its time on lexical analysis. The cause of the slowdown is almost
-% certainly to the extra memory allocation required by the final unreverse.
+% of its time on lexical analysis.) The cause of the slowdown is almost
+% certainly the extra memory allocations done by the final unreverse.
 
 %---------------------%
 
