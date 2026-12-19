@@ -486,7 +486,8 @@ fill_in_non_sub_du_type_repn(_Globals, _ModuleName, RepnTarget, TypeCtor,
                     MaybeCanon, Assertions, ForeignTypeBody),
                 ForeignMaybeDuRepn = have_foreign_type_repn(ForeignTypeBody)
             ;
-                ForeignEnumRepn = enum_foreign_enum(OoMForeignNames),
+                ForeignEnumRepn = enum_foreign_enum(ForeignValueNames),
+                ForeignValueNames = foreign_enum_value_names(OoMForeignNames),
                 Ctors = one_or_more_to_list(OoMCtors),
                 ForeignNames = one_or_more_to_list(OoMForeignNames),
                 record_foreign_enums(ForeignLang, ForeignNames, Ctors,

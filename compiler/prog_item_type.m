@@ -459,15 +459,24 @@
     % structure for it.
     %
 :- type checked_foreign_enum
-    --->    checked_foreign_enum(item_foreign_enum_info, one_or_more(string)).
+    --->    checked_foreign_enum(
+                item_foreign_enum_info,
+                foreign_enum_value_names
+            ).
+
+:- type foreign_enum_value_names
+    --->    foreign_enum_value_names(one_or_more(string)).
+            % The representation of this Mercury enum type in the target
+            % language is this list of one or more constant names,
+            % in the order of the values in the Mercury enum type definition.
 
 %---------------------------------------------------------------------------%
 %
 % Information about the representations of types.
 %
 
-    % This type and type_ctor_checked_defn are closely related.
-    % The principal differences are the following.
+    % This type, type_ctor_repn_info, and the type_ctor_checked_defn type
+    % are closely related. The principal differences are the following.
     %
     % - type_ctor_checked_defn deals with solver types. Since solver types
     %   have no representation information themselves (they are represented
@@ -838,7 +847,7 @@
 
 :- type enum_foreign_repn
     --->    enum_foreign_type(foreign_type_repn)
-    ;       enum_foreign_enum(one_or_more(string)).
+    ;       enum_foreign_enum(foreign_enum_value_names).
 
 %---------------------------------------------------------------------------%
 %---------------------------------------------------------------------------%

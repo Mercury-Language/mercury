@@ -920,15 +920,17 @@ mercury_format_maybe_foreign_type_repn(S, TypeRepnFor, Indent,
 %---------------------%
 
 :- pred mercury_format_foreign_enum_repn(S::in, type_repn_for::in,
-    int::in, one_or_more(string)::in, U::di, U::uo) is det <= pt_output(S, U).
+    int::in, foreign_enum_value_names::in, U::di, U::uo) is det
+    <= pt_output(S, U).
 
 mercury_format_foreign_enum_repn(S, TypeRepnFor, Indent, EnumRepn, !U) :-
-    EnumRepn = one_or_more(HeadEnum, TailEnums),
+    EnumRepn = foreign_enum_value_names(OoMForeignValueNames),
+    OoMForeignValueNames = one_or_more(HeadValueName, TailValueNames),
     (
         TypeRepnFor = type_repn_for_machines,
         add_string("foreign_enum([", S, !U),
         add_list(mercury_format_functor_name, ", ",
-            [HeadEnum | TailEnums], S, !U),
+            [HeadValueName | TailValueNames], S, !U),
         add_string("])", S, !U)
     ;
         TypeRepnFor = type_repn_for_humans,
@@ -937,7 +939,7 @@ mercury_format_foreign_enum_repn(S, TypeRepnFor, Indent, EnumRepn, !U) :-
         add_string("foreign_enum(", S, !U),
         mercury_format_list_for_humans(Indent + 1,
             mercury_format_one_functor_name(nl_indent(Indent + 2), ""),
-            [HeadEnum | TailEnums], S, !U),
+            [HeadValueName | TailValueNames], S, !U),
         add_string("\n", S, !U),
         add_string(I, S, !U),
         add_string(")", S, !U)

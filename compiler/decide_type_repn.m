@@ -469,8 +469,8 @@ represent_maybe_foreign_defn_or_enum(MaybeForeignDefnOrEnum,
             EnumForeignRepn = enum_foreign_type(ForeignTypeRepn)
         ;
             ForeignDefnOrEnum = foreign_type_or_enum_enum(ForeignEnumInfo),
-            foreign_enum_defn_to_repn(ForeignEnumInfo, ForeignEnumRepn),
-            EnumForeignRepn = enum_foreign_enum(ForeignEnumRepn)
+            foreign_enum_defn_to_repn(ForeignEnumInfo, ForeignEnumValueNames),
+            EnumForeignRepn = enum_foreign_enum(ForeignEnumValueNames)
         ),
         MaybeEnumForeignRepn = yes(EnumForeignRepn)
     ).
@@ -518,7 +518,7 @@ foreign_type_defn_to_repn(ItemTypeDefnInfo, ForeignTypeRepn) :-
     ForeignTypeRepn = foreign_type_repn(ForeignTypeName, Assertions).
 
 :- pred foreign_enum_defn_to_repn(checked_foreign_enum::in,
-    one_or_more(string)::out) is det.
+    foreign_enum_value_names::out) is det.
 
 foreign_enum_defn_to_repn(CheckedForeignEnum, ForeignCtorNames) :-
     CheckedForeignEnum =

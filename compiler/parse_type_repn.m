@@ -1939,13 +1939,15 @@ parse_maybe_enum_foreign_repn(DescPieces, Nth, VarSet, Term,
             (
                 ArgTerms = [ArgTerm1],
                 parse_one_or_more_strings(EnumDescPieces, VarSet, ArgTerm1,
-                    MaybeForeignEnumRepn),
+                    MaybeOoMForeignValueNames),
                 (
-                    MaybeForeignEnumRepn = ok1(ForeignEnumRepn),
+                    MaybeOoMForeignValueNames = ok1(OoMForeignValueNames),
+                    ForeignEnumRepn =
+                        foreign_enum_value_names(OoMForeignValueNames),
                     MaybeRepnOrEnum = yes(enum_foreign_enum(ForeignEnumRepn)),
                     MaybeMaybeRepnOrEnum = ok1(MaybeRepnOrEnum)
                 ;
-                    MaybeForeignEnumRepn = error1(Specs),
+                    MaybeOoMForeignValueNames = error1(Specs),
                     MaybeMaybeRepnOrEnum = error1(Specs)
                 )
             ;

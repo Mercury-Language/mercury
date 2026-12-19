@@ -1022,9 +1022,11 @@ build_mercury_foreign_enum_map(TypeCtor, CtorNames, CtorNamesSet,
             unexpected($pred, "enum type with no constructors")
         ;
             ForeignNames = [HeadForeignName | TailForeignNames],
-            ForeignNameOoM = one_or_more(HeadForeignName, TailForeignNames)
+            OoMForeignNames = one_or_more(HeadForeignName, TailForeignNames)
         ),
-        CheckedForeignEnum = checked_foreign_enum(ForeignEnum, ForeignNameOoM),
+        ForeignValueNames = foreign_enum_value_names(OoMForeignNames),
+        CheckedForeignEnum =
+            checked_foreign_enum(ForeignEnum, ForeignValueNames),
         MaybeCheckedForeignEnum = ok1(CheckedForeignEnum)
     ;
         Specs = [HeadSpec | TailSpecs],
