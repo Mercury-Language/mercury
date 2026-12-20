@@ -14,7 +14,7 @@
 #include "mercury_prof_mem.h"
 #include "mercury_heap_profile.h"
 #include "mercury_wrapper.h"        // for MR_user_time_at_last_stat
-#include "mercury_report_stats.h"   // for MR_user_time_at_last_stat
+#include "mercury_report_stats.h"
 
 #ifdef MR_MPROF_PROFILE_MEMORY
 
@@ -151,7 +151,7 @@ MR_report_standard_stats(FILE *fp, int *line_number)
         if (result < 0) {
             return errno;
         }
-    #else
+    #else // ! MR_THREAD_SAFE
         result = fprintf(fp, " Trail: %.3fk,",
             ((char *) MR_trail_ptr -
             (char *) MR_trail_zone->MR_zone_min) / 1024.0
@@ -159,8 +159,8 @@ MR_report_standard_stats(FILE *fp, int *line_number)
         if (result < 0) {
             return errno;
         }
-   #endif // !MR_THREAD_SAFE
-#endif // !MR_USE_TRAIL
+   #endif // ! MR_THREAD_SAFE
+#endif // MR_USE_TRAIL
 
     // Print heap usage information.
 
@@ -328,8 +328,7 @@ MR_report_full_memory_stats(FILE *fp, int *line_number)
         return errno;
     }
     *line_number += 2;
-    result = fprintf(fp, "%14s %14s  %s\n",
-        "Cells", "Words", "Procedure label");
+    result = fprintf(fp, "%14s %14s  %s\n", "Cells", "Words", "Type");
     if (result < 0) {
         return errno;
     }
