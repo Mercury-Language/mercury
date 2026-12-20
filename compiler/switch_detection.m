@@ -1151,7 +1151,7 @@ record_switch_search_depth_results(!IO) :-
     DescStrs = list.map(hit_and_miss_to_string, HamAL),
     string.append_list(DescStrs, DescsStr),
     ( if DescsStr = "" then
-        % We should get here if the trace flag --switch-detect-depth-stats
+        % We should get here if the trace flag switch-detect-depth-stats
         % is not set.
         true
     else

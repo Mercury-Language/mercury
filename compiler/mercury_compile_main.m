@@ -48,6 +48,8 @@
 :- import_module check_hlds.
 :- import_module check_hlds.switch_detection.
 :- import_module hlds.
+:- import_module hlds.hlds_out.
+:- import_module hlds.hlds_out.hlds_out_type_table.
 :- import_module hlds.instmap.
 :- import_module libs.check_libgrades.
 :- import_module libs.file_util.
@@ -148,6 +150,7 @@ real_main(!IO) :-
     record_module_ext_cache_stats(!IO),
     record_instmap_delta_restrict_stats(!IO),
     record_switch_search_depth_results(!IO),
+    record_du_repn_stats(!IO),
     close_any_specific_compiler_streams(!IO).
 
 %---------------------------------------------------------------------------%

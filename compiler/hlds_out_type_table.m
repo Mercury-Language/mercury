@@ -17,10 +17,12 @@
 :- import_module string.
 :- import_module string.builder.
 
-:- pred write_type_table(hlds_out_info::in,  io.text_output_stream::in,
+:- pred write_type_table(hlds_out_info::in, io.text_output_stream::in,
     bool::in, type_table::in, io::di, io::uo) is det.
 :- pred format_type_table(hlds_out_info::in, bool::in, type_table::in,
     string.builder.state::di, string.builder.state::uo) is det.
+
+:- pred record_du_repn_stats(io::di, io::uo) is det.
 
 %---------------------------------------------------------------------------%
 
@@ -194,19 +196,23 @@ format_type_body(Info, _TypeCtor, TypeBody, TVarSet, !State) :-
                 DuTypeKind, MaybeDirectArgCtors),
             (
                 DuTypeKind = du_type_kind_mercury_enum,
+                KindStr = "mercury_enum",
                 string.builder.format("%s%% KIND enumeration\n",
                     [s(IndentStr)], !State)
             ;
                 DuTypeKind = du_type_kind_foreign_enum(Lang),
+                KindStr = "foreign_enum",
                 string.builder.format("%s%% KIND foreign enumeration for %s\n",
                     [s(IndentStr), s(foreign_language_string(Lang))], !State)
             ;
                 DuTypeKind = du_type_kind_direct_dummy,
+                KindStr = "direct_dummy",
                 string.builder.format("%s%% KIND dummy\n",
                     [s(IndentStr)], !State)
             ;
                 DuTypeKind = du_type_kind_notag(FunctorName, ArgType,
                     MaybeArgName),
+                KindStr = "notag",
                 ArgTypeStr = mercury_type_to_string(TVarSet, print_name_only,
                     ArgType),
                 (
@@ -220,8 +226,18 @@ format_type_body(Info, _TypeCtor, TypeBody, TVarSet, !State) :-
                     s(ArgTypeStr), s(ArgName)], !State)
             ;
                 DuTypeKind = du_type_kind_general,
+                KindStr = "general",
                 string.builder.format("%s%% KIND general\n",
                     [s(IndentStr)], !State)
+            ),
+            trace [compile_time(flag("type_repn_stats")), io(!IO)] (
+                get_du_kind_db(KindDb0, !IO),
+                ( if map.search(KindDb0, KindStr, Count0) then
+                    map.det_update(KindStr, Count0 + 1u, KindDb0, KindDb)
+                else
+                    map.det_insert(KindStr, 1u, KindDb0, KindDb)
+                ),
+                set_du_kind_db(KindDb, !IO)
             ),
             format_constructor_repns(TVarSet, CtorRepns, !State),
             (
@@ -513,6 +529,15 @@ format_ctor_repn(TVarSet, CtorRepn, !State) :-
     % Any changes made here will probably need to be made there as well.
     CtorRepn = ctor_repn(_Ordinal, MaybeExistConstraints, SymName,
         ConsTag, ArgRepns, Arity, _Ctxt),
+    trace [compile_time(flag("type_repn_stats")), io(!IO)] (
+        get_du_ctor_arity_db(ArityDb0, !IO),
+        ( if map.search(ArityDb0, Arity, Count0) then
+            map.det_update(Arity, Count0 + 1u, ArityDb0, ArityDb)
+        else
+            map.det_insert(Arity, 1u, ArityDb0, ArityDb)
+        ),
+        set_du_ctor_arity_db(ArityDb, !IO)
+    ),
 
     % The module name in SymName must be the same as the module qualifier
     % of the type_ctor, so there is no point in printing it.
@@ -901,6 +926,45 @@ fill_kind_to_string(fill_uint8) = "uint8".
 fill_kind_to_string(fill_uint16) = "uint16".
 fill_kind_to_string(fill_uint32) = "uint32".
 fill_kind_to_string(fill_char21) = "char21".
+
+%---------------------------------------------------------------------------%
+
+:- mutable(du_kind_db, map(string, uint), map.init, ground,
+    [untrailed, attach_to_io_state]).
+:- mutable(du_ctor_arity_db, map(int, uint), map.init, ground,
+    [untrailed, attach_to_io_state]).
+
+record_du_repn_stats(!IO) :-
+    get_du_kind_db(KindDb, !IO),
+    get_du_ctor_arity_db(ArityDb, !IO),
+    map.to_sorted_assoc_list(KindDb, KindDbAL),
+    map.to_sorted_assoc_list(ArityDb, ArityDbAL),
+    ( if KindDbAL = [], ArityDbAL = [] then
+        % We should get here if the trace flag type_repn_stats is not set.
+        true
+    else
+        io.open_append("/tmp/DU_REPN_STATS", OpenResult, !IO),
+        (
+            OpenResult = error(_)
+        ;
+            OpenResult = ok(Stream),
+            list.foldl(write_kind_db_entry(Stream), KindDbAL, !IO),
+            list.foldl(write_arity_db_entry(Stream), ArityDbAL, !IO),
+            io.close_output(Stream, !IO)
+        )
+    ).
+
+:- pred write_kind_db_entry(io.text_output_stream::in, pair(string, uint)::in,
+    io::di, io::uo) is det.
+
+write_kind_db_entry(Stream, KindStr - Count, !IO) :-
+    io.format(Stream, "KIND %s %u\n", [s(KindStr), u(Count)], !IO).
+
+:- pred write_arity_db_entry(io.text_output_stream::in, pair(int, uint)::in,
+    io::di, io::uo) is det.
+
+write_arity_db_entry(Stream, Arity - Count, !IO) :-
+    io.format(Stream, "CTOR_ARITY %d %u\n", [i(Arity), u(Count)], !IO).
 
 %---------------------------------------------------------------------------%
 :- end_module hlds.hlds_out.hlds_out_type_table.

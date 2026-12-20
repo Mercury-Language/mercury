@@ -1,0 +1,28 @@
+#!/usr/bin/awk -f
+# vim: ft=awk ts=4 sw=4 et
+$1 == "KIND" {
+        kind = $2;
+        count = $3;
+        kind_total += count;
+        kind_db[kind] += count;
+    }
+$1 == "CTOR_ARITY" {
+        ctor_arity = $2;
+        count = $3;
+        arity_total += count;
+        arity_db[ctor_arity] += count;
+    }
+END {
+        printf "KIND STATS\n";
+        for (kind in kind_db) {
+            c = kind_db[kind];
+            printf "%-12s %10d %5.2f%%\n", kind, c, (100 * c) / kind_total;
+        }
+
+        printf "\n";
+        printf "ARITY STATS\n";
+        for (arity in arity_db) {
+            c = arity_db[arity];
+            printf "%4d %10d %5.2f%%\n", arity, c, (100 * c) / arity_total;
+        }
+    }
