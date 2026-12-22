@@ -71,6 +71,7 @@ ORDINARY_PROGS = \
 	char_signed \
 	char_uint_conv \
 	char_unicode \
+	check_well_formedness \
 	checked_nondet_tailcall \
 	checked_nondet_tailcall_noinline \
 	closeable_channel_test \

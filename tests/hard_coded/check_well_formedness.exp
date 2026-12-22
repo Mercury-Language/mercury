@@ -1,0 +1,11 @@
+                                  empty string: well_formed
+                                    ASCII only: well_formed
+                        multi-unit code points: well_formed
+                 lone trailing unit after "ab": ill_formed(2)
+                  lone leading unit before "b": ill_formed(1)
+                     truncated sequence at end: ill_formed(2)
+                         ill-formed first unit: ill_formed(0)
+lone trailing unit after multi-unit code point: ill_formed(2)
+           invalid two-unit sequence after "a": ill_formed(1)
+                    invalid sequence after "x": ill_formed(1)
+                           first of two errors: ill_formed(1)
