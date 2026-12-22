@@ -175,7 +175,7 @@
 
 // When we still had .rt (reserve_tag) grades, we used this macro to ensure
 // that the values of enum constants do not collide with the reserved tag
-// value. However, since do not support .rt grades anymore, such chicanery
+// value. However, since we do not support .rt grades anymore, such chicanery
 // is no longer necessary.
 //
 // Note that enums have the same size as ints, but not necessarily the same
