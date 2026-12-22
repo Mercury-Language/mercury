@@ -169,7 +169,7 @@ MR_escape_string_quote(MR_String *ptr, const char * string)
 
     if (must_escape) {
         char *dst;
-   
+
         // We need two code units of space for the initial and final quotes,
         // and one for the final NUL char.
         num_code_units += 3;
@@ -575,9 +575,8 @@ MR_utf8_find_ill_formed_char(const MR_String s)
     MR_Integer pos = 0;
 
     for (;;) {
-
-        MR_Integer cur_code_point_start;
-        MR_int_least32_t c;
+        MR_Integer          cur_code_point_start;
+        MR_int_least32_t    c;
 
         cur_code_point_start = pos;
         c = MR_utf8_get_next(s, &pos);
