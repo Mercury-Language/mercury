@@ -13,11 +13,6 @@
 #ifdef _MSC_VER
     // Disable warnings about using _vsnprintf being deprecated.
     #pragma warning(disable:4996)
-
-    // va_copy is available from VC 2013 onwards.
-    #if _MSC_VER < 1800
-        #define va_copy(a, b)   ((a) = (b))
-    #endif
 #endif
 
 #if defined(MR_HAVE__VSNPRINTF)
