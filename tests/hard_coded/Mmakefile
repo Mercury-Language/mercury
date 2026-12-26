@@ -203,6 +203,7 @@ ORDINARY_PROGS = \
 	getopt_maybe_option \
 	getopt_test \
 	gh133 \
+	gh157 \
 	gh72 \
 	gh72a \
 	gh72b \

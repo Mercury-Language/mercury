@@ -422,8 +422,8 @@ update_2(I, X, List0, List) :-
         List = cons(Size, T, Rest)
     else
         NewI = I - Size,
-        update_2(NewI, X, Rest, List0),
-        List = cons(Size, T0, List0)
+        update_2(NewI, X, Rest, List1),
+        List = cons(Size, T0, List1)
     ).
 
 :- pred update_bintree(int::in, int::in, T::in,
@@ -561,7 +561,7 @@ acc_ra_list(RevList0, SizeLeftover0, SkewBinary0, RAList0, RAList) :-
             % This is how acc_ra_list terminates when the RAList we construct
             % starts with two cons cells that contain bintrees of equal sizes.
             sized_prefix_to_bintree(SkewBinary0, BinTree1, RevList1, RevList),
-            RAList = cons(SkewBinary0, BinTree1, RAList0),
+            RAList = cons(SkewBinary0, BinTree1, RAList1),
             expect(unify(RevList, []), $pred, "RevList != []")
         else
             unexpected($pred, "SizeLeftover0 > SkewBinary0")
