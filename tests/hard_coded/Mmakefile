@@ -204,6 +204,7 @@ ORDINARY_PROGS = \
 	getopt_test \
 	gh133 \
 	gh157 \
+	gh158 \
 	gh72 \
 	gh72a \
 	gh72b \

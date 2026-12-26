@@ -162,10 +162,9 @@
 % Conversions between bt_arrays and lists.
 %
 
-    % from_list(Low, List, BtArray) takes a list (of possibly zero
-    % length), and returns a bt_array containing those elements in the same
-    % order that they occurred in the list. The lower bound of the new array
-    % is Low.
+    % from_list(Low, List, BtArray) takes a list (of possibly zero length),
+    % and returns a bt_array containing those elements in the same order
+    % that they occurred in List. The lower bound of the new array is Low.
     %
 :- func from_list(int, list(T)) = bt_array(T).
 :- pred from_list(int::in, list(T)::in, bt_array(T)::out) is det.
@@ -206,13 +205,20 @@
 
 :- type bt_array(T)
     --->    bt_array(int, int, ra_list(T)).
-            % The lower bound, the upper bound, and the elements.
+            % The lower bound, the upper bound, and the elements,
+            % which we store in the reverse order.
 
-:- pred actual_position(int::in, int::in, int::in, int::out) is det.
-:- pragma inline(pred(actual_position/4)).
+    % XXX This predicate needs a more descriptive name.
+    %
+:- pred actual_position(int::in, int::in, int::out) is det.
+:- pragma inline(pred(actual_position/3)).
 
-actual_position(Low, High, Index, Pos) :-
-    Pos = High - Low - Index.
+actual_position(High, Index, Pos) :-
+    % Since we store the elements in reverse order, the item at index High
+    % is at position 0 in the ra_list. We ignore the bt_array's lower bound
+    % because the item at the lower bound occurs *after* every other item
+    % in the ra_list.
+    Pos = High - Index.
 
 %---------------------------------------------------------------------------%
 
@@ -247,16 +253,16 @@ make_empty_array(Low, bt_array(Low, High, List)) :-
 lookup(BTA, N) = T :-
     lookup(BTA, N, T).
 
-lookup(bt_array(Low, High, RaList), Index, Item) :-
-    actual_position(Low, High, Index, Pos),
+lookup(bt_array(_Low, High, RaList), Index, Item) :-
+    actual_position(High, Index, Pos),
     ( if ra_list.index0(RaList, Pos, Item0) then
         Item = Item0
     else
         unexpected($pred, "array subscript out of bounds")
     ).
 
-semidet_lookup(bt_array(Low, High, RaList), Index, Item) :-
-    actual_position(Low, High, Index, Pos),
+semidet_lookup(bt_array(_Low, High, RaList), Index, Item) :-
+    actual_position(High, Index, Pos),
     ra_list.index0(RaList, Pos, Item).
 
 elem(Index, Array) = lookup(Array, Index).
@@ -275,7 +281,7 @@ set(BtArray0, Index, Item, BtArray) :-
 
 semidet_set(BtArray0, Index, Item, BtArray) :-
     BtArray0 = bt_array(Low, High, RaList0),
-    actual_position(Low, High, Index, Pos),
+    actual_position(High, Index, Pos),
     ra_list.update(Pos, Item, RaList0, RaList),
     BtArray = bt_array(Low, High, RaList).
 
@@ -421,13 +427,13 @@ reverse_from_ra_list(RaList0, Xs0, Xs) :-
 fetch_items(BTA, N1, N2) = Xs :-
     fetch_items(BTA, N1, N2, Xs).
 
-fetch_items(bt_array(ALow, AHigh, RaList0), Low, High, List) :-
+fetch_items(bt_array(_ALow, AHigh, RaList0), Low, High, List) :-
     ( if
         Low > High
     then
         List = []
     else if
-        actual_position(ALow, AHigh, High, Drop),
+        actual_position(AHigh, High, Drop),
         ra_list.drop(Drop, RaList0, RaList),
         Take = High - Low + 1,
         reverse_from_ra_list_count(Take, RaList, [], List0)
@@ -440,13 +446,13 @@ fetch_items(bt_array(ALow, AHigh, RaList0), Low, High, List) :-
 :- pred reverse_from_ra_list_count(int::in, ra_list(T)::in,
     list(T)::in, list(T)::out) is det.
 
-reverse_from_ra_list_count(I, RaList0, Xs0, Xs) :-
+reverse_from_ra_list_count(Take0, RaList0, Xs0, Xs) :-
     ( if
         ra_list.head_tail(RaList0, X, RaList1),
-        I >= 0
+        Take0 > 0
     then
-        I1 = I - 1,
-        reverse_from_ra_list_count(I1, RaList1, [X | Xs0], Xs)
+        Take1 = Take0 - 1,
+        reverse_from_ra_list_count(Take1, RaList1, [X | Xs0], Xs)
     else
         Xs0 = Xs
     ).
