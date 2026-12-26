@@ -608,10 +608,10 @@ make_enum_functors(MaybeSuperType, [FunctorRepn | FunctorRepns], IsDummy,
     expect(unify(Arity, 0), $pred, "functor in enum has nonzero arity"),
     (
         IsDummy = enum_is_not_dummy,
-        ( if ConsTag = int_tag(int_tag_int(ConsTagInt)) then
+        ( if ConsTag = int_tag(int_tag_enum(ConsTagInt)) then
             ConsTagUint32 = uint32.det_from_int(ConsTagInt)
         else
-            unexpected($pred, "enum functor's tag is not int_tag")
+            unexpected($pred, "enum functor's tag is not int_tag_enum")
         ),
         (
             MaybeSuperType = not_a_subtype,

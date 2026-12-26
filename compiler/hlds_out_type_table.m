@@ -779,20 +779,22 @@ du_cons_tag_to_string(ConsTag) = String :-
     ;
         ConsTag = int_tag(IntTag),
         (
-            IntTag = int_tag_int(N),
+            IntTag = int_tag_enum(N),
             String = string.format("enum %d", [i(N)])
         ;
-            ( IntTag = int_tag_uint(_)
+            ( IntTag = int_tag_int_only(_)
             ; IntTag = int_tag_int8(_)
-            ; IntTag = int_tag_uint8(_)
             ; IntTag = int_tag_int16(_)
-            ; IntTag = int_tag_uint16(_)
             ; IntTag = int_tag_int32(_)
-            ; IntTag = int_tag_uint32(_)
             ; IntTag = int_tag_int64(_)
+            ; IntTag = int_tag_uint(_)
+            ; IntTag = int_tag_uint8(_)
+            ; IntTag = int_tag_uint16(_)
+            ; IntTag = int_tag_uint32(_)
             ; IntTag = int_tag_uint64(_)
+            ; IntTag = int_tag_char(_)
             ),
-            unexpected($pred, "non-du cons_tag")
+            unexpected($pred, "non-int_tag_enum int cons_tag")
         )
     ;
         ( ConsTag = float_tag(_)

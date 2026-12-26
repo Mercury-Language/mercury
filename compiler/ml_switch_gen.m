@@ -560,9 +560,8 @@ ml_switch_generate_mlds_switch(Var, Cases, CodeModel, CanFail,
     ml_gen_var(!.Info, Var, VarEntry, Lval),
     Rval = ml_lval(Lval),
     ml_switch_gen_range(!.Info, MLDS_Type, Range),
-    ml_switch_generate_mlds_cases(Type, MLDS_Type, CodeModel,
-        EntryPackedWordMap, Cases, MLDS_Cases,
-        [], ReachableConstVarMaps, !Info),
+    ml_switch_generate_mlds_cases(MLDS_Type, CodeModel, EntryPackedWordMap,
+        Cases, MLDS_Cases, [], ReachableConstVarMaps, !Info),
     ml_gen_record_consensus_const_var_map(ReachableConstVarMaps, !Info),
     ml_switch_generate_default(CanFail, CodeModel, Context, Default, !Info),
     SwitchStmt0 = ml_stmt_switch(MLDS_Type, Rval, Range, MLDS_Cases, Default,
@@ -588,50 +587,49 @@ ml_switch_gen_range(Info, MLDS_Type, Range) :-
         Range = mlds_switch_range_unknown
     ).
 
-:- pred ml_switch_generate_mlds_cases(mer_type::in, mlds_type::in,
+:- pred ml_switch_generate_mlds_cases(mlds_type::in,
     code_model::in, packed_word_map::in,
     list(tagged_case)::in, list(mlds_switch_case)::out,
     list(ml_ground_term_map)::in, list(ml_ground_term_map)::out,
     ml_gen_info::in, ml_gen_info::out) is det.
 
-ml_switch_generate_mlds_cases(_, _, _, _, [], [],
+ml_switch_generate_mlds_cases(_, _, _, [], [],
         !ReachableConstVarMaps, !Info).
-ml_switch_generate_mlds_cases(MerType, MLDS_Type, CodeModel,
+ml_switch_generate_mlds_cases(MLDS_Type, CodeModel,
         EntryPackedWordMap, [TaggedCase | TaggedCases],
         [MLDS_Case | MLDS_Cases], !ReachableConstVarMaps, !Info) :-
-    ml_switch_generate_mlds_case(MerType, MLDS_Type, CodeModel,
+    ml_switch_generate_mlds_case(MLDS_Type, CodeModel,
         EntryPackedWordMap, TaggedCase, MLDS_Case,
         !ReachableConstVarMaps, !Info),
-    ml_switch_generate_mlds_cases(MerType, MLDS_Type, CodeModel,
+    ml_switch_generate_mlds_cases(MLDS_Type, CodeModel,
         EntryPackedWordMap, TaggedCases, MLDS_Cases,
         !ReachableConstVarMaps, !Info).
 
-:- pred ml_switch_generate_mlds_case(mer_type::in, mlds_type::in,
+:- pred ml_switch_generate_mlds_case(mlds_type::in,
     code_model::in, packed_word_map::in,
     tagged_case::in, mlds_switch_case::out,
     list(ml_ground_term_map)::in, list(ml_ground_term_map)::out,
     ml_gen_info::in, ml_gen_info::out) is det.
 
-ml_switch_generate_mlds_case(MerType, MLDS_Type, CodeModel, EntryPackedWordMap,
+ml_switch_generate_mlds_case(MLDS_Type, CodeModel, EntryPackedWordMap,
         TaggedCase, MLDS_Case, !ReachableConstVarMaps, !Info) :-
     ml_gen_info_set_packed_word_map(EntryPackedWordMap, !Info),
     TaggedCase = tagged_case(TaggedMainConsId, TaggedOtherConsIds, _, Goal),
-    ml_tagged_cons_id_to_match_cond(MerType, MLDS_Type, TaggedMainConsId,
-        MainCond),
-    list.map(ml_tagged_cons_id_to_match_cond(MerType, MLDS_Type),
+    ml_tagged_cons_id_to_match_cond(MLDS_Type, TaggedMainConsId, MainCond),
+    list.map(ml_tagged_cons_id_to_match_cond(MLDS_Type),
         TaggedOtherConsIds, OtherConds),
     ml_gen_goal_as_branch_block(CodeModel, Goal, Stmt,
         !ReachableConstVarMaps, !Info),
     MLDS_Case = mlds_switch_case(MainCond, OtherConds, Stmt).
 
-:- pred ml_tagged_cons_id_to_match_cond(mer_type::in, mlds_type::in,
+:- pred ml_tagged_cons_id_to_match_cond(mlds_type::in,
     tagged_cons_id::in, mlds_case_match_cond::out) is det.
 
-ml_tagged_cons_id_to_match_cond(MerType, MLDS_Type, TaggedConsId, MatchCond) :-
+ml_tagged_cons_id_to_match_cond(MLDS_Type, TaggedConsId, MatchCond) :-
     TaggedConsId = tagged_cons_id(_ConsId, Tag),
     (
         Tag = int_tag(IntTag),
-        Rval = ml_int_tag_to_rval_const(IntTag, MerType, MLDS_Type)
+        Rval = ml_const(ml_int_tag_to_rval_const(MLDS_Type, IntTag))
     ;
         Tag = string_tag(String),
         Rval = ml_const(mlconst_string(String))

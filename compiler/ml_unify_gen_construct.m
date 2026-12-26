@@ -148,8 +148,8 @@ ml_generate_construction_unification(NonLocals, LHSVar, ConsId, RHSVars,
         LHS_MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, LHSType),
         (
             ConsTag = int_tag(IntTag),
-            ConstRval = ml_int_tag_to_rval_const(IntTag, LHSType,
-                LHS_MLDS_Type)
+            IntRval = ml_int_tag_to_rval_const(LHS_MLDS_Type, IntTag),
+            ConstRval = ml_const(IntRval)
         ;
             ConsTag = float_tag(Float),
             ConstRval = ml_const(mlconst_float(Float))
@@ -163,8 +163,9 @@ ml_generate_construction_unification(NonLocals, LHSVar, ConsId, RHSVars,
         ;
             ConsTag = dummy_tag,
             % The type information is needed by the Java backend.
-            ConstRval = ml_int_tag_to_rval_const(int_tag_int(0), LHSType,
-                LHS_MLDS_Type)
+            IntRval =
+                ml_int_tag_to_rval_const(LHS_MLDS_Type, int_tag_int_only(0)),
+            ConstRval = ml_const(IntRval)
         ;
             ConsTag = shared_local_tag_no_args(_Ptag, LocalSectag, _),
             LocalSectag = local_sectag(_, PrimSec, _),
@@ -1304,8 +1305,7 @@ ml_generate_ground_term_conjunct(ModuleInfo, Target, HighLevelData, VarTable,
         % Constants.
         (
             ConsTag = int_tag(IntTag),
-            IntConst =
-                int_tag_to_mlds_rval_const(LHSType, LHS_MLDS_Type, IntTag),
+            IntConst = ml_int_tag_to_rval_const(LHS_MLDS_Type, IntTag),
             ConstRval = ml_const(IntConst)
         ;
             ConsTag = float_tag(Float),
@@ -1320,9 +1320,8 @@ ml_generate_ground_term_conjunct(ModuleInfo, Target, HighLevelData, VarTable,
         ;
             ConsTag = dummy_tag,
             % The type information is needed by the Java backend.
-            IntTag = int_tag_int(0),
-            IntConst =
-                int_tag_to_mlds_rval_const(LHSType, LHS_MLDS_Type, IntTag),
+            IntTag = int_tag_int_only(0),
+            IntConst = ml_int_tag_to_rval_const(LHS_MLDS_Type, IntTag),
             ConstRval = ml_const(IntConst)
         ;
             ConsTag = shared_local_tag_no_args(_Ptag, LocalSectag, _),
@@ -1804,7 +1803,7 @@ ml_gen_const_struct_arg(Info, ConstStructMap, ConstArg, ArgPosWidth,
         ConstArg = csa_constant(ConsId, Type),
         ConsTag = cons_id_to_tag(ModuleInfo, ConsId),
         MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, Type),
-        ml_gen_const_struct_arg_tag(ConsTag, Type, MLDS_Type, Rval0)
+        ml_gen_const_struct_arg_tag(ConsTag, MLDS_Type, Rval0)
     ),
     ArgWidth = arg_pos_width_to_width_only(ArgPosWidth),
     ml_gen_box_const_rval(ModuleInfo, dummy_context, MLDS_Type,
@@ -1825,18 +1824,18 @@ ml_gen_const_tagword_arg(Info, RHSTypeWidth, !RevOrRvals) :-
         ConstArg = csa_constant(ConsId, Type),
         ConsTag = cons_id_to_tag(ModuleInfo, ConsId),
         MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, Type),
-        ml_gen_const_struct_arg_tag(ConsTag, Type, MLDS_Type, RHSRval)
+        ml_gen_const_struct_arg_tag(ConsTag, MLDS_Type, RHSRval)
     ),
     ml_maybe_shift_and_accumulate_packed_arg_rval(ArgPosWidth, RHSRval,
         !RevOrRvals).
 
-:- pred ml_gen_const_struct_arg_tag(cons_tag::in, mer_type::in, mlds_type::in,
+:- pred ml_gen_const_struct_arg_tag(cons_tag::in, mlds_type::in,
     mlds_rval::out) is det.
 
-ml_gen_const_struct_arg_tag(ConsTag, Type, MLDS_Type, Rval) :-
+ml_gen_const_struct_arg_tag(ConsTag, MLDS_Type, Rval) :-
     (
         ConsTag = int_tag(IntTag),
-        RvalConst = int_tag_to_mlds_rval_const(Type, MLDS_Type, IntTag),
+        RvalConst = ml_int_tag_to_rval_const(MLDS_Type, IntTag),
         Rval = ml_const(RvalConst)
     ;
         ConsTag = float_tag(Float),
@@ -1854,8 +1853,8 @@ ml_gen_const_struct_arg_tag(ConsTag, Type, MLDS_Type, Rval) :-
     ;
         ConsTag = dummy_tag,
         % The type information is needed by the Java backend.
-        IntTag = int_tag_int(0),
-        RvalConst = int_tag_to_mlds_rval_const(Type, MLDS_Type, IntTag),
+        IntTag = int_tag_int_only(0),
+        RvalConst = ml_int_tag_to_rval_const(MLDS_Type, IntTag),
         Rval = ml_const(RvalConst)
     ;
         ConsTag = type_ctor_info_tag(ModuleName0, TypeName, TypeArity),
@@ -1896,48 +1895,6 @@ ml_gen_const_struct_arg_tag(ConsTag, Type, MLDS_Type, Rval) :-
         ; ConsTag = table_io_entry_tag(_, _)
         ),
         unexpected($pred, "unexpected tag")
-    ).
-
-:- func int_tag_to_mlds_rval_const(mer_type, mlds_type, int_tag)
-    = mlds_rval_const.
-
-int_tag_to_mlds_rval_const(Type, MLDS_Type, IntTag) = Const :-
-    (
-        IntTag = int_tag_int(Int),
-        ( if Type = int_type then
-            Const = mlconst_int(Int)
-        else if Type = char_type then
-            Const = mlconst_char(Int)
-        else
-            Const = mlconst_enum(Int, MLDS_Type)
-        )
-    ;
-        IntTag = int_tag_uint(UInt),
-        Const = mlconst_uint(UInt)
-    ;
-        IntTag = int_tag_int8(Int8),
-        Const = mlconst_int8(Int8)
-    ;
-        IntTag = int_tag_uint8(UInt8),
-        Const = mlconst_uint8(UInt8)
-    ;
-        IntTag = int_tag_int16(Int16),
-        Const = mlconst_int16(Int16)
-    ;
-        IntTag = int_tag_uint16(UInt16),
-        Const = mlconst_uint16(UInt16)
-    ;
-        IntTag = int_tag_int32(Int32),
-        Const = mlconst_int32(Int32)
-    ;
-        IntTag = int_tag_uint32(UInt32),
-        Const = mlconst_uint32(UInt32)
-    ;
-        IntTag = int_tag_int64(Int64),
-        Const = mlconst_int64(Int64)
-    ;
-        IntTag = int_tag_uint64(UInt64),
-        Const = mlconst_uint64(UInt64)
     ).
 
 %---------------------------------------------------------------------------%

@@ -93,7 +93,7 @@
 % Routines for generating expressions.
 %
 
-:- func ml_int_tag_to_rval_const(int_tag, mer_type, mlds_type) = mlds_rval.
+:- func ml_int_tag_to_rval_const(mlds_type, int_tag) = mlds_rval_const.
 
 %---------------------------------------------------------------------------%
 %
@@ -638,47 +638,46 @@ ml_gen_label_func(Info, MaybeAux, DeclFlags, Source, FuncParams,
 % Code for generating expressions.
 %
 
-ml_int_tag_to_rval_const(IntTag, MerType, MLDS_Type) = Rval :-
+ml_int_tag_to_rval_const(MLDS_Type, IntTag) = Const :-
     % Keep this code in sync with ml_generate_test_rval_is_int_tag
     % in ml_unify_gen_test.m.
     (
-        IntTag = int_tag_int(Int),
-        ( if MerType = int_type then
-            Const = mlconst_int(Int)
-        else if MerType = char_type then
-            Const = mlconst_char(Int)
-        else
-            Const = mlconst_enum(Int, MLDS_Type)
-        )
+        IntTag = int_tag_int_only(Int),
+        Const = mlconst_int(Int)
     ;
-        IntTag = int_tag_uint(UInt),
-        Const = mlconst_uint(UInt)
+        IntTag = int_tag_char(Int),
+        Const = mlconst_char(Int)
+    ;
+        IntTag = int_tag_enum(Int),
+        Const = mlconst_enum(Int, MLDS_Type)
     ;
         IntTag = int_tag_int8(Int8),
         Const = mlconst_int8(Int8)
     ;
-        IntTag = int_tag_uint8(UInt8),
-        Const = mlconst_uint8(UInt8)
-    ;
         IntTag = int_tag_int16(Int16),
         Const = mlconst_int16(Int16)
-    ;
-        IntTag = int_tag_uint16(UInt16),
-        Const = mlconst_uint16(UInt16)
     ;
         IntTag = int_tag_int32(Int32),
         Const = mlconst_int32(Int32)
     ;
-        IntTag = int_tag_uint32(UInt32),
-        Const = mlconst_uint32(UInt32)
-    ;
         IntTag = int_tag_int64(Int64),
         Const = mlconst_int64(Int64)
     ;
+        IntTag = int_tag_uint(UInt),
+        Const = mlconst_uint(UInt)
+    ;
+        IntTag = int_tag_uint8(UInt8),
+        Const = mlconst_uint8(UInt8)
+    ;
+        IntTag = int_tag_uint16(UInt16),
+        Const = mlconst_uint16(UInt16)
+    ;
+        IntTag = int_tag_uint32(UInt32),
+        Const = mlconst_uint32(UInt32)
+    ;
         IntTag = int_tag_uint64(UInt64),
         Const = mlconst_uint64(UInt64)
-    ),
-    Rval = ml_const(Const).
+    ).
 
 %---------------------------------------------------------------------------%
 %

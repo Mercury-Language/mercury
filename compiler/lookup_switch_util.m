@@ -390,7 +390,10 @@ project_solns_to_rval_lists([Case | Cases], !RvalsList) :-
 
 get_int32_tag_value(IntTag) = I32 :-
     (
-        IntTag = int_tag_int(IW),
+        ( IntTag = int_tag_int_only(IW)
+        ; IntTag = int_tag_enum(IW)
+        ; IntTag = int_tag_char(IW)
+        ),
         I32 = int32.det_from_int(IW)
     ;
         IntTag = int_tag_int8(I8),
@@ -423,10 +426,10 @@ get_int32_tag_value(IntTag) = I32 :-
 :- func get_enum_int_in_cons_tag(cons_tag) = int.
 
 get_enum_int_in_cons_tag(ConsTag) = I :-
-    ( if ConsTag = int_tag(int_tag_int(IPrime)) then
+    ( if ConsTag = int_tag(int_tag_enum(IPrime)) then
         I = IPrime
     else
-        unexpected($pred, "not int_tag_int")
+        unexpected($pred, "not int_tag_enum")
     ).
 
 get_int_in_cons_tag(ConsTag) = I :-

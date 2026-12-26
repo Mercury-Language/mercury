@@ -58,7 +58,6 @@
 :- import_module mdbcomp.sym_name.
 :- import_module ml_backend.ml_code_util.
 :- import_module ml_backend.ml_unify_gen_util.
-:- import_module parse_tree.builtin_lib_types.
 :- import_module parse_tree.prog_type.
 :- import_module parse_tree.var_table.
 
@@ -320,12 +319,14 @@ ml_generate_test_rval_has_cons_tag_direct(Info, VarRval, Type,
 ml_generate_test_rval_is_int_tag(ModuleInfo, Rval, Type, IntTag, TestRval) :-
     % Keep this code in sync with ml_int_tag_to_rval_const in ml_code_util.m.
     (
-        IntTag = int_tag_int(Int),
-        ( if Type = int_type then
+        (
+            IntTag = int_tag_int_only(Int),
             Const = mlconst_int(Int)
-        else if Type = char_type then
+        ;
+            IntTag = int_tag_char(Int),
             Const = mlconst_char(Int)
-        else
+        ;
+            IntTag = int_tag_enum(Int),
             MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, Type),
             Const = mlconst_enum(Int, MLDS_Type)
         ),

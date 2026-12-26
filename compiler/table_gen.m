@@ -3680,10 +3680,10 @@ get_enum_max_int_tag(TypeTable, TypeCtor, MaxIntTag) :-
 
 max_enum_int_tag(CtorRepn, !MaxIntTag) :-
     ConsTag = CtorRepn ^ cr_tag,
-    ( if ConsTag = int_tag(int_tag_int(IntTagVal)) then
+    ( if ConsTag = int_tag(int_tag_enum(IntTagVal)) then
         !:MaxIntTag = int.max(!.MaxIntTag, IntTagVal)
     else
-        unexpected($pred, "enum has non-int tag")
+        unexpected($pred, "enum has non-int_tag_enum tag")
     ).
 
 %---------------------------------------------------------------------------%

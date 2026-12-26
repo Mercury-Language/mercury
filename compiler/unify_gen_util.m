@@ -105,7 +105,13 @@
 
 int_tag_to_const_and_int_type(IntTag, Const, Type) :-
     (
-        IntTag = int_tag_int(Int),
+        ( IntTag = int_tag_int_only(Int)
+        ; IntTag = int_tag_char(Int)
+        ; IntTag = int_tag_enum(Int)
+        ),
+        % NOTE: This module is part of the LLDS backend. This backend
+        % does not care about the differences between integers, chars, and
+        % enums, because it represents them all using type "int".
         Const = llconst_int(Int),
         Type = int_type_int
     ;

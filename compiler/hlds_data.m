@@ -188,10 +188,29 @@
             % words hold the arguments.
 
 :- type int_tag
-    --->    int_tag_int(int)
-            % This means the constant is represented just as a word containing
-            % the specified integer value. This is used for enumerations and
-            % character constants as well as for int constants.
+    --->    int_tag_int_only(int)
+            % This means the constant is an integer represented as
+            % a word containing the specified integer value.
+            % We also use this tag, wrapped around a zero,
+            % to represent a dummy value.
+            %
+            % Note that we used to use this tag (without the "_only" part
+            % of the name) for representing chars and enums as well.
+            % However, while the LLDS backend does not care about
+            % the differences we now distinguish, the MLDS backend *does*.
+
+    ;       int_tag_char(int)
+            % This means the constant is a character represented as
+            % a word containing the specified integer value.
+            % XXX Since the largest character constant needs only 21 bits,
+            % we could do better.
+
+    ;       int_tag_enum(int)
+            % This means the constant is an enum value represented as
+            % a word containing the specified integer value.
+            % Note that while enum values allocated by the Mercury compiler
+            % will be consecutively allocated from zero, this may NOT be true
+            % for enums defined in foreign languages.
 
     ;       int_tag_uint(uint)
             % This means the constant is represented just as a word containing
@@ -199,13 +218,14 @@
             % constants.
 
     ;       int_tag_int8(int8)
-    ;       int_tag_uint8(uint8)
     ;       int_tag_int16(int16)
-    ;       int_tag_uint16(uint16)
     ;       int_tag_int32(int32)
-    ;       int_tag_uint32(uint32)
     ;       int_tag_int64(int64)
+    ;       int_tag_uint8(uint8)
+    ;       int_tag_uint16(uint16)
+    ;       int_tag_uint32(uint32)
     ;       int_tag_uint64(uint64).
+            % Sized versions of signed and unsigned constants.
 
 :- type local_args_tag_info
     --->    local_args_only_functor
