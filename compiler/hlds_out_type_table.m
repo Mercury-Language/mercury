@@ -782,7 +782,7 @@ du_cons_tag_to_string(ConsTag) = String :-
             IntTag = int_tag_enum(N),
             String = string.format("enum %d", [i(N)])
         ;
-            ( IntTag = int_tag_int_only(_)
+            ( IntTag = int_tag_int(_)
             ; IntTag = int_tag_int8(_)
             ; IntTag = int_tag_int16(_)
             ; IntTag = int_tag_int32(_)

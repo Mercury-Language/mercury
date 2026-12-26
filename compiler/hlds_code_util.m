@@ -75,7 +75,7 @@ cons_id_to_tag(ModuleInfo, ConsId) = ConsTag:-
         ConsId = some_int_const(IntConst),
         (
             IntConst = int_const(Int),
-            ConsTag = int_tag(int_tag_int_only(Int))
+            ConsTag = int_tag(int_tag_int(Int))
         ;
             IntConst = uint_const(UInt),
             ConsTag = int_tag(int_tag_uint(UInt))
@@ -165,7 +165,7 @@ cons_id_to_tag(ModuleInfo, ConsId) = ConsTag:-
         (
             TargetLang = target_c,
             ( if Arity = 0 then
-                ConsTag = int_tag(int_tag_int_only(0))
+                ConsTag = int_tag(int_tag_int(0))
             else
                 ConsTag = remote_args_tag(remote_args_only_functor)
             )

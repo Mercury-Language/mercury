@@ -203,7 +203,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     TaggedMainConsId = tagged_cons_id(MainConsId, MainConsTag),
     ( if MainConsTag = int_tag(IntTag) then
         (
-            ( IntTag = int_tag_int_only(IntTagVal)
+            ( IntTag = int_tag_int(IntTagVal)
             ; IntTag = int_tag_enum(IntTagVal)
             ; IntTag = int_tag_char(IntTagVal)
             ),
@@ -281,7 +281,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_max/2) is int.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
         ConsTag = int_tag(IntTag),
-        ( IntTag = int_tag_int_only(TagVal)
+        ( IntTag = int_tag_int(TagVal)
         ; IntTag = int_tag_enum(TagVal)
         ; IntTag = int_tag_char(TagVal)
         )

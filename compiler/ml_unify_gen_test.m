@@ -320,7 +320,7 @@ ml_generate_test_rval_is_int_tag(ModuleInfo, Rval, Type, IntTag, TestRval) :-
     % Keep this code in sync with ml_int_tag_to_rval_const in ml_code_util.m.
     (
         (
-            IntTag = int_tag_int_only(Int),
+            IntTag = int_tag_int(Int),
             Const = mlconst_int(Int)
         ;
             IntTag = int_tag_char(Int),

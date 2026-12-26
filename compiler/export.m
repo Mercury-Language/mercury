@@ -1009,7 +1009,7 @@ foreign_const_name_and_tag(Mapping, CtorRepn, !NamesAndTagsCord) :-
             IntTag = int_tag_enum(Int),
             NameAndTag = ee_name_and_tag_rep_int(ForeignName, Int)
         ;
-            ( IntTag = int_tag_int_only(_)
+            ( IntTag = int_tag_int(_)
             ; IntTag = int_tag_uint(_)
             ; IntTag = int_tag_int8(_)
             ; IntTag = int_tag_uint8(_)

@@ -188,11 +188,9 @@
             % words hold the arguments.
 
 :- type int_tag
-    --->    int_tag_int_only(int)
+    --->    int_tag_int(int)
             % This means the constant is an integer represented as
             % a word containing the specified integer value.
-            % We also use this tag, wrapped around a zero,
-            % to represent a dummy value.
             %
             % Note that we used to use this tag (without the "_only" part
             % of the name) for representing chars and enums as well.
@@ -211,6 +209,12 @@
             % Note that while enum values allocated by the Mercury compiler
             % will be consecutively allocated from zero, this may NOT be true
             % for enums defined in foreign languages.
+            %
+            % We also use this tag, wrapped around a zero, to represent
+            % a dummy value.
+            % XXX We *could* use a separate int_tag value for this, *or*
+            % we could rename int_tag_enum to int_tag_enum_or_dummy.
+            % XXX Should we?
 
     ;       int_tag_uint(uint)
             % This means the constant is represented just as a word containing

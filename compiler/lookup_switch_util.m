@@ -390,7 +390,7 @@ project_solns_to_rval_lists([Case | Cases], !RvalsList) :-
 
 get_int32_tag_value(IntTag) = I32 :-
     (
-        ( IntTag = int_tag_int_only(IW)
+        ( IntTag = int_tag_int(IW)
         ; IntTag = int_tag_enum(IW)
         ; IntTag = int_tag_char(IW)
         ),

@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 2000-2012 The University of Melbourne.
-% Copyright (C) 2013-2018, 2020, 2023 The Mercury team.
+% Copyright (C) 2013-2018, 2020, 2023, 2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -350,7 +350,7 @@ output_enum_constant_for_java(Stream, Indent, ClassName, ClassArity,
     ;
         EnumConst = mlds_enum_const_foreign(_Lang, _EnumNameStr, _Type),
         % Foreign enums are not currently supported by the Java backend.
-        unexpected($pred, "not mlconst_enum")
+        unexpected($pred, "mlds_enum_const_foreign")
     ).
 
 %---------------------------------------------------------------------------%

@@ -28,7 +28,7 @@
 %   - enum types, types whose two or more constructors all have arity 0; and
 %   - notag types, types with one constructor of arity 1 with no constraints.
 %
-%   The dummy and notag types have no function symbols with arguments
+%   The dummy and enum types have no function symbols with arguments
 %   (and thus cannot have any existential constraints either).
 %   For notag types, their representation is the same as the representation
 %   of their single function symbol's argument type, whatever that happens
@@ -162,20 +162,15 @@ decide_type_repns(!ModuleInfo, !:ErrSpecs, !:InfoSpecs, !IO) :-
     !:InfoSpecs = [],
     module_info_get_globals(!.ModuleInfo, Globals),
     globals.lookup_bool_option(Globals, experiment2, Experiment2),
+    decide_type_repns_old(!.ModuleInfo, TypeRepnDec, TypeTable0,
+        TypeCtorsTypeDefns0, TypeCtorsTypeDefns, NoTagTypeMap,
+        !ErrSpecs, !InfoSpecs),
+    set_all_type_ctor_defns(TypeCtorsTypeDefns,
+        SortedTypeCtorsTypeDefns, TypeTable),
     (
-        Experiment2 = no,
-        decide_type_repns_old(!.ModuleInfo, TypeRepnDec, TypeTable0,
-            TypeCtorsTypeDefns0, TypeCtorsTypeDefns, NoTagTypeMap,
-            !ErrSpecs, !InfoSpecs),
-        set_all_type_ctor_defns(TypeCtorsTypeDefns,
-            SortedTypeCtorsTypeDefns, TypeTable)
+        Experiment2 = no
     ;
         Experiment2 = yes,
-        decide_type_repns_old(!.ModuleInfo, TypeRepnDec, TypeTable0,
-            TypeCtorsTypeDefns0, TypeCtorsTypeDefns, NoTagTypeMap,
-            !ErrSpecs, !InfoSpecs),
-        set_all_type_ctor_defns(TypeCtorsTypeDefns,
-            SortedTypeCtorsTypeDefns, TypeTable),
         module_info_get_name(!.ModuleInfo, ModuleName),
         decide_type_repns_new(Globals, ModuleName, TypeRepnDec,
             TypeCtorsTypeDefns0, TypeCtorsTypeDefnsB,
@@ -658,8 +653,7 @@ check_and_record_non_sub_du_enum(TypeCtor, Context, Ctors, EnumRepn,
             qual_type_ctor(TypeCtor), words("is incorrect: it says that"),
             words("the type is an enum, with function symbols named")] ++
             fixed_list_to_pieces("and", RepnCtorNames) ++ [suffix("."), nl],
-        Spec = spec($pred, severity_error, phase_type_repn,
-            Context, Pieces),
+        Spec = spec($pred, severity_error, phase_type_repn, Context, Pieces),
         MaybeDuRepn = have_errors([Spec])
     ).
 

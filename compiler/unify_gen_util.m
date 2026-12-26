@@ -105,7 +105,7 @@
 
 int_tag_to_const_and_int_type(IntTag, Const, Type) :-
     (
-        ( IntTag = int_tag_int_only(Int)
+        ( IntTag = int_tag_int(Int)
         ; IntTag = int_tag_char(Int)
         ; IntTag = int_tag_enum(Int)
         ),

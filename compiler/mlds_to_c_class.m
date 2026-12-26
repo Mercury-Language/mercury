@@ -1,7 +1,7 @@
 %---------------------------------------------------------------------------%
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
-% Copyright (C) 2018, 2020-2024 The Mercury team.
+% Copyright (C) 2018, 2020-2024, 2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -393,6 +393,7 @@ mlds_output_enum_constants(Opts, Stream, Indent, EnumModuleName,
     QualFieldVarNameStr =
         qual_field_var_name_to_string_for_c(QualFieldVarName),
     c_output_context(Stream, Opts ^ m2co_line_numbers, Context, !IO),
+    % XXX Why do the two assignments cast the enum value to DIFFERENT TYPES?
     (
         EnumConst = mlds_enum_const_uint(EnumUInt),
         io.format(Stream, "%s%s = (MR_Integer) %u",

@@ -642,14 +642,14 @@ ml_int_tag_to_rval_const(MLDS_Type, IntTag) = Const :-
     % Keep this code in sync with ml_generate_test_rval_is_int_tag
     % in ml_unify_gen_test.m.
     (
-        IntTag = int_tag_int_only(Int),
-        Const = mlconst_int(Int)
-    ;
         IntTag = int_tag_char(Int),
         Const = mlconst_char(Int)
     ;
         IntTag = int_tag_enum(Int),
         Const = mlconst_enum(Int, MLDS_Type)
+    ;
+        IntTag = int_tag_int(Int),
+        Const = mlconst_int(Int)
     ;
         IntTag = int_tag_int8(Int8),
         Const = mlconst_int8(Int8)
