@@ -66,6 +66,8 @@
 :- import_module mdbcomp.
 :- import_module mdbcomp.shared_utilities.
 :- import_module mdbcomp.sym_name.
+:- import_module ml_backend.
+:- import_module ml_backend.mlds_to_c_data.
 :- import_module parse_tree.
 :- import_module parse_tree.comp_unit_interface.
 :- import_module parse_tree.deps_map.
@@ -151,6 +153,7 @@ real_main(!IO) :-
     record_instmap_delta_restrict_stats(!IO),
     record_switch_search_depth_results(!IO),
     record_du_repn_stats(!IO),
+    report_mlds_rval_const_stats(!IO),
     close_any_specific_compiler_streams(!IO).
 
 %---------------------------------------------------------------------------%

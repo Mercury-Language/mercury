@@ -44,6 +44,10 @@
     io::di, io::uo) is det.
 
 %---------------------------------------------------------------------------%
+
+:- pred report_mlds_rval_const_stats(io::di, io::uo) is det.
+
+%---------------------------------------------------------------------------%
 %---------------------------------------------------------------------------%
 
 :- implementation.
@@ -71,7 +75,9 @@
 :- import_module int32.
 :- import_module int8.
 :- import_module list.
+:- import_module map.
 :- import_module maybe.
+:- import_module pair.
 :- import_module require.
 :- import_module string.
 :- import_module term.
@@ -307,7 +313,7 @@ mlds_output_boxed_rval(Opts, Stream, Type, Rval, !IO) :-
             ; Type = mlds_builtin_type_char
             % ; Type = mlds_builtin_type_int(int_type_int)    % XXX ARG_PACK
             ),
-            mlds_output_boxed_rval_smaller_than_word(Opts, Stream, Rval, !IO)
+            mlds_output_boxed_rval_at_most_word_size(Opts, Stream, Rval, !IO)
         ;
             ( Type = mlds_builtin_type_string
             ; Type = mlds_array_type(_)
@@ -345,7 +351,7 @@ mlds_output_boxed_rval(Opts, Stream, Type, Rval, !IO) :-
                 ; IntType = int_type_int32
                 ; IntType = int_type_uint32
                 ),
-                mlds_output_boxed_rval_smaller_than_word(Opts, Stream,
+                mlds_output_boxed_rval_at_most_word_size(Opts, Stream,
                     Rval, !IO)
             ;
                 IntType = int_type_int64,
@@ -408,11 +414,11 @@ mlds_output_boxed_rval_uint64(Opts, Stream, Rval, !IO) :-
     mlds_output_rval(Opts, Rval, Stream, !IO),
     io.write_string(Stream, ")", !IO).
 
-:- pred mlds_output_boxed_rval_smaller_than_word(mlds_to_c_opts::in,
+:- pred mlds_output_boxed_rval_at_most_word_size(mlds_to_c_opts::in,
     io.text_output_stream::in, mlds_rval::in, io::di, io::uo) is det.
-:- pragma inline(pred(mlds_output_boxed_rval_smaller_than_word/5)).
+:- pragma inline(pred(mlds_output_boxed_rval_at_most_word_size/5)).
 
-mlds_output_boxed_rval_smaller_than_word(Opts, Stream, Rval, !IO) :-
+mlds_output_boxed_rval_at_most_word_size(Opts, Stream, Rval, !IO) :-
     % We cast first to MR_Word, and then to MR_Box.
     % We do this to avoid spurious warnings from gcc about
     % "cast from integer to pointer of different size".
@@ -507,7 +513,7 @@ mlds_output_unboxed_rval(Opts, Stream, Type, Rval, !IO) :-
         ; Type = mlds_builtin_type_char
         % ; Type = mlds_builtin_type_int(int_type_int)    % XXX ARG_PACK
         ),
-        mlds_output_unboxed_rval_smaller_than_word(Opts, Stream,
+        mlds_output_unboxed_rval_at_most_word_size(Opts, Stream,
             Type, Rval, !IO)
     ;
         ( Type = mlds_builtin_type_string
@@ -535,28 +541,27 @@ mlds_output_unboxed_rval(Opts, Stream, Type, Rval, !IO) :-
     ;
         Type = mlds_builtin_type_int(IntType),
         (
-            IntType = int_type_int64,
-            mlds_output_unboxed_rval_int64(Opts, Stream, Rval, !IO)
-        ;
-            IntType = int_type_uint64,
-            mlds_output_unboxed_rval_uint64(Opts, Stream, Rval, !IO)
-        ;
             ( IntType = int_type_int
             ; IntType = int_type_uint
             ),
             mlds_output_unboxed_rval_default(Opts, Stream, Type, Rval, !IO)
         ;
             ( IntType = int_type_int8
-            ; IntType = int_type_uint8
             ; IntType = int_type_int16
-            ; IntType = int_type_uint16
             ; IntType = int_type_int32
+            ; IntType = int_type_uint8
+            ; IntType = int_type_uint16
             ; IntType = int_type_uint32
             ),
-            % These integer types are all (potentially) smaller
-            % than MR_Word.
-            mlds_output_unboxed_rval_smaller_than_word(Opts, Stream,
+            % These integer types cannot be bigger than MR_Word.
+            mlds_output_unboxed_rval_at_most_word_size(Opts, Stream,
                 Type, Rval, !IO)
+        ;
+            IntType = int_type_int64,
+            mlds_output_unboxed_rval_int64(Opts, Stream, Rval, !IO)
+        ;
+            IntType = int_type_uint64,
+            mlds_output_unboxed_rval_uint64(Opts, Stream, Rval, !IO)
         )
     ;
         Type = mercury_nb_type(MercuryType, _),
@@ -601,12 +606,12 @@ mlds_output_unboxed_rval_uint64(Opts, Stream, Rval, !IO) :-
     mlds_output_rval(Opts, Rval, Stream, !IO),
     io.write_string(Stream, ")", !IO).
 
-:- pred mlds_output_unboxed_rval_smaller_than_word(mlds_to_c_opts::in,
+:- pred mlds_output_unboxed_rval_at_most_word_size(mlds_to_c_opts::in,
     io.text_output_stream::in, mlds_type::in, mlds_rval::in,
     io::di, io::uo) is det.
-:- pragma inline(pred(mlds_output_unboxed_rval_smaller_than_word/6)).
+:- pragma inline(pred(mlds_output_unboxed_rval_at_most_word_size/6)).
 
-mlds_output_unboxed_rval_smaller_than_word(Opts, Stream, Type, Rval, !IO) :-
+mlds_output_unboxed_rval_at_most_word_size(Opts, Stream, Type, Rval, !IO) :-
     % We cast first to MR_Word, and then to the desired type.
     % This is done to avoid spurious warnings from gcc about
     % "cast from pointer to integer of different size".
@@ -972,29 +977,29 @@ mlds_output_rval_const(_Opts, Stream, Const, !IO) :-
         ),
         c_util.output_int_as_c_expr(Stream, N, !IO)
     ;
-        Const = mlconst_uint(U),
-        c_util.output_uint_as_c_expr(Stream, U, !IO)
-    ;
         Const = mlconst_int8(N),
         c_util.output_int8_as_c_expr(Stream, N, !IO)
-    ;
-        Const = mlconst_uint8(N),
-        c_util.output_uint8_as_c_expr(Stream, N, !IO)
     ;
         Const = mlconst_int16(N),
         c_util.output_int16_as_c_expr(Stream, N, !IO)
     ;
-        Const = mlconst_uint16(N),
-        c_util.output_uint16_as_c_expr(Stream, N, !IO)
-    ;
         Const = mlconst_int32(N),
         c_util.output_int32_as_c_expr(Stream, N, !IO)
     ;
-        Const = mlconst_uint32(N),
-        c_util.output_uint32_as_c_expr(Stream, N, !IO)
-    ;
         Const = mlconst_int64(N),
         c_util.output_int64_as_c_expr(Stream, N, !IO)
+    ;
+        Const = mlconst_uint(U),
+        c_util.output_uint_as_c_expr(Stream, U, !IO)
+    ;
+        Const = mlconst_uint8(N),
+        c_util.output_uint8_as_c_expr(Stream, N, !IO)
+    ;
+        Const = mlconst_uint16(N),
+        c_util.output_uint16_as_c_expr(Stream, N, !IO)
+    ;
+        Const = mlconst_uint32(N),
+        c_util.output_uint32_as_c_expr(Stream, N, !IO)
     ;
         Const = mlconst_uint64(N),
         c_util.output_uint64_as_c_expr(Stream, N, !IO)
@@ -1066,6 +1071,83 @@ mlds_output_rval_const(_Opts, Stream, Const, !IO) :-
         else
             io.write_string(Stream, "NULL", !IO)
         )
+    ),
+    trace [compile_time(flag("mlds_rval_const_stats")), io(!TIO)]
+    (
+        Const = mlconst_true,
+        record_mlds_rval_const("true", !TIO)
+    ;
+        Const = mlconst_false,
+        record_mlds_rval_const("false", !TIO)
+    ;
+        Const = mlconst_int(_),
+        record_mlds_rval_const("int", !TIO)
+    ;
+        Const = mlconst_enum(_, _),
+        record_mlds_rval_const("enum", !TIO)
+    ;
+        Const = mlconst_int8(_),
+        record_mlds_rval_const("int8", !TIO)
+    ;
+        Const = mlconst_int16(_),
+        record_mlds_rval_const("int16", !TIO)
+    ;
+        Const = mlconst_int32(_),
+        record_mlds_rval_const("int32", !TIO)
+    ;
+        Const = mlconst_int64(_),
+        record_mlds_rval_const("int64", !TIO)
+    ;
+        Const = mlconst_uint(_),
+        record_mlds_rval_const("uint", !TIO)
+    ;
+        Const = mlconst_uint8(_),
+        record_mlds_rval_const("uint8", !TIO)
+    ;
+        Const = mlconst_uint16(_),
+        record_mlds_rval_const("uint16", !TIO)
+    ;
+        Const = mlconst_uint32(_),
+        record_mlds_rval_const("uint32", !TIO)
+    ;
+        Const = mlconst_uint64(_),
+        record_mlds_rval_const("uint64", !TIO)
+    ;
+        Const = mlconst_char(_),
+        record_mlds_rval_const("char", !TIO)
+    ;
+        Const = mlconst_foreign(_, _, _),
+        record_mlds_rval_const("foreign", !TIO)
+    ;
+        Const = mlconst_float(_),
+        record_mlds_rval_const("float", !TIO)
+    ;
+        Const = mlconst_string(_),
+        record_mlds_rval_const("string", !TIO)
+    ;
+        Const = mlconst_multi_string(_),
+        record_mlds_rval_const("multi_string", !TIO)
+    ;
+        Const = mlconst_named_const(_, _),
+        record_mlds_rval_const("named_const", !TIO)
+    ;
+        Const = mlconst_code_addr(_),
+        record_mlds_rval_const("code_addr", !TIO)
+    ;
+        Const = mlconst_data_addr_local_var(_),
+        record_mlds_rval_const("data_addr_local_var", !TIO)
+    ;
+        Const = mlconst_data_addr_global_var(_, _),
+        record_mlds_rval_const("data_addr_global_var", !TIO)
+    ;
+        Const = mlconst_data_addr_rtti(_, _),
+        record_mlds_rval_const("data_addr_rtti", !TIO)
+    ;
+        Const = mlconst_data_addr_tabling(_, _),
+        record_mlds_rval_const("data_addr_tabling", !TIO)
+    ;
+        Const = mlconst_null(_),
+        record_mlds_rval_const("null", !TIO)
     ).
 
 :- pred is_aligned_dword_field(mlds_rval::in, mlds_rval::in, mlds_rval::out)
@@ -1196,6 +1278,47 @@ mlds_output_initializer_bodies(Opts, Stream, Indent,
         mlds_output_initializer_bodies(Opts, Stream, Indent,
             HeadTailInit, TailTailInits, !IO)
     ).
+
+%---------------------------------------------------------------------------%
+
+:- mutable(mlds_rval_const_stats, map(string, uint), map.init, ground,
+    [untrailed, attach_to_io_state]).
+
+:- pred record_mlds_rval_const(string::in, io::di, io::uo) is det.
+
+record_mlds_rval_const(Kind, !IO) :-
+    get_mlds_rval_const_stats(StatsMap0, !IO),
+    ( if map.search(StatsMap0, Kind, Count0) then
+        map.det_update(Kind, Count0 + 1u, StatsMap0, StatsMap)
+    else
+        map.det_insert(Kind, 1u, StatsMap0, StatsMap)
+    ),
+    set_mlds_rval_const_stats(StatsMap, !IO).
+
+report_mlds_rval_const_stats(!IO) :-
+    get_mlds_rval_const_stats(StatsMap, !IO),
+    map.to_sorted_assoc_list(StatsMap, StatsMapAL),
+    (
+        StatsMapAL = []
+        % We should get here if the trace flag mlds_rval_const_stats
+        % is not set.
+    ;
+        StatsMapAL = [_ | _],
+        io.open_append("/tmp/MLDS_RVAL_CONST_STATS", OpenResult, !IO),
+        (
+            OpenResult = error(_)
+        ;
+            OpenResult = ok(Stream),
+            list.foldl(write_mlds_rval_const_stat(Stream), StatsMapAL, !IO),
+            io.close_output(Stream, !IO)
+        )
+    ).
+
+:- pred write_mlds_rval_const_stat(io.text_output_stream::in,
+    pair(string, uint)::in, io::di, io::uo) is det.
+
+write_mlds_rval_const_stat(Stream, KindStr - Count, !IO) :-
+    io.format(Stream, "MLDS_RVAL_CONST %s %u\n", [s(KindStr), u(Count)], !IO).
 
 %---------------------------------------------------------------------------%
 :- end_module ml_backend.mlds_to_c_data.

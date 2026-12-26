@@ -2112,28 +2112,77 @@
             % object oriented backend and we are in an instance method
             % (procedures which have the per_instance flag set).
 
+% The order of the function symbols in the mlds_rval_const type
+% is intended to maximize the fraction of its values that do not need
+% secondary tags on 64-bit machines. The information that the order
+% is based on the following statistics about the function symbols'
+% frequency of occurrence, derived using the statistics-gathering code
+% in mlds_to_c_data.m during a hlc.gc bootcheck on 2026 dec 26.
+%
+% The six most frequently-occurring non-constant function symbols are
+% listed first in the type to allow them to get their own primary tag values.
+% The last two primary tag values are shared respectively between
+% (a) all the remaining non-constants, and (b) all the constants.
+%
+% mlconst_code_addr              222748 24.33%
+% mlconst_int                    175697 19.19%
+% mlconst_data_addr_rtti         139137 15.20%
+% mlconst_string                  84416  9.22%
+% mlconst_enum                    79436  8.68%
+% mlconst_uint                    66453  7.26%
+%
+% mlconst_null                    35393  3.87%
+% mlconst_uint8                   25515  2.79%
+% mlconst_named_const             21319  2.33%
+% mlconst_true                    19747  2.16%
+% mlconst_uint16                  10773  1.18%
+% mlconst_int32                   10498  1.15%
+% mlconst_int8                     9575  1.05%
+% mlconst_int16                    5755  0.63%
+% mlconst_uint32                   4556  0.50%
+% mlconst_false                    1979  0.22%
+% mlconst_char                     1957  0.21%
+% mlconst_float                     357  0.04%
+% mlconst_foreign                    92  0.01%
+% mlconst_uint64                     48  0.01%
+% mlconst_int64                      36  0.00%
+% mlconst_data_addr_tabling          24  0.00%
+
 :- type mlds_rval_const
-    --->    mlconst_true
-    ;       mlconst_false
+    --->    mlconst_code_addr(mlds_code_addr)
+    ;       mlconst_data_addr_rtti(mlds_module_name, rtti_id)
+            % The address of an RTTI data structure.
+
+    ;       mlconst_string(string)
+    ;       mlconst_enum(int, mlds_type)
+
     ;       mlconst_int(int)
     ;       mlconst_uint(uint)
+            % Word sized integer types.
+
     ;       mlconst_int8(int8)
-    ;       mlconst_uint8(uint8)
     ;       mlconst_int16(int16)
-    ;       mlconst_uint16(uint16)
     ;       mlconst_int32(int32)
-    ;       mlconst_uint32(uint32)
     ;       mlconst_int64(int64)
+    ;       mlconst_uint8(uint8)
+    ;       mlconst_uint16(uint16)
+    ;       mlconst_uint32(uint32)
     ;       mlconst_uint64(uint64)
-    ;       mlconst_enum(int, mlds_type)
+            % Non-word sized integer types.
+
     ;       mlconst_char(int)
+
     ;       mlconst_float(float)
-    ;       mlconst_string(string)
     ;       mlconst_multi_string(list(string))
             % A multi_string_const is a string containing embedded NULs
             % between each substring in the list.
 
-    ;       mlconst_foreign(foreign_language, string, mlds_type)
+    ;       mlconst_null(mlds_type)
+            % A null value, of the given type. Usually the type will be
+            % a pointer (mlds_ptr_type) but it could also be string or
+            % a func_type. (Null is not a valid value of type string or
+            % func_type, but null values of those types may be useful
+            % as placeholders in cases where the value will never be used.)
 
     ;       mlconst_named_const(target_prefixes, string)
             % mlconst_named_const(TargetPrefixes, ConstName) represents
@@ -2150,7 +2199,7 @@
             % as an identifier, does not need quoting, and the constant it
             % refers to is accessible.
 
-    ;       mlconst_code_addr(mlds_code_addr)
+    ;       mlconst_foreign(foreign_language, string, mlds_type)
 
     ;       mlconst_data_addr_local_var(mlds_local_var_name)
             % The address of a local variable.
@@ -2159,20 +2208,12 @@
                 mlds_global_var_name)
             % The address of a global variable.
 
-    ;       mlconst_data_addr_rtti(mlds_module_name, rtti_id)
-            % The address of an RTTI data structure.
-
-    ;       mlconst_data_addr_tabling(qual_proc_label,
-                proc_tabling_struct_id)
+    ;       mlconst_data_addr_tabling(qual_proc_label, proc_tabling_struct_id)
             % The address of the given tabling data structure
             % for the given procedure.
 
-    ;       mlconst_null(mlds_type).
-            % A null value, of the given type. Usually the type will be
-            % a pointer (mlds_ptr_type) but it could also be string or
-            % a func_type. (Null is not a valid value of type string or
-            % func_type, but null values of those types may be useful
-            % as placeholders in cases where the value will never be used.)
+    ;       mlconst_true
+    ;       mlconst_false.
 
 :- type mlds_code_addr
     --->    mlds_code_addr(

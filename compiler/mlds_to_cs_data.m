@@ -683,29 +683,29 @@ output_rval_const_for_csharp(Info, Stream, Const, !IO) :-
         Const = mlconst_int(N),
         output_int_const_for_csharp(Stream, N, !IO)
     ;
-        Const = mlconst_uint(N),
-        output_uint_const_for_csharp(Stream, N, !IO)
-    ;
         Const = mlconst_int8(N),
         output_int8_const_for_csharp(Stream, N, !IO)
-    ;
-        Const = mlconst_uint8(N),
-        output_uint8_const_for_csharp(Stream, N, !IO)
     ;
         Const = mlconst_int16(N),
         output_int16_const_for_csharp(Stream, N, !IO)
     ;
-        Const = mlconst_uint16(N),
-        output_uint16_const_for_csharp(Stream, N, !IO)
-    ;
         Const = mlconst_int32(N),
         output_int32_const_for_csharp(Stream, N, !IO)
     ;
-        Const = mlconst_uint32(N),
-        output_uint32_const_for_csharp(Stream, N, !IO)
-    ;
         Const = mlconst_int64(N),
         output_int64_const_for_csharp(Stream, N, !IO)
+    ;
+        Const = mlconst_uint(N),
+        output_uint_const_for_csharp(Stream, N, !IO)
+    ;
+        Const = mlconst_uint8(N),
+        output_uint8_const_for_csharp(Stream, N, !IO)
+    ;
+        Const = mlconst_uint16(N),
+        output_uint16_const_for_csharp(Stream, N, !IO)
+    ;
+        Const = mlconst_uint32(N),
+        output_uint32_const_for_csharp(Stream, N, !IO)
     ;
         Const = mlconst_uint64(N),
         output_uint64_const_for_csharp(Stream, N, !IO)
@@ -770,6 +770,8 @@ output_rval_const_for_csharp(Info, Stream, Const, !IO) :-
         io.write_string(Stream, Initializer, !IO)
     ).
 
+%---------------------%
+
 :- pred output_int_const_for_csharp(io.text_output_stream::in, int::in,
     io::di, io::uo) is det.
 
@@ -790,26 +792,12 @@ output_int_const_for_csharp(Stream, N, !IO) :-
         io.write_int(Stream, N, !IO)
     ).
 
-:- pred output_uint_const_for_csharp(io.text_output_stream::in, uint::in,
-    io::di, io::uo) is det.
-
-output_uint_const_for_csharp(Stream, U, !IO) :-
-    io.write_uint(Stream, U, !IO),
-    io.write_string(Stream, "U", !IO).
-
 :- pred output_int8_const_for_csharp(io.text_output_stream::in, int8::in,
     io::di, io::uo) is det.
 
 output_int8_const_for_csharp(Stream, I8, !IO) :-
     io.write_string(Stream, "(sbyte) ", !IO),
     io.write_int8(Stream, I8, !IO).
-
-:- pred output_uint8_const_for_csharp(io.text_output_stream::in, uint8::in,
-    io::di, io::uo) is det.
-
-output_uint8_const_for_csharp(Stream, U8, !IO) :-
-    io.write_string(Stream, "(byte) ", !IO),
-    io.write_uint8(Stream, U8, !IO).
 
 :- pred output_int16_const_for_csharp(io.text_output_stream::in, int16::in,
     io::di, io::uo) is det.
@@ -818,25 +806,11 @@ output_int16_const_for_csharp(Stream, I16, !IO) :-
     io.write_string(Stream, "(short) ", !IO),
     io.write_int16(Stream, I16, !IO).
 
-:- pred output_uint16_const_for_csharp(io.text_output_stream::in, uint16::in,
-    io::di, io::uo) is det.
-
-output_uint16_const_for_csharp(Stream, U16, !IO) :-
-    io.write_string(Stream, "(ushort) ", !IO),
-    io.write_uint16(Stream, U16, !IO).
-
 :- pred output_int32_const_for_csharp(io.text_output_stream::in, int32::in,
     io::di, io::uo) is det.
 
 output_int32_const_for_csharp(Stream, I32, !IO) :-
     io.write_int32(Stream, I32, !IO).
-
-:- pred output_uint32_const_for_csharp(io.text_output_stream::in, uint32::in,
-    io::di, io::uo) is det.
-
-output_uint32_const_for_csharp(Stream, U32, !IO) :-
-    io.write_uint32(Stream, U32, !IO),
-    io.write_string(Stream, "U", !IO).
 
 :- pred output_int64_const_for_csharp(io.text_output_stream::in, int64::in,
     io::di, io::uo) is det.
@@ -844,6 +818,36 @@ output_uint32_const_for_csharp(Stream, U32, !IO) :-
 output_int64_const_for_csharp(Stream, I64, !IO) :-
     io.write_int64(Stream, I64, !IO),
     io.write_string(Stream, "L", !IO).
+
+%---------------------%
+
+:- pred output_uint_const_for_csharp(io.text_output_stream::in, uint::in,
+    io::di, io::uo) is det.
+
+output_uint_const_for_csharp(Stream, U, !IO) :-
+    io.write_uint(Stream, U, !IO),
+    io.write_string(Stream, "U", !IO).
+
+:- pred output_uint8_const_for_csharp(io.text_output_stream::in, uint8::in,
+    io::di, io::uo) is det.
+
+output_uint8_const_for_csharp(Stream, U8, !IO) :-
+    io.write_string(Stream, "(byte) ", !IO),
+    io.write_uint8(Stream, U8, !IO).
+
+:- pred output_uint16_const_for_csharp(io.text_output_stream::in, uint16::in,
+    io::di, io::uo) is det.
+
+output_uint16_const_for_csharp(Stream, U16, !IO) :-
+    io.write_string(Stream, "(ushort) ", !IO),
+    io.write_uint16(Stream, U16, !IO).
+
+:- pred output_uint32_const_for_csharp(io.text_output_stream::in, uint32::in,
+    io::di, io::uo) is det.
+
+output_uint32_const_for_csharp(Stream, U32, !IO) :-
+    io.write_uint32(Stream, U32, !IO),
+    io.write_string(Stream, "U", !IO).
 
 :- pred output_uint64_const_for_csharp(io.text_output_stream::in, uint64::in,
     io::di, io::uo) is det.

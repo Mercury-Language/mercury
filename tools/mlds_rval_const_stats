@@ -1,0 +1,14 @@
+#!/usr/bin/awk -f
+# vim: ft=awk ts=4 sw=4 et
+$1 == "MLDS_RVAL_CONST" {
+        kind = $2;
+        count = $3;
+        kind_total += count;
+        kind_db[kind] += count;
+    }
+END {
+        for (kind in kind_db) {
+            c = kind_db[kind];
+            printf "%-18s %10d %5.2f%%\n", kind, c, (100 * c) / kind_total;
+        }
+    }

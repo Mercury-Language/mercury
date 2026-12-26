@@ -875,32 +875,32 @@ output_rval_const_for_java(Info, Stream, Const, !IO) :-
         Const = mlconst_int(N),
         output_int_const_for_java(Stream, N, !IO)
     ;
-        Const = mlconst_uint(U),
-        % Java does not have unsigned integer literals.
-        % XXX perhaps we should output this in hexadecimal?
-        output_int_const_for_java(Stream, uint.cast_to_int(U), !IO)
-    ;
         Const = mlconst_int8(I8),
         io.format(Stream, "(byte) %d", [i8(I8)], !IO)
     ;
-        Const = mlconst_uint8(U8),
-        io.format(Stream, "(byte) %d", [i8(int8.cast_from_uint8(U8))], !IO)
-    ;
         Const = mlconst_int16(I16),
         io.format(Stream, "(short) %d", [i16(I16)], !IO)
+    ;
+        Const = mlconst_int32(I32),
+        io.write_int32(Stream, I32, !IO)
+    ;
+        Const = mlconst_int64(I64),
+        io.format(Stream, "%dL", [i64(I64)], !IO)
+    ;
+        Const = mlconst_uint(U),
+        % Java does not have unsigned integer literals.
+        % XXX Perhaps we should output this in hexadecimal?
+        output_int_const_for_java(Stream, uint.cast_to_int(U), !IO)
+    ;
+        Const = mlconst_uint8(U8),
+        io.format(Stream, "(byte) %d", [i8(int8.cast_from_uint8(U8))], !IO)
     ;
         Const = mlconst_uint16(U16),
         io.format(Stream, "(short) %d", [i16(int16.cast_from_uint16(U16))],
             !IO)
     ;
-        Const = mlconst_int32(I32),
-        io.write_int32(Stream, I32, !IO)
-    ;
         Const = mlconst_uint32(U32),
         io.write_int32(Stream, int32.cast_from_uint32(U32), !IO)
-    ;
-        Const = mlconst_int64(I64),
-        io.format(Stream, "%dL", [i64(I64)], !IO)
     ;
         Const = mlconst_uint64(U64),
         io.format(Stream, "%dL", [i64(int64.cast_from_uint64(U64))], !IO)

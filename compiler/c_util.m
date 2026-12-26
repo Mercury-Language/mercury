@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 1999-2007, 2009-2012 The University of Melbourne.
-% Copyright (C) 2013-2022, 2024-2025 The Mercury team.
+% Copyright (C) 2013-2022, 2024-2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -180,14 +180,23 @@
 :- pred output_uint_as_c_expr(io.text_output_stream::in, uint::in,
     io::di, io::uo) is det.
 
+%---------------------%
+
+    % Convert a uint64 to a string suitable for use as a C uint64_t literal.
+    % Note that the result is not suitable for use with C# or Java.
+    %
+:- func make_int64_literal(int64) = string.
+
+    % Convert a uint64 to a string suitable for use as a C uint64_t literal.
+    % Note that the result is not suitable for use with C# or Java.
+    %
+:- func make_uint64_literal(uint64) = string.
+
+%---------------------%
+
     % Write out an int8 as a C expression.
     %
 :- pred output_int8_as_c_expr(io.text_output_stream::in, int8::in,
-    io::di, io::uo) is det.
-
-    % Write out a uint8 as a C expression.
-    %
-:- pred output_uint8_as_c_expr(io.text_output_stream::in, uint8::in,
     io::di, io::uo) is det.
 
     % Write out an int16 as a C expression.
@@ -195,35 +204,32 @@
 :- pred output_int16_as_c_expr(io.text_output_stream::in, int16::in,
     io::di, io::uo) is det.
 
-    % Write out a uint16 as a C expression.
-    %
-:- pred output_uint16_as_c_expr(io.text_output_stream::in, uint16::in,
-    io::di, io::uo) is det.
-
     % Write out an int32 as a C expression.
     %
 :- pred output_int32_as_c_expr(io.text_output_stream::in, int32::in,
     io::di, io::uo) is det.
-
-    % Write out a uint32 as a C expression.
-    %
-:- pred output_uint32_as_c_expr(io.text_output_stream::in, uint32::in,
-    io::di, io::uo) is det.
-
-    % Convert a uint64 to a string suitable for use as a C uint64_t literal.
-    % Note that the result is not suitable for use with C# or Java.
-    %
-:- func make_int64_literal(int64) = string.
 
     % Write out an int64 as a C expression.
     %
 :- pred output_int64_as_c_expr(io.text_output_stream::in, int64::in,
     io::di, io::uo) is det.
 
-    % Convert a uint64 to a string suitable for use as a C uint64_t literal.
-    % Note that the result is not suitable for use with C# or Java.
+%---------------------%
+
+    % Write out a uint8 as a C expression.
     %
-:- func make_uint64_literal(uint64) = string.
+:- pred output_uint8_as_c_expr(io.text_output_stream::in, uint8::in,
+    io::di, io::uo) is det.
+
+    % Write out a uint16 as a C expression.
+    %
+:- pred output_uint16_as_c_expr(io.text_output_stream::in, uint16::in,
+    io::di, io::uo) is det.
+
+    % Write out a uint32 as a C expression.
+    %
+:- pred output_uint32_as_c_expr(io.text_output_stream::in, uint32::in,
+    io::di, io::uo) is det.
 
     % Write out a uint64 as a C expression.
     %
@@ -901,16 +907,16 @@ output_int_as_c_expr(Stream, N, !IO) :-
     % We need to cast to (MR_Integer) to ensure things like 1 << 32 work
     % when `MR_Integer' is 64 bits but `int' is 32 bits.
     %
-    % C does not have negative integer constants so "(MR_Integer) -nnnn"
+    % C does not have negative integer constants, so "(MR_Integer) -nnnn"
     % is the negation of a positive integer constant nnnn, converted to
     % MR_Integer.
     %
     % In C89/C90 an unsuffixed decimal integer constant must be typed
     % `int' or `long int' or `unsigned long int', whichever fits first.
-    % The negated result will have the same type. If nnnn > LONG_MAX then
+    % The negated result will have the same type. If nnnn > LONG_MAX, then
     % it will be typed `unsigned long int'. If MR_Integer is wider than
-    % `unsigned long int' then the conversion to MR_Integer yields a positive
-    % value, not negative.
+    % `unsigned long int', then the conversion to MR_Integer yields
+    % a positive value, not negative.
     %
     % C99 has different integer constant type rules. The unsuffixed decimal
     % integer constant must be typed `int' or `long int' or `long long int'
@@ -959,38 +965,34 @@ output_uint_as_c_expr(Stream, N, !IO) :-
 
 %---------------------------------------------------------------------------%
 %
-% Fixed size integer literals.
+% Fixed size signed and unsigned integer literals.
 %
-
 % The INTn_C and UINTn_C macros used here are defined in stdint.h.
-
-output_int8_as_c_expr(Stream, N, !IO) :-
-    io.format(Stream, "INT8_C(%d)", [i8(N)], !IO).
-
-output_uint8_as_c_expr(Stream, N, !IO) :-
-    io.format(Stream, "UINT8_C(%u)", [u8(N)], !IO).
-
-output_int16_as_c_expr(Stream, N, !IO) :-
-    io.format(Stream, "INT16_C(%d)", [i16(N)], !IO).
-
-output_uint16_as_c_expr(Stream, N, !IO) :-
-    io.format(Stream, "UINT16_C(%u)", [u16(N)], !IO).
-
-output_int32_as_c_expr(Stream, N, !IO) :-
-    ( if N = min_int32 then
-        io.write_string(Stream, "INT32_MIN", !IO)
-    else
-        io.format(Stream, "INT32_C(%d)", [i32(N)], !IO)
-    ).
-
-output_uint32_as_c_expr(Stream, N, !IO) :-
-    io.format(Stream, "UINT32_C(%u)", [u32(N)], !IO).
+%
 
 make_int64_literal(N) = Literal :-
     ( if N = min_int64 then
         Literal = "INT64_MIN"
     else
         string.format("INT64_C(%d)", [i64(N)], Literal)
+    ).
+
+make_uint64_literal(N) = Literal :-
+    string.format("UINT64_C(%u)", [u64(N)], Literal).
+
+%---------------------%
+
+output_int8_as_c_expr(Stream, N, !IO) :-
+    io.format(Stream, "INT8_C(%d)", [i8(N)], !IO).
+
+output_int16_as_c_expr(Stream, N, !IO) :-
+    io.format(Stream, "INT16_C(%d)", [i16(N)], !IO).
+
+output_int32_as_c_expr(Stream, N, !IO) :-
+    ( if N = min_int32 then
+        io.write_string(Stream, "INT32_MIN", !IO)
+    else
+        io.format(Stream, "INT32_C(%d)", [i32(N)], !IO)
     ).
 
 output_int64_as_c_expr(Stream, N, !IO) :-
@@ -1000,8 +1002,16 @@ output_int64_as_c_expr(Stream, N, !IO) :-
         io.format(Stream, "INT64_C(%d)", [i64(N)], !IO)
     ).
 
-make_uint64_literal(N) = Literal :-
-    string.format("UINT64_C(%u)", [u64(N)], Literal).
+%---------------------%
+
+output_uint8_as_c_expr(Stream, N, !IO) :-
+    io.format(Stream, "UINT8_C(%u)", [u8(N)], !IO).
+
+output_uint16_as_c_expr(Stream, N, !IO) :-
+    io.format(Stream, "UINT16_C(%u)", [u16(N)], !IO).
+
+output_uint32_as_c_expr(Stream, N, !IO) :-
+    io.format(Stream, "UINT32_C(%u)", [u32(N)], !IO).
 
 output_uint64_as_c_expr(Stream, N, !IO) :-
     io.format(Stream, "UINT64_C(%u)", [u64(N)], !IO).
