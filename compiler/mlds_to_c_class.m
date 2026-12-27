@@ -393,14 +393,13 @@ mlds_output_enum_constants(Opts, Stream, Indent, EnumModuleName,
     QualFieldVarNameStr =
         qual_field_var_name_to_string_for_c(QualFieldVarName),
     c_output_context(Stream, Opts ^ m2co_line_numbers, Context, !IO),
-    % XXX Why do the two assignments cast the enum value to DIFFERENT TYPES?
     (
         EnumConst = mlds_enum_const_uint(EnumUInt),
         io.format(Stream, "%s%s = (MR_Integer) %u",
             [s(IndentStr), s(QualFieldVarNameStr), u(EnumUInt)], !IO)
     ;
         EnumConst = mlds_enum_const_foreign(_Lang, EnumNameStr, _Type),
-        io.format(Stream, "%s%s = (int) %s",
+        io.format(Stream, "%s%s = (MR_Integer) %s",
             [s(IndentStr), s(QualFieldVarNameStr), s(EnumNameStr)], !IO)
     ),
     (
