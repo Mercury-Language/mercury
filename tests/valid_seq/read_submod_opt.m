@@ -23,8 +23,7 @@
 
 :- import_module int.
 :- import_module read_submod_opt_helper_1.
-:- import_module
-    read_submod_opt_helper_1.read_submod_opt_helper_2.
+:- import_module read_submod_opt_helper_1.read_submod_opt_helper_2.
 
 main(!IO) :-
     bar(3, X),
