@@ -82,12 +82,12 @@ main(!IO) :-
     test_restrict_max(!IO),
     test_restrict_range(!IO),
 
-    % Transformations of a set.
-    test_negate(!IO),
-    test_binary_op(plus, "plus", !IO),
-    test_constant_op(shift, "shift", !IO),
-    test_constant_op(dilation, "dilation", !IO),
-    test_constant_op(contraction, "contraction", !IO),
+    % Transformations of the elements of a set.
+    test_negate_each_element(!IO),
+    test_binary_op(set_of_pairwise_sums, "set_of_pairwise_sums", !IO),
+    test_constant_op(add_to_elements, "add_to_elements", !IO),
+    test_constant_op(multiply_elements_by, "multiply_elements_by", !IO),
+    test_constant_op(divide_elements_by, "divide_elements_by", !IO),
 
     % Standard higher-order functions on elements in a set.
     test_foldl(!IO),
@@ -763,23 +763,23 @@ do_test_count(Ranges, !IO) :-
 
 %---------------------------------------------------------------------------%
 
-:- pred test_negate(io::di, io::uo) is det.
+:- pred test_negate_each_element(io::di, io::uo) is det.
 
-test_negate(!IO) :-
-    io.write_string("*** Test negate/1 ***\n\n", !IO),
-    list.foldl(do_test_negate, test_ranges, !IO),
+test_negate_each_element(!IO) :-
+    io.write_string("*** Test negate_each_element/1 ***\n\n", !IO),
+    list.foldl(do_test_negate_each_element, test_ranges, !IO),
     io.nl(!IO).
 
-:- pred do_test_negate(ranges::in, io::di, io::uo) is det.
+:- pred do_test_negate_each_element(ranges::in, io::di, io::uo) is det.
 
-do_test_negate(Ranges, !IO) :-
-    Negation = ranges.negate(Ranges),
-    io.format("negate(%s) = %s\n", [r(Ranges), r(Negation)], !IO).
+do_test_negate_each_element(Ranges, !IO) :-
+    Negation = ranges.negate_each_element(Ranges),
+    io.format("negate_each_element(%s) = %s\n", [r(Ranges), r(Negation)], !IO).
 
 %---------------------------------------------------------------------------%
 
-:- pred test_constant_op((func(ranges, int) = ranges)::in, string::in,
-    io::di, io::uo) is det.
+:- pred test_constant_op((func(int, ranges) = ranges)::in, string::in,
+    io::di, io::uo) is cc_multi.
 
 test_constant_op(Func, FuncName, !IO) :-
     io.format("*** Test %s/2 ***\n\n", [s(FuncName)], !IO),
@@ -788,19 +788,27 @@ test_constant_op(Func, FuncName, !IO) :-
         Constants, !IO),
     io.nl(!IO).
 
-:- pred test_constant_op_1((func(ranges, int) = ranges)::in, string::in,
-    list(ranges)::in, int::in, io::di, io::uo) is det.
+:- pred test_constant_op_1((func(int, ranges) = ranges)::in, string::in,
+    list(ranges)::in, int::in, io::di, io::uo) is cc_multi.
 
 test_constant_op_1(Func, FuncName, RangesList, Constant, !IO) :-
     list.foldl(test_constant_op_2(Func, FuncName, Constant),  RangesList, !IO).
 
-:- pred test_constant_op_2((func(ranges, int) = ranges)::in, string::in,
-    int::in, ranges::in, io::di, io::uo) is det.
+:- pred test_constant_op_2((func(int, ranges) = ranges)::in, string::in,
+    int::in, ranges::in, io::di, io::uo) is cc_multi.
 
 test_constant_op_2(Func, FuncName, Constant, Ranges, !IO) :-
-    Result = Func(Ranges, Constant),
-    io.format("%s(%s, %d) = %s\n",
-        [s(FuncName), r(Ranges), i(Constant), r(Result)], !IO).
+    io.format("%s(%d, %s) = ", [s(FuncName), i(Constant), r(Ranges)], !IO),
+    ( try []
+        Result = Func(Constant, Ranges)
+    then
+        io.format("%s\n", [r(Result)], !IO)
+    catch S ->
+        S = software_error(Msg),
+        io.format("<<exception: %s>>\n", [s(Msg)], !IO)
+    catch_any Other ->
+        throw(Other)
+    ).
 
 %---------------------------------------------------------------------------%
 
@@ -998,6 +1006,8 @@ si(Set) = s(SetStr) :-
 int_to_maybe_symbolic_string(N) = Str :-
     ( if N = min_int then
         Str = "min_int"
+    else if N = min_int + 1 then
+        Str = "(min_int + 1)"
     else if N = max_int then
         Str = "max_int"
     else

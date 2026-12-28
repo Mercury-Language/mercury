@@ -338,29 +338,89 @@
 
 %---------------------------------------------------------------------------%
 %
-% Transformations of a set.
-% NOTE_TO_IMPLEMENTORS These names are uninformative
+% Arithmetic transformations on elements in a set.
 %
 
-    % Negate all numbers: X in Set <=> -X in negate(Set)
-    %
-:- func negate(ranges) = ranges.
+% XXX The behaviour of these operations is currently undefined if an integer
+% overflow occurs, either in the result or in an intermediate computation.
+% NOTE_TO_IMPLEMENTORS XXX we should detect overflow and throw an exception.
 
-    % The sum of two ranges.
+    % set_of_pairwise_sums(SetA, SetB) computes the Cartesian product of SetA
+    % and SetB, adds the two integers in each of the resulting pairs, and
+    % returns the set of those sums. This operation is also known as the
+    % sumset or Minkowski sum of SetA and SetB.
+    % The result is empty if either argument is empty.
+    % For example, set_of_pairwise_sums(from_list([0, 10]), range(1, 2)) =
+    % from_list([1, 2, 11, 12]).
+    %
+:- func set_of_pairwise_sums(ranges, ranges) = ranges.
+
+    % An obsolete synonym for set_of_pairwise_sums/2.
     %
 :- func plus(ranges, ranges) = ranges.
+:- pragma obsolete(func(plus/2), [set_of_pairwise_sums/2]).
 
-    % Shift a range by a constant C.
+    % add_to_elements(C, Set) returns the set that contains the result of
+    % adding C to each element of Set.
+    % This is equivalent to set_of_pairwise_sums(Set, make_singleton_set(C)),
+    % but more efficient.
+    %
+:- func add_to_elements(int, ranges) = ranges.
+
+    % An obsolete synonym for add_to_elements/2, with the arguments swapped.
     %
 :- func shift(ranges, int) = ranges.
+:- pragma obsolete(func(shift/2), [add_to_elements/2]).
 
-    % Dilate a range by a constant C.
+    % multiply_elements_by(C, Set) returns the set that contains the result
+    % of multiplying each element of Set by C.
+    % For example, multiply_elements_by(2, range(1, 3)) =
+    % from_list([2, 4, 6]).
+    % If Set is empty, the result is empty.
+    % If Set is non-empty and C = 0, then the result contains only 0.
+    % If abs(C) > 1, the result has one range for each element of Set,
+    % so its size is proportional to count(Set).
+    %
+:- func multiply_elements_by(int, ranges) = ranges.
+
+    % An obsolete synonym for multiply_elements_by/2, with the arguments
+    % swapped.
     %
 :- func dilation(ranges, int) = ranges.
+:- pragma obsolete(func(dilation/2), [multiply_elements_by/2]).
 
-    % Contract a range by a constant C.
+    % negate_each_element(Set) returns the set that contains the negation of
+    % every element of Set.
+    % For example, negate_each_element(from_list([-1, 2, 3])) =
+    % from_list([-3, -2, 1]).
+    % This is equivalent to multiply_elements_by(-1, Set).
+    %
+:- func negate_each_element(ranges) = ranges.
+
+    % An obsolete synonym for negate_each_element/1.
+    %
+:- func negate(ranges) = ranges.
+:- pragma obsolete(func(negate/1), [negate_each_element/1]).
+
+    % divide_elements_by(C, Set) returns the set that contains X / C for
+    % every element X of Set that is a multiple of C. Elements of Set that
+    % are not multiples of C are not included in the result.
+    % For example, divide_elements_by(2, range(3, 10)) = range(2, 5), and
+    % divide_elements_by(2, from_list([1, 3, 5])) = empty.
+    % Throws an exception if C = 0.
+    %
+    % If C \= 0, then this undoes multiplication by C:
+    % divide_elements_by(C, multiply_elements_by(C, Set)) = Set.
+    % The reverse is not true in general, since any elements of Set that are
+    % not multiples of C are lost by the division.
+    %
+:- func divide_elements_by(int, ranges) = ranges.
+
+    % An obsolete synonym for divide_elements_by/2, with the arguments
+    % swapped.
     %
 :- func contraction(ranges, int) = ranges.
+:- pragma obsolete(func(contraction/2), [divide_elements_by/2]).
 
 %---------------------------------------------------------------------------%
 %
@@ -1227,83 +1287,158 @@ restrict_range(Min, Max, !Set) :-
 
 %---------------------------------------------------------------------------%
 
-negate(As) = negate_aux(As, nil).
+set_of_pairwise_sums(_, nil) = nil.
+set_of_pairwise_sums(SetA, range(LoB, HiB, RestB)) = Sums :-
+    pairwise_sums_with_range(LoB, HiB, SetA, FirstSums),
+    RestSums = set_of_pairwise_sums(SetA, RestB),
+    union(FirstSums, RestSums, Sums).
 
-:- func negate_aux(ranges::in, ranges::in) = (ranges::out) is det.
+    % pairwise_sums_with_range(LoB, HiB, SetA, Sums):
+    %
+    % Sums is the set of pairwise sums of SetA and range(LoB, HiB, nil).
+    %
+:- pred pairwise_sums_with_range(int::in, int::in, ranges::in, ranges::out)
+    is det.
 
-negate_aux(nil, As) = As.
-negate_aux(range(L, U, As), A) = negate_aux(As, range(-U-1, -L-1, A)).
-
-%---------------------%
-
-plus(nil, nil) = nil.
-plus(nil, range(_,_,_)) = nil.
-plus(range(_,_,_), nil) = nil.
-plus(range(La, Ha, nil), range(L, H, nil)) = range(La + L + 1, Ha + H, nil).
-plus(range(Lx0, Hx0, Xs0 @ range(Lx1, Hx1, Xs1)), range(L, H, nil)) = Result :-
-    ( if Lx1 - Hx0 < H - L then
-        Result = plus(range(Lx0, Hx1, Xs1), range(L, H, nil))
-    else
-        Result = range(Lx0 + L + 1, Hx0 + H, plus(Xs0, range(L, H, nil)))
+pairwise_sums_with_range(LoB, HiB, SetA, Sums) :-
+    (
+        SetA = nil,
+        Sums = nil
+    ;
+        SetA = range(LoA, HiA, RestA),
+        ( if
+            RestA = range(NextLoA, NextHiA, NextRestA),
+            NextLoA - HiA < HiB - LoB
+        then
+            % The sums of this range of SetA and range(LoB, HiB, nil) are
+            %
+            %   range(LoA + LoB + 1, HiA + HiB, nil)
+            %
+            % and those of the next range of SetA are
+            %
+            %   range(NextLoA + LoB + 1, NextHiA + HiB, nil).
+            %
+            % By the invariants on ranges/0, these can be separate ranges only
+            % if HiA + HiB < NextLoA + LoB + 1. They therefore overlap or abut
+            % if:
+            %
+            %       NextLoA + LoB + 1 =< HiA + HiB
+            %   <=> NextLoA + LoB < HiA + HiB
+            %   <=> NextLoA - HiA < HiB - LoB
+            %
+            % In that case, filling in the gap between the two ranges of SetA
+            % does not change the set of sums.
+            %
+            pairwise_sums_with_range(LoB, HiB, range(LoA, NextHiA, NextRestA),
+                Sums)
+        else
+            pairwise_sums_with_range(LoB, HiB, RestA, RestSums),
+            Sums = range(LoA + LoB + 1, HiA + HiB, RestSums)
+        )
     ).
-plus(range(Lx, Hx, Xs), range(L, H, S @ range(_,_,_))) = Result :-
-    A = plus(range(Lx, Hx, Xs), range(L, H, nil)),
-    B = plus(range(Lx, Hx, Xs), S),
-    Result = union(A,B).
+
+plus(SetA, SetB) = set_of_pairwise_sums(SetA, SetB).
 
 %---------------------%
 
-shift(nil, _) = nil.
-shift(As @ range(L, H, As0), C) = Result :-
+add_to_elements(_, nil) = nil.
+add_to_elements(C, Set @ range(Lo, Hi, Rest)) = Result :-
     ( if C = 0 then
-        Result = As
+        Result = Set
     else
-        Result = range(L + C, H + C, shift(As0, C))
+        Result = range(Lo + C, Hi + C, add_to_elements(C, Rest))
     ).
+
+shift(Set, C) = add_to_elements(C, Set).
 
 %---------------------%
 
-dilation(nil, _) = nil.
-dilation(A @ range(_,_,_) , C) = Result :-
+multiply_elements_by(_, nil) = nil.
+multiply_elements_by(C, Set @ range(_, _, _)) = Result :-
     ( if C < 0 then
-        Result = dilation(negate(A), -C)
+        Result = multiply_elements_by(-C, negate_each_element(Set))
     else if C = 0 then
         Result = range(-1, 0, nil)
     else if C = 1 then
-        Result = A
+        Result = Set
     else
-        L = to_sorted_list(A),
-        list.map(*(C), L) = L0,
-        Result = from_list(L0)
+        foldr(multiply_element_by(C), Set, nil, Result)
     ).
+
+:- pred multiply_element_by(int::in, int::in, ranges::in, ranges::out) is det.
+
+multiply_element_by(C, X, !Products) :-
+    Product = X * C,
+    ( if Product = min_int then
+        error($pred, "cannot represent min_int")
+    else
+        !:Products = range(Product - 1, Product, !.Products)
+    ).
+
+dilation(Set, C) = multiply_elements_by(C, Set).
 
 %---------------------%
 
-contraction(nil, _) = nil.
-contraction(A @ range(L, H, As), C) = Result :-
-    ( if C < 0 then
-        Result = contraction(negate(A), -C)
-    else if C = 0 then
-        Result = range(-1, 0, nil)
+negate_each_element(Set) = Result :-
+    negate_each_element_loop(Set, nil, Result).
+
+:- pred negate_each_element_loop(ranges::in, ranges::in, ranges::out) is det.
+
+negate_each_element_loop(nil, !NegatedSet).
+negate_each_element_loop(range(Lo, Hi, Rest), !NegatedSet) :-
+    !:NegatedSet = range(-Hi - 1, -Lo - 1, !.NegatedSet),
+    negate_each_element_loop(Rest, !NegatedSet).
+
+negate(Set) = negate_each_element(Set).
+
+%---------------------%
+
+divide_elements_by(C, Set) = Quotients :-
+    ( if C = 0 then
+        error($pred, "division by zero")
+    else if C < 0 then
+        Quotients = divide_elements_by(-C, negate_each_element(Set))
     else if C = 1 then
-        Result = A
+        Quotients = Set
     else
-        L0 = div_up_xp(L + 1, C) - 1,
-        H0 = div_down_xp(H, C),
-        Result = contraction_0(L0, H0, As, C)
+        % Initially, there are no pending quotients.
+        divide_elements_by_loop(C, 0, 0, Set, Quotients)
     ).
 
-:- func contraction_0(int, int, ranges, int) = ranges.
+    % divide_elements_by_loop(Divisor, PendingLo, PendingHi, Set, Quotients):
+    %
+    % Quotients is the set that contains the pending quotients, and the
+    % quotients of the elements of Set that are multiples of Divisor.
+    %
+    % The pending quotients are the integers N such that
+    % PendingLo < N =< PendingHi. If PendingLo = PendingHi, there are none.
+    % We cannot add them to Quotients until we know whether the quotients from
+    % the next part of Set are contiguous with them.
+    %
+:- pred divide_elements_by_loop(int::in, int::in, int::in,
+    ranges::in, ranges::out) is det.
 
-contraction_0(L0, H0, nil, _) = range(L0, H0, nil).
-contraction_0(L0, H0, range(L1, H1, As), C) = Result :-
-    L1N = div_up_xp(L1 + 1, C) - 1,
-    H1N = div_down_xp(H1, C),
-    ( if H0 >= L1N then
-        Result = contraction_0(L0, H1N, As, C)
+divide_elements_by_loop(_, PendingLo, PendingHi, nil, Quotients) :-
+    ( if PendingLo = PendingHi then
+        Quotients = nil
     else
-        Result = range(L0, H0, contraction_0(L1N, H1N, As, C))
+        Quotients = range(PendingLo, PendingHi, nil)
     ).
+divide_elements_by_loop(Divisor, PendingLo, PendingHi, range(Lo, Hi, Rest),
+        Quotients) :-
+    NextLo = div_up_xp(Lo + 1, Divisor) - 1,
+    NextHi = div_down_xp(Hi, Divisor),
+    ( if PendingLo = PendingHi then
+        % There are no pending quotients.
+        divide_elements_by_loop(Divisor, NextLo, NextHi, Rest, Quotients)
+    else if PendingHi >= NextLo then
+        divide_elements_by_loop(Divisor, PendingLo, NextHi, Rest, Quotients)
+    else
+        divide_elements_by_loop(Divisor, NextLo, NextHi, Rest, RestQuotients),
+        Quotients = range(PendingLo, PendingHi, RestQuotients)
+    ).
+
+contraction(Set, C) = divide_elements_by(C, Set).
 
 %---------------------%
 
