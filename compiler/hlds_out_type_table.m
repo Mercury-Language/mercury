@@ -770,6 +770,9 @@ du_cons_tag_to_string(ConsTag) = String :-
         ConsTag = direct_arg_tag(ptag(Ptag)),
         String = string.format("direct arg tag %u", [u8(Ptag)])
     ;
+        ConsTag = enum_tag(N),
+        String = string.format("enum %d", [i(N)])
+    ;
         ConsTag = dummy_tag,
         String = "dummy tag"
     ;
@@ -777,27 +780,11 @@ du_cons_tag_to_string(ConsTag) = String :-
         String = string.format("foreign %s for %s",
             [s(ForeignName), s(foreign_language_string(Lang))])
     ;
-        ConsTag = int_tag(IntTag),
-        (
-            IntTag = int_tag_enum(N),
-            String = string.format("enum %d", [i(N)])
-        ;
-            ( IntTag = int_tag_int(_)
-            ; IntTag = int_tag_int8(_)
-            ; IntTag = int_tag_int16(_)
-            ; IntTag = int_tag_int32(_)
-            ; IntTag = int_tag_int64(_)
-            ; IntTag = int_tag_uint(_)
-            ; IntTag = int_tag_uint8(_)
-            ; IntTag = int_tag_uint16(_)
-            ; IntTag = int_tag_uint32(_)
-            ; IntTag = int_tag_uint64(_)
-            ; IntTag = int_tag_char(_)
-            ),
-            unexpected($pred, "non-int_tag_enum int cons_tag")
-        )
-    ;
-        ( ConsTag = float_tag(_)
+        ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = char_tag(_)
+        ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = ground_term_const_tag(_, _)
         ; ConsTag = type_info_const_tag(_)

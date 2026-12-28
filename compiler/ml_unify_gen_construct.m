@@ -125,6 +125,10 @@ ml_generate_construction_unification(NonLocals, LHSVar, ConsId, RHSVars,
     (
         % Constants.
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
@@ -147,9 +151,21 @@ ml_generate_construction_unification(NonLocals, LHSVar, ConsId, RHSVars,
         ml_gen_info_get_module_info(!.Info, ModuleInfo),
         LHS_MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, LHSType),
         (
-            ConsTag = int_tag(IntTag),
-            IntRval = ml_int_tag_to_rval_const(LHS_MLDS_Type, IntTag),
-            ConstRval = ml_const(IntRval)
+            ConsTag = int_tag(Int),
+            ConstRval = ml_const(mlconst_int(Int))
+        ;
+            ConsTag = uint_tag(UInt),
+            ConstRval = ml_const(mlconst_uint(UInt))
+        ;
+            ConsTag = sized_int_tag(SizedInt),
+            ml_sized_int_tag_to_rval_const(SizedInt, RvalConst, _IntType),
+            ConstRval = ml_const(RvalConst)
+        ;
+            ConsTag = enum_tag(Int),
+            ConstRval = ml_const(mlconst_enum(Int, LHS_MLDS_Type))
+        ;
+            ConsTag = char_tag(Int),
+            ConstRval = ml_const(mlconst_char(Int))
         ;
             ConsTag = float_tag(Float),
             ConstRval = ml_const(mlconst_float(Float))
@@ -1303,9 +1319,26 @@ ml_generate_ground_term_conjunct(ModuleInfo, Target, HighLevelData, VarTable,
     (
         % Constants.
         (
-            ConsTag = int_tag(IntTag),
-            IntConst = ml_int_tag_to_rval_const(LHS_MLDS_Type, IntTag),
-            ConstRval = ml_const(IntConst)
+            ConsTag = int_tag(Int),
+            ConstRval = ml_const(mlconst_int(Int))
+        ;
+            ConsTag = uint_tag(UInt),
+            ConstRval = ml_const(mlconst_uint(UInt))
+        ;
+            ConsTag = sized_int_tag(SizedInt),
+            ml_sized_int_tag_to_rval_const(SizedInt, RvalConst, _IntType),
+            ConstRval = ml_const(RvalConst)
+        ;
+            ConsTag = char_tag(Int),
+            ConstRval = ml_const(mlconst_char(Int))
+        ;
+            ConsTag = enum_tag(Int),
+            ConstRval = ml_const(mlconst_enum(Int, LHS_MLDS_Type))
+        ;
+            ConsTag = dummy_tag,
+            % The type information is needed by the Java backend.
+            RvalConst = mlconst_enum(0, LHS_MLDS_Type),
+            ConstRval = ml_const(RvalConst)
         ;
             ConsTag = float_tag(Float),
             ConstRval = ml_const(mlconst_float(Float))
@@ -1316,11 +1349,6 @@ ml_generate_ground_term_conjunct(ModuleInfo, Target, HighLevelData, VarTable,
             ConsTag = foreign_tag(ForeignLang, ForeignTag),
             ConstRval = ml_const(mlconst_foreign(ForeignLang, ForeignTag,
                 LHS_MLDS_Type))
-        ;
-            ConsTag = dummy_tag,
-            % The type information is needed by the Java backend.
-            RvalConst = mlconst_enum(0, LHS_MLDS_Type),
-            ConstRval = ml_const(RvalConst)
         ;
             ConsTag = shared_local_tag_no_args(_Ptag, LocalSectag, _),
             LocalSectag = local_sectag(_, PrimSec, _),
@@ -1596,6 +1624,10 @@ ml_gen_const_struct(Info, ConstNum - ConstStruct, !ConstStructMap,
     (
         % These tags don't build heap cells.
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
@@ -1832,9 +1864,21 @@ ml_gen_const_tagword_arg(Info, RHSTypeWidth, !RevOrRvals) :-
 
 ml_gen_const_struct_arg_tag(ConsTag, MLDS_Type, Rval) :-
     (
-        ConsTag = int_tag(IntTag),
-        RvalConst = ml_int_tag_to_rval_const(MLDS_Type, IntTag),
+        ConsTag = int_tag(Int),
+        Rval = ml_const(mlconst_int(Int))
+    ;
+        ConsTag = uint_tag(UInt),
+        Rval = ml_const(mlconst_uint(UInt))
+    ;
+        ConsTag = sized_int_tag(SizedInt),
+        ml_sized_int_tag_to_rval_const(SizedInt, RvalConst, _IntType),
         Rval = ml_const(RvalConst)
+    ;
+        ConsTag = enum_tag(Int),
+        Rval = ml_const(mlconst_enum(Int, MLDS_Type))
+    ;
+        ConsTag = char_tag(Int),
+        Rval = ml_const(mlconst_char(Int))
     ;
         ConsTag = float_tag(Float),
         Rval = ml_const(mlconst_float(Float))

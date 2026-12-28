@@ -183,8 +183,21 @@ generate_test_rval_has_tagged_cons_id(CI, VarRval, TaggedConsId, TestRval) :-
 
 generate_test_rval_has_cons_tag(CI, VarRval, ConsTag, TestRval) :-
     (
-        ConsTag = int_tag(IntTag),
-        int_tag_to_const_and_int_type(IntTag, Const, IntType),
+        ( ConsTag = int_tag(Int)
+        ; ConsTag = enum_tag(Int)
+        ; ConsTag = char_tag(Int)
+        ),
+        Const = llconst_int(Int),
+        IntType = int_type_int,
+        TestRval = binop(int_cmp(IntType, eq), VarRval, const(Const))
+    ;
+        ConsTag = uint_tag(UInt),
+        Const = llconst_uint(UInt),
+        IntType = int_type_uint,
+        TestRval = binop(int_cmp(IntType, eq), VarRval, const(Const))
+    ;
+        ConsTag = sized_int_tag(SizedInt),
+        sized_int_tag_to_const_and_int_type(SizedInt, Const, IntType),
         TestRval = binop(int_cmp(IntType, eq), VarRval, const(Const))
     ;
         ConsTag = float_tag(Float),

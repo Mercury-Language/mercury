@@ -628,8 +628,21 @@ ml_switch_generate_mlds_case(MLDS_Type, CodeModel, EntryPackedWordMap,
 ml_tagged_cons_id_to_match_cond(MLDS_Type, TaggedConsId, MatchCond) :-
     TaggedConsId = tagged_cons_id(_ConsId, Tag),
     (
-        Tag = int_tag(IntTag),
-        Rval = ml_const(ml_int_tag_to_rval_const(MLDS_Type, IntTag))
+        Tag = int_tag(Int),
+        Rval = ml_const(mlconst_int(Int))
+    ;
+        Tag = uint_tag(UInt),
+        Rval = ml_const(mlconst_uint(UInt))
+    ;
+        Tag = sized_int_tag(SizedInt),
+        ml_sized_int_tag_to_rval_const(SizedInt, Const, _IntType),
+        Rval = ml_const(Const)
+    ;
+        Tag = enum_tag(Int),
+        Rval = ml_const(mlconst_enum(Int, MLDS_Type))
+    ;
+        Tag = char_tag(Int),
+        Rval = ml_const(mlconst_char(Int))
     ;
         Tag = string_tag(String),
         Rval = ml_const(mlconst_string(String))

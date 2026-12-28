@@ -129,10 +129,15 @@
     % If the int_tag specifies a value that fits in an int32,
     % return the value; otherwise, abort.
     %
-:- func get_int32_tag_value(int_tag) = int32.
+:- func get_int32_tag_value(sized_int_cons_tag) = int32.
 
     % If the cons_tag specifies an int_tag whose value fits in an int32,
     % return the value; otherwise, abort.
+    %
+    % NOTE: We return int, not int32, because the implementation of switches
+    % in the LLDS code generator still represents a case in an integer switch
+    % as an int, not as an int32, even though it requires that int to fit
+    % into an int32.
     %
 :- func get_int_in_cons_tag(cons_tag) = int.
 
@@ -390,12 +395,6 @@ project_solns_to_rval_lists([Case | Cases], !RvalsList) :-
 
 get_int32_tag_value(IntTag) = I32 :-
     (
-        ( IntTag = int_tag_int(IW)
-        ; IntTag = int_tag_enum(IW)
-        ; IntTag = int_tag_char(IW)
-        ),
-        I32 = int32.det_from_int(IW)
-    ;
         IntTag = int_tag_int8(I8),
         I32 = int32.cast_from_int8(I8)
     ;
@@ -406,9 +405,6 @@ get_int32_tag_value(IntTag) = I32 :-
     ;
         IntTag = int_tag_int64(I64),
         I32 = int32.det_from_int64(I64)
-    ;
-        IntTag = int_tag_uint(U),
-        I32 = int32.cast_from_int(uint.cast_to_int(U))
     ;
         IntTag = int_tag_uint8(U8),
         I32 = int32.cast_from_int(uint8.cast_to_int(U8))
@@ -425,20 +421,49 @@ get_int32_tag_value(IntTag) = I32 :-
 
 :- func get_enum_int_in_cons_tag(cons_tag) = int.
 
-get_enum_int_in_cons_tag(ConsTag) = I :-
-    ( if ConsTag = int_tag(int_tag_enum(IPrime)) then
-        I = IPrime
+get_enum_int_in_cons_tag(ConsTag) = Int :-
+    ( if ConsTag = enum_tag(IntPrime) then
+        Int = IntPrime
     else
-        unexpected($pred, "not int_tag_enum")
+        unexpected($pred, "not enum_tag")
     ).
 
 get_int_in_cons_tag(ConsTag) = I :-
-    ( if ConsTag = int_tag(IntTag) then
-        I32 = get_int32_tag_value(IntTag),
-        I = int32.cast_to_int(I32)
-    else
+    (
+        ( ConsTag = int_tag(IW)
+        ; ConsTag = enum_tag(IW)
+        ; ConsTag = char_tag(IW)
+        ),
+        I32 = int32.det_from_int(IW)
+    ;
+        ConsTag = uint_tag(UW),
+        I32 = int32.cast_from_int(uint.cast_to_int(UW))
+    ;
+        ConsTag = sized_int_tag(SizedInt),
+        I32 = get_int32_tag_value(SizedInt)
+    ;
+        ( ConsTag = float_tag(_)
+        ; ConsTag = string_tag(_)
+        ; ConsTag = dummy_tag
+        ; ConsTag = foreign_tag(_, _)
+        ; ConsTag = shared_local_tag_no_args(_, _, _)
+        ; ConsTag = ground_term_const_tag(_, _)
+        ; ConsTag = type_info_const_tag(_)
+        ; ConsTag = typeclass_info_const_tag(_)
+        ; ConsTag = type_ctor_info_tag(_, _, _)
+        ; ConsTag = base_typeclass_info_tag(_, _, _)
+        ; ConsTag = deep_profiling_proc_layout_tag(_, _)
+        ; ConsTag = tabling_info_tag(_, _)
+        ; ConsTag = table_io_entry_tag(_, _)
+        ; ConsTag = remote_args_tag(_)
+        ; ConsTag = local_args_tag(_)
+        ; ConsTag = no_tag
+        ; ConsTag = direct_arg_tag(_)
+        ; ConsTag = closure_tag(_, _)
+        ),
         unexpected($pred, "not int_tag")
-    ).
+    ),
+    I = int32.cast_to_int(I32).
 
 get_string_in_cons_tag(ConsTag) = Str :-
     ( if ConsTag = string_tag(StrPrime) then

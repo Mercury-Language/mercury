@@ -169,18 +169,37 @@ ml_generate_test_rval_has_cons_tag(Info, VarRval, VarType, CheaperTagTest,
 ml_generate_test_rval_has_cons_tag_direct(Info, VarRval, Type,
         ConsTag, TestRval) :-
     (
-        ConsTag = int_tag(IntTag),
-        ml_gen_info_get_module_info(Info, ModuleInfo),
-        ml_generate_test_rval_is_int_tag(ModuleInfo, VarRval, Type, IntTag,
-            TestRval)
+        (
+            ConsTag = int_tag(Int),
+            EqType = int_type_int,
+            Const = mlconst_int(Int)
+        ;
+            ConsTag = uint_tag(UInt),
+            EqType = int_type_uint,
+            Const = mlconst_uint(UInt)
+        ;
+            ConsTag = sized_int_tag(SizedIntTag),
+            ml_sized_int_tag_to_rval_const(SizedIntTag, Const, EqType)
+        ;
+            ConsTag = enum_tag(Int),
+            EqType = int_type_int,
+            ml_gen_info_get_module_info(Info, ModuleInfo),
+            MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, Type),
+            Const = mlconst_enum(Int, MLDS_Type)
+        ;
+            ConsTag = char_tag(Int),
+            EqType = int_type_int,
+            Const = mlconst_char(Int)
+        ),
+        TestRval = ml_binop(int_cmp(EqType, eq), VarRval, ml_const(Const))
     ;
         ConsTag = float_tag(Float),
-        TestRval = ml_binop(float_cmp(eq),
-            VarRval, ml_const(mlconst_float(Float)))
+        FloatConst = ml_const(mlconst_float(Float)),
+        TestRval = ml_binop(float_cmp(eq), VarRval, FloatConst)
     ;
         ConsTag = string_tag(String),
-        TestRval = ml_binop(str_cmp(eq),
-            VarRval, ml_const(mlconst_string(String)))
+        StringConst = ml_const(mlconst_string(String)),
+        TestRval = ml_binop(str_cmp(eq), VarRval, StringConst)
     ;
         ConsTag = foreign_tag(ForeignLang, ForeignVal),
         ml_gen_info_get_module_info(Info, ModuleInfo),
@@ -312,63 +331,6 @@ ml_generate_test_rval_has_cons_tag_direct(Info, VarRval, Type,
         ),
         unexpected($pred, "unexpacted ConsTag")
     ).
-
-:- pred ml_generate_test_rval_is_int_tag(module_info::in, mlds_rval::in,
-    mer_type::in, int_tag::in, mlds_rval::out) is det.
-
-ml_generate_test_rval_is_int_tag(ModuleInfo, Rval, Type, IntTag, TestRval) :-
-    % Keep this code in sync with ml_int_tag_to_rval_const in ml_code_util.m.
-    (
-        (
-            IntTag = int_tag_int(Int),
-            Const = mlconst_int(Int)
-        ;
-            IntTag = int_tag_char(Int),
-            Const = mlconst_char(Int)
-        ;
-            IntTag = int_tag_enum(Int),
-            MLDS_Type = mercury_type_to_mlds_type(ModuleInfo, Type),
-            Const = mlconst_enum(Int, MLDS_Type)
-        ),
-        EqType = int_type_int
-    ;
-        IntTag = int_tag_uint(UInt),
-        EqType = int_type_uint,
-        Const = mlconst_uint(UInt)
-    ;
-        IntTag = int_tag_int8(Int8),
-        EqType = int_type_int8,
-        Const = mlconst_int8(Int8)
-    ;
-        IntTag = int_tag_uint8(UInt8),
-        EqType = int_type_uint8,
-        Const = mlconst_uint8(UInt8)
-    ;
-        IntTag = int_tag_int16(Int16),
-        EqType = int_type_int16,
-        Const = mlconst_int16(Int16)
-    ;
-        IntTag = int_tag_uint16(UInt16),
-        EqType = int_type_uint16,
-        Const = mlconst_uint16(UInt16)
-    ;
-        IntTag = int_tag_int32(Int32),
-        EqType = int_type_int32,
-        Const = mlconst_int32(Int32)
-    ;
-        IntTag = int_tag_uint32(UInt32),
-        EqType = int_type_uint32,
-        Const = mlconst_uint32(UInt32)
-    ;
-        IntTag = int_tag_int64(Int64),
-        EqType = int_type_int64,
-        Const = mlconst_int64(Int64)
-    ;
-        IntTag = int_tag_uint64(UInt64),
-        EqType = int_type_uint64,
-        Const = mlconst_uint64(UInt64)
-    ),
-    TestRval = ml_binop(int_cmp(EqType, eq), Rval, ml_const(Const)).
 
 %---------------------------------------------------------------------------%
 

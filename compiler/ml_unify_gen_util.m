@@ -479,10 +479,14 @@ ml_tag_ptag_and_initial_offset(ConsTag, Ptag, InitOffset) :-
         ConsTag = ground_term_const_tag(_, SubTag),
         ml_tag_ptag_and_initial_offset(SubTag, Ptag, InitOffset)
     ;
-        ( ConsTag = string_tag(_String)
-        ; ConsTag = int_tag(_)
+        ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
+        ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
-        ; ConsTag = float_tag(_Float)
+        ; ConsTag = float_tag(_)
         ; ConsTag = dummy_tag
         ; ConsTag = closure_tag(_, _)
         ; ConsTag = type_ctor_info_tag(_, _, _)

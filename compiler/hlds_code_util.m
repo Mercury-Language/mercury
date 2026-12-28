@@ -75,34 +75,34 @@ cons_id_to_tag(ModuleInfo, ConsId) = ConsTag:-
         ConsId = some_int_const(IntConst),
         (
             IntConst = int_const(Int),
-            ConsTag = int_tag(int_tag_int(Int))
+            ConsTag = int_tag(Int)
         ;
             IntConst = uint_const(UInt),
-            ConsTag = int_tag(int_tag_uint(UInt))
+            ConsTag = uint_tag(UInt)
         ;
             IntConst = int8_const(Int8),
-            ConsTag = int_tag(int_tag_int8(Int8))
-        ;
-            IntConst = uint8_const(UInt8),
-            ConsTag = int_tag(int_tag_uint8(UInt8))
+            ConsTag = sized_int_tag(int_tag_int8(Int8))
         ;
             IntConst = int16_const(Int16),
-            ConsTag = int_tag(int_tag_int16(Int16))
-        ;
-            IntConst = uint16_const(UInt16),
-            ConsTag = int_tag(int_tag_uint16(UInt16))
+            ConsTag = sized_int_tag(int_tag_int16(Int16))
         ;
             IntConst = int32_const(Int32),
-            ConsTag = int_tag(int_tag_int32(Int32))
-        ;
-            IntConst = uint32_const(UInt32),
-            ConsTag = int_tag(int_tag_uint32(UInt32))
+            ConsTag = sized_int_tag(int_tag_int32(Int32))
         ;
             IntConst = int64_const(Int64),
-            ConsTag = int_tag(int_tag_int64(Int64))
+            ConsTag = sized_int_tag(int_tag_int64(Int64))
+        ;
+            IntConst = uint8_const(UInt8),
+            ConsTag = sized_int_tag(int_tag_uint8(UInt8))
+        ;
+            IntConst = uint16_const(UInt16),
+            ConsTag = sized_int_tag(int_tag_uint16(UInt16))
+        ;
+            IntConst = uint32_const(UInt32),
+            ConsTag = sized_int_tag(int_tag_uint32(UInt32))
         ;
             IntConst = uint64_const(UInt64),
-            ConsTag = int_tag(int_tag_uint64(UInt64))
+            ConsTag = sized_int_tag(int_tag_uint64(UInt64))
         )
     ;
         ConsId = float_const(Float),
@@ -110,7 +110,7 @@ cons_id_to_tag(ModuleInfo, ConsId) = ConsTag:-
     ;
         ConsId = char_const(Char),
         char.to_int(Char, CharCode),
-        ConsTag = int_tag(int_tag_char(CharCode))
+        ConsTag = char_tag(CharCode)
     ;
         ConsId = string_const(String),
         ConsTag = string_tag(String)
@@ -165,13 +165,16 @@ cons_id_to_tag(ModuleInfo, ConsId) = ConsTag:-
         (
             TargetLang = target_c,
             ( if Arity = 0 then
-                ConsTag = int_tag(int_tag_int(0))
+                % XXX Shouldn't this be dummy_tag?
+                % An arity-0 tuple *is* a type with exactly one value.
+                ConsTag = int_tag(0)
             else
                 ConsTag = remote_args_tag(remote_args_only_functor)
             )
         ;
             % For these target languages, converting arity-zero tuples into
             % dummy integer tags results in invalid code being generated.
+            % XXX Code that is invalid in what way? And why do we generate it?
             ( TargetLang = target_csharp
             ; TargetLang = target_java
             ),

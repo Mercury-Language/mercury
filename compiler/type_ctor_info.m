@@ -608,10 +608,10 @@ make_enum_functors(MaybeSuperType, [FunctorRepn | FunctorRepns], IsDummy,
     expect(unify(Arity, 0), $pred, "functor in enum has nonzero arity"),
     (
         IsDummy = enum_is_not_dummy,
-        ( if ConsTag = int_tag(int_tag_enum(ConsTagInt)) then
+        ( if ConsTag = enum_tag(ConsTagInt) then
             ConsTagUint32 = uint32.det_from_int(ConsTagInt)
         else
-            unexpected($pred, "enum functor's tag is not int_tag_enum")
+            unexpected($pred, "enum functor's tag is not enum_tag")
         ),
         (
             MaybeSuperType = not_a_subtype,
@@ -707,6 +707,10 @@ make_foreign_enum_functors(Lang, [FunctorRepn | FunctorRepns], CurOrdinal,
         ( ConsTag = string_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = closure_tag(_, _)
         ; ConsTag = type_ctor_info_tag(_, _, _)
         ; ConsTag = base_typeclass_info_tag(_, _, _)
@@ -871,6 +875,10 @@ get_du_rep(ConsTag, DuRep) :-
         ( ConsTag = no_tag
         ; ConsTag = string_tag(_)
         ; ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = foreign_tag(_, _)
         ; ConsTag = float_tag(_)
         ; ConsTag = closure_tag(_, _)

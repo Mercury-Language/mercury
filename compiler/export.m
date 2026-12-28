@@ -1004,25 +1004,8 @@ foreign_const_name_and_tag(Mapping, CtorRepn, !NamesAndTagsCord) :-
     Name = unqualify_name(SymName),
     map.lookup(Mapping, Name, ForeignName),
     (
-        ConsTag = int_tag(IntTag),
-        (
-            IntTag = int_tag_enum(Int),
-            NameAndTag = ee_name_and_tag_rep_int(ForeignName, Int)
-        ;
-            ( IntTag = int_tag_int(_)
-            ; IntTag = int_tag_uint(_)
-            ; IntTag = int_tag_int8(_)
-            ; IntTag = int_tag_uint8(_)
-            ; IntTag = int_tag_int16(_)
-            ; IntTag = int_tag_uint16(_)
-            ; IntTag = int_tag_int32(_)
-            ; IntTag = int_tag_uint32(_)
-            ; IntTag = int_tag_int64(_)
-            ; IntTag = int_tag_uint64(_)
-            ; IntTag = int_tag_char(_)
-            ),
-            unexpected($pred, "enum constant requires an int tag")
-        )
+        ConsTag = enum_tag(Int),
+        NameAndTag = ee_name_and_tag_rep_int(ForeignName, Int)
     ;
         ConsTag = dummy_tag,
         NameAndTag = ee_name_and_tag_rep_int(ForeignName, 0)
@@ -1030,7 +1013,11 @@ foreign_const_name_and_tag(Mapping, CtorRepn, !NamesAndTagsCord) :-
         ConsTag = foreign_tag(_ForeignLang, ForeignTag),
         NameAndTag = ee_name_and_tag_rep_string(ForeignName, ForeignTag)
     ;
-        ( ConsTag = string_tag(_)
+        ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = char_tag(_)
+        ; ConsTag = string_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = closure_tag(_, _)
         ; ConsTag = type_ctor_info_tag(_, _, _)
@@ -1047,7 +1034,7 @@ foreign_const_name_and_tag(Mapping, CtorRepn, !NamesAndTagsCord) :-
         ; ConsTag = remote_args_tag(_)
         ; ConsTag = no_tag
         ),
-        unexpected($pred, "enum constant requires an int tag")
+        unexpected($pred, "enum constant requires an enum tag")
     ),
     cord.snoc(NameAndTag, !NamesAndTagsCord).
 

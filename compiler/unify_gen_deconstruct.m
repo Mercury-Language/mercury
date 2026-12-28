@@ -154,6 +154,10 @@ generate_det_deconstruction(NonLocals, LHSVar, ConsId, RHSVars, ArgModes, Code,
     (
         ( ConsTag = string_tag(_String)
         ; ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = foreign_tag(_, _)
         ; ConsTag = float_tag(_Float)
         ; ConsTag = dummy_tag

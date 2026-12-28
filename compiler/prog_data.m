@@ -196,14 +196,14 @@
 
 :- type some_int_const
     --->    int_const(int)
-    ;       uint_const(uint)
     ;       int8_const(int8)
-    ;       uint8_const(uint8)
     ;       int16_const(int16)
-    ;       uint16_const(uint16)
     ;       int32_const(int32)
-    ;       uint32_const(uint32)
     ;       int64_const(int64)
+    ;       uint_const(uint)
+    ;       uint8_const(uint8)
+    ;       uint16_const(uint16)
+    ;       uint32_const(uint32)
     ;       uint64_const(uint64).
 
 :- func type_of_int_const(some_int_const) = int_type.

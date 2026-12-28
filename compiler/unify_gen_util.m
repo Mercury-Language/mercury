@@ -23,8 +23,8 @@
 
 %---------------------------------------------------------------------------%
 
-:- pred int_tag_to_const_and_int_type(int_tag::in, rval_const::out,
-    int_type::out) is det.
+:- pred sized_int_tag_to_const_and_int_type(sized_int_cons_tag::in,
+    rval_const::out, int_type::out) is det.
 
 %---------------------------------------------------------------------------%
 
@@ -103,51 +103,37 @@
 
 %---------------------------------------------------------------------------%
 
-int_tag_to_const_and_int_type(IntTag, Const, Type) :-
+sized_int_tag_to_const_and_int_type(SizedIntTag, Const, Type) :-
     (
-        ( IntTag = int_tag_int(Int)
-        ; IntTag = int_tag_char(Int)
-        ; IntTag = int_tag_enum(Int)
-        ),
-        % NOTE: This module is part of the LLDS backend. This backend
-        % does not care about the differences between integers, chars, and
-        % enums, because it represents them all using type "int".
-        Const = llconst_int(Int),
-        Type = int_type_int
-    ;
-        IntTag = int_tag_uint(UInt),
-        Const = llconst_uint(UInt),
-        Type = int_type_uint
-    ;
-        IntTag = int_tag_int8(Int8),
+        SizedIntTag = int_tag_int8(Int8),
         Const = llconst_int8(Int8),
         Type = int_type_int8
     ;
-        IntTag = int_tag_uint8(UInt8),
+        SizedIntTag = int_tag_uint8(UInt8),
         Const = llconst_uint8(UInt8),
         Type = int_type_uint8
     ;
-        IntTag = int_tag_int16(Int16),
+        SizedIntTag = int_tag_int16(Int16),
         Const = llconst_int16(Int16),
         Type = int_type_int16
     ;
-        IntTag = int_tag_uint16(UInt16),
+        SizedIntTag = int_tag_uint16(UInt16),
         Const = llconst_uint16(UInt16),
         Type = int_type_uint16
     ;
-        IntTag = int_tag_int32(Int32),
+        SizedIntTag = int_tag_int32(Int32),
         Const = llconst_int32(Int32),
         Type = int_type_int32
     ;
-        IntTag = int_tag_uint32(UInt32),
+        SizedIntTag = int_tag_uint32(UInt32),
         Const = llconst_uint32(UInt32),
         Type = int_type_uint32
     ;
-        IntTag = int_tag_int64(Int64),
+        SizedIntTag = int_tag_int64(Int64),
         Const = llconst_int64(Int64),
         Type = int_type_int64
     ;
-        IntTag = int_tag_uint64(UInt64),
+        SizedIntTag = int_tag_uint64(UInt64),
         Const = llconst_uint64(UInt64),
         Type = int_type_uint64
     ).

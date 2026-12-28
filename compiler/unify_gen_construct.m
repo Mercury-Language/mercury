@@ -104,6 +104,10 @@ generate_construction_unification(LHSVar, ConsId, RHSVars, ArgModes,
     (
         % Constants.
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
@@ -120,8 +124,21 @@ generate_construction_unification(LHSVar, ConsId, RHSVars, ArgModes,
         ),
         expect(unify(RHSVars, []), $pred, "constant has arguments"),
         (
-            ConsTag = int_tag(IntTag),
-            int_tag_to_const_and_int_type(IntTag, Const, _),
+            ( ConsTag = int_tag(Int)
+            ; ConsTag = enum_tag(Int)
+            ; ConsTag = char_tag(Int)
+            % XXX If the value assigned has a dummy_tag, then the variable
+            % being assigned-to is likely to be dead, but *proving* that
+            % would be difficult.
+            ; ConsTag = dummy_tag, Int = 0
+            ),
+            ConstRval = const(llconst_int(Int))
+        ;
+            ConsTag = uint_tag(UInt),
+            ConstRval = const(llconst_uint(UInt))
+        ;
+            ConsTag = sized_int_tag(SizedInt),
+            sized_int_tag_to_const_and_int_type(SizedInt, Const, _),
             ConstRval = const(Const)
         ;
             ConsTag = float_tag(Float),
@@ -134,11 +151,6 @@ generate_construction_unification(LHSVar, ConsId, RHSVars, ArgModes,
             expect(unify(Lang, lang_c), $pred,
                 "foreign_tag for language other than C"),
             ConstRval = const(llconst_foreign(Value, lt_int(int_type_int)))
-        ;
-            ConsTag = dummy_tag,
-            % XXX The assignment is likely to be dead code, but *proving*
-            % that the assigned-to variable is never used is difficult.
-            ConstRval = const(llconst_int(0))
         ;
             ConsTag = shared_local_tag_no_args(_Ptag, LocalSectag, _MustMask),
             LocalSectag = local_sectag(_, PrimSec, _),
@@ -891,8 +903,19 @@ generate_ground_term_conjunct(ModuleInfo, ExprnOpts, Goal,
     ConsTag = cons_id_to_tag(ModuleInfo, ConsId),
     (
         (
-            ConsTag = int_tag(IntTag),
-            int_tag_to_const_and_int_type(IntTag, Const, IntType),
+            ( ConsTag = int_tag(Int)
+            ; ConsTag = enum_tag(Int)
+            ; ConsTag = char_tag(Int)
+            ),
+            Const = llconst_int(Int),
+            Type = lt_int(int_type_int)
+        ;
+            ConsTag = uint_tag(UInt),
+            Const = llconst_uint(UInt),
+            Type = lt_int(int_type_uint)
+        ;
+            ConsTag = sized_int_tag(SizedInt),
+            sized_int_tag_to_const_and_int_type(SizedInt, Const, IntType),
             UnboxedInt64s = get_unboxed_int64s(ExprnOpts),
             store_int_tag_statically(IntType, UnboxedInt64s,
                 may_not_store_double_width_natively, Type)
@@ -1249,6 +1272,10 @@ generate_const_struct_rval(ModuleInfo, UnboxedFloats, UnboxedInt64s,
         TypedRval = typed_rval(Rval, lt_data_ptr)
     ;
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
@@ -1380,8 +1407,20 @@ generate_const_struct_arg_tag(UnboxedFloats, UnboxedInt64s,
     % require similar changes there.
     (
         (
-            ConsTag = int_tag(IntTag),
-            int_tag_to_const_and_int_type(IntTag, Const, IntType),
+            ( ConsTag = int_tag(Int)
+            ; ConsTag = enum_tag(Int)
+            ; ConsTag = char_tag(Int)
+            ; ConsTag = dummy_tag, Int = 0
+            ),
+            Const = llconst_int(Int),
+            Type = lt_int(int_type_int)
+        ;
+            ConsTag = uint_tag(UInt),
+            Const = llconst_uint(UInt),
+            Type = lt_int(int_type_uint)
+        ;
+            ConsTag = sized_int_tag(SizedInt),
+            sized_int_tag_to_const_and_int_type(SizedInt, Const, IntType),
             store_int_tag_statically(IntType, UnboxedInt64s,
                 may_store_double_width_natively(ArgPosWidth), Type)
         ;
@@ -1398,10 +1437,6 @@ generate_const_struct_arg_tag(UnboxedFloats, UnboxedInt64s,
             expect(unify(Lang, lang_c), $pred,
                 "foreign_tag for language other than C"),
             Const = llconst_foreign(Val, lt_int(int_type_int)),
-            Type = lt_int(int_type_int)
-        ;
-            ConsTag = dummy_tag,
-            Const = llconst_int(0),
             Type = lt_int(int_type_int)
         ),
         TypedRval = typed_rval(const(Const), Type)

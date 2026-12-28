@@ -70,11 +70,32 @@
     %
 :- type cons_tag
     % The kinds of constants that may appear in user code.
-    --->    int_tag(int_tag)
-            % This means the constant is represented as a word containing
-            % the specified integer value. This is used for enumerations and
-            % character constants, as well as for integer constants of every
-            % possible size and signedness.
+    --->    int_tag(int)
+    ;       uint_tag(uint)
+            % These mean the constant is represented as a word containing
+            % the specified signed or unsigned integer value.
+
+    ;       sized_int_tag(sized_int_cons_tag)
+            % These mean the constant is represented as the indicated number
+            % of bits containing the given signed or unsigned integer value.
+
+    ;       enum_tag(int)
+            % This means the constant is an enum value represented as
+            % a word containing the specified integer value.
+            % Note that while enum values allocated by the Mercury compiler
+            % will be consecutively allocated from zero, this may NOT be true
+            % for enums defined in foreign languages.
+
+    ;       dummy_tag
+            % This is for constants that are the only function symbol in their
+            % type. Such function symbols contain no information, and thus
+            % do not need to be represented at all.
+
+    ;       char_tag(int)
+            % This means the constant is a character represented as
+            % a word containing the specified integer value.
+            % XXX Since the largest character constant needs only 21 bits,
+            % we could do better.
 
     ;       float_tag(float)
             % Floats are represented using the MR_float_to_word(),
@@ -91,11 +112,6 @@
             % embedded directly in the target language. This is used for
             % foreign enumerations, i.e. those enumeration types that are
             % the subject of a foreign_enum pragma.
-
-    ;       dummy_tag
-            % This is for constants that are the only function symbol in their
-            % type. Such function symbols contain no information, and thus
-            % do not need to be represented at all.
 
     ;       shared_local_tag_no_args(ptag, local_sectag, lsectag_mask)
             % This is for constants in types that also have non-constants.
@@ -187,40 +203,9 @@
             % and the address of the procedure respectively. The remaining
             % words hold the arguments.
 
-:- type int_tag
-    --->    int_tag_int(int)
-            % This means the constant is an integer represented as
-            % a word containing the specified integer value.
-            %
-            % Note that we used to use this tag (without the "_only" part
-            % of the name) for representing chars and enums as well.
-            % However, while the LLDS backend does not care about
-            % the differences we now distinguish, the MLDS backend *does*.
-
-    ;       int_tag_char(int)
-            % This means the constant is a character represented as
-            % a word containing the specified integer value.
-            % XXX Since the largest character constant needs only 21 bits,
-            % we could do better.
-
-    ;       int_tag_enum(int)
-            % This means the constant is an enum value represented as
-            % a word containing the specified integer value.
-            % Note that while enum values allocated by the Mercury compiler
-            % will be consecutively allocated from zero, this may NOT be true
-            % for enums defined in foreign languages.
-            %
-            % We also use this tag, wrapped around a zero, to represent
-            % a dummy value. (We *could* use a separate int_tag value
-            % for this, *or* we could rename int_tag_enum to something like
-            % int_tag_enum_or_dummy, but neither seems to be worthwhile).
-
-    ;       int_tag_uint(uint)
-            % This means the constant is represented just as a word containing
-            % the specified unsigned integer value. This is used for uint
-            % constants.
-
-    ;       int_tag_int8(int8)
+    % Sized versions of signed and unsigned integer constants.
+:- type sized_int_cons_tag
+    --->    int_tag_int8(int8)
     ;       int_tag_int16(int16)
     ;       int_tag_int32(int32)
     ;       int_tag_int64(int64)
@@ -228,7 +213,6 @@
     ;       int_tag_uint16(uint16)
     ;       int_tag_uint32(uint32)
     ;       int_tag_uint64(uint64).
-            % Sized versions of signed and unsigned constants.
 
 :- type local_args_tag_info
     --->    local_args_only_functor
@@ -414,6 +398,10 @@ get_maybe_primary_tag(Tag) = MaybePtag :-
         % it would probably be OK to return `yes(0)'.
         % But it's safe to be conservative...
         ( Tag = int_tag(_)
+        ; Tag = uint_tag(_)
+        ; Tag = sized_int_tag(_)
+        ; Tag = enum_tag(_)
+        ; Tag = char_tag(_)
         ; Tag = float_tag(_)
         ; Tag = string_tag(_)
         ; Tag = foreign_tag(_, _)
@@ -469,6 +457,10 @@ get_maybe_secondary_tag(Tag) = MaybeSectag :-
     % XXX Return a uint?
     (
         ( Tag = int_tag(_)
+        ; Tag = uint_tag(_)
+        ; Tag = sized_int_tag(_)
+        ; Tag = enum_tag(_)
+        ; Tag = char_tag(_)
         ; Tag = float_tag(_)
         ; Tag = string_tag(_)
         ; Tag = foreign_tag(_, _)

@@ -1010,9 +1010,13 @@ ml_tag_uses_base_class(ConsTag) = UsesBaseClass :-
         ConsTag = ground_term_const_tag(_ConstNum, SubTag),
         UsesBaseClass = ml_tag_uses_base_class(SubTag)
     ;
-        ( ConsTag = string_tag(_)
+        ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
+        ; ConsTag = string_tag(_)
         ; ConsTag = float_tag(_)
-        ; ConsTag = int_tag(_)
         ; ConsTag = foreign_tag(_, _)
         ; ConsTag = closure_tag(_, _)
         ; ConsTag = type_ctor_info_tag(_, _, _)
@@ -1096,26 +1100,9 @@ generate_foreign_enum_constant(Mapping, MLDS_Type, CtorRepn,
 
 enum_cons_tag_to_ml_const_rval(MLDS_Type, ConsTag, EnumConst, ConstRval) :-
     (
-        ConsTag = int_tag(IntTag),
-        (
-            IntTag = int_tag_enum(Int),
-            EnumConst = mlds_enum_const_uint(uint.det_from_int(Int)),
-            ConstRval = ml_const(mlconst_enum(Int, MLDS_Type))
-        ;
-            ( IntTag = int_tag_int(_)
-            ; IntTag = int_tag_int8(_)
-            ; IntTag = int_tag_int16(_)
-            ; IntTag = int_tag_int32(_)
-            ; IntTag = int_tag_int64(_)
-            ; IntTag = int_tag_uint(_)
-            ; IntTag = int_tag_uint8(_)
-            ; IntTag = int_tag_uint16(_)
-            ; IntTag = int_tag_uint32(_)
-            ; IntTag = int_tag_uint64(_)
-            ; IntTag = int_tag_char(_)
-            ),
-            unexpected($pred, "enum constant requires an enum or foreign tag")
-        )
+        ConsTag = enum_tag(Int),
+        EnumConst = mlds_enum_const_uint(uint.det_from_int(Int)),
+        ConstRval = ml_const(mlconst_enum(Int, MLDS_Type))
     ;
         ConsTag = foreign_tag(Lang, String),
         EnumConst = mlds_enum_const_foreign(Lang, String, MLDS_Type),
@@ -1127,7 +1114,11 @@ enum_cons_tag_to_ml_const_rval(MLDS_Type, ConsTag, EnumConst, ConstRval) :-
         EnumConst = mlds_enum_const_uint(0u),
         ConstRval = ml_const(mlconst_enum(0, MLDS_Type))
     ;
-        ( ConsTag = string_tag(_)
+        ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = char_tag(_)
+        ; ConsTag = string_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = closure_tag(_, _)
         ; ConsTag = type_ctor_info_tag(_, _, _)
@@ -1144,7 +1135,7 @@ enum_cons_tag_to_ml_const_rval(MLDS_Type, ConsTag, EnumConst, ConstRval) :-
         ; ConsTag = remote_args_tag(_)
         ; ConsTag = no_tag
         ),
-        unexpected($pred, "enum constant requires an int or foreign tag")
+        unexpected($pred, "enum constant requires an enum or foreign tag")
     ).
 
 %---------------------------------------------------------------------------%

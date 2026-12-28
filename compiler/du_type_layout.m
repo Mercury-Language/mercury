@@ -663,7 +663,7 @@ check_and_record_non_sub_du_enum(TypeCtor, Context, Ctors, EnumRepn,
 
 record_enum_repn(Ctor, CtorRepn, !ExpectedOrdinal, !CtorNameRepnMap) :-
     Ctor = ctor(Ordinal, _, SymName, _, _, Context),
-    CtorTag = int_tag(int_tag_enum(uint32.cast_to_int(Ordinal))),
+    CtorTag = enum_tag(uint32.cast_to_int(Ordinal)),
     CtorRepn = ctor_repn(Ordinal, no_exist_constraints, SymName, CtorTag,
         [], 0, Context),
     expect(unify(Ordinal, !.ExpectedOrdinal), $pred,
@@ -2075,7 +2075,7 @@ assign_tags_to_enum_constants([Ctor | Ctors], [CtorRepn | CtorRepns],
         "enum constant has existential constraints"),
     expect(unify(Args, []), $pred, "enum constant has arguments"),
     expect(unify(Arity, 0), $pred, "enum constant has nonzero arity"),
-    CtorTag = int_tag(int_tag_enum(!.CurTag)),
+    CtorTag = enum_tag(!.CurTag),
     CtorRepn = ctor_repn(Ordinal, no_exist_constraints, SymName, CtorTag,
         [], 0, Context),
     !:CurTag = !.CurTag + 1,
@@ -2680,6 +2680,10 @@ set_remote_args_sectag_size(SectagSize,
         )
     ;
         ( ConsTag0 = int_tag(_)
+        ; ConsTag0 = uint_tag(_)
+        ; ConsTag0 = sized_int_tag(_)
+        ; ConsTag0 = enum_tag(_)
+        ; ConsTag0 = char_tag(_)
         ; ConsTag0 = float_tag(_)
         ; ConsTag0 = string_tag(_)
         ; ConsTag0 = foreign_tag(_, _)
@@ -2756,15 +2760,19 @@ decide_complex_non_sub_du_type_ctor(ModuleInfo, Params, ComponentTypeMap,
         decide_complex_non_sub_du_ctor_local_args(Params, ComponentTypeMap,
             LocalSectag, CtorArgs, CtorArgRepns)
     ;
-        ( CtorTag = dummy_tag
-        ; CtorTag = int_tag(_)
+        ( CtorTag = enum_tag(_)
+        ; CtorTag = dummy_tag
         ; CtorTag = shared_local_tag_no_args(_, _, _)
         ),
         % Do nothing.
         expect(unify(CtorArgs, []), $pred, "enum or dummy type has args"),
         CtorArgRepns = []
     ;
-        ( CtorTag = float_tag(_)
+        ( CtorTag = int_tag(_)
+        ; CtorTag = uint_tag(_)
+        ; CtorTag = sized_int_tag(_)
+        ; CtorTag = char_tag(_)
+        ; CtorTag = float_tag(_)
         ; CtorTag = string_tag(_)
         ; CtorTag = foreign_tag(_, _)
         ; CtorTag = type_ctor_info_tag(_, _, _)
@@ -4748,6 +4756,10 @@ show_decisions_for_ctor(Stream, MaybePrimaryTags, ForDevelopers, TypeCtorStr,
         NumRemoteSectagWords = 0
     ;
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)

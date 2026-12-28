@@ -210,13 +210,8 @@ generate_dense_case(BranchStart, VarName, CodeModel, SwitchGoalInfo, EndLabel,
     map(int, label)::in, map(int, label)::out) is det.
 
 record_dense_label_for_cons_tag(Label, ConsTag, !IndexMap) :-
-    ( if ConsTag = int_tag(IntTag) then
-        IndexI32 = get_int32_tag_value(IntTag),
-        IndexI = int32.cast_to_int(IndexI32),
-        map.det_insert(IndexI, Label, !IndexMap)
-    else
-        unexpected($pred, "not int_tag")
-    ).
+    IndexI = get_int_in_cons_tag(ConsTag),
+    map.det_insert(IndexI, Label, !IndexMap).
 
 %---------------------------------------------------------------------------%
 

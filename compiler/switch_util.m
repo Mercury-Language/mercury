@@ -201,67 +201,89 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     Case = case(MainConsId, OtherConsIds, Goal),
     MainConsTag = cons_id_to_tag(ModuleInfo, MainConsId),
     TaggedMainConsId = tagged_cons_id(MainConsId, MainConsTag),
-    ( if MainConsTag = int_tag(IntTag) then
+    (
+        ( MainConsTag = int_tag(IntTagVal)
+        ; MainConsTag = enum_tag(IntTagVal)
+        ; MainConsTag = char_tag(IntTagVal)
+        ),
+        tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int,
+            TaggedMainConsId, OtherConsIds, Goal, Cases, IntTagVal,
+            TaggedCase, TaggedCases, MaybeIntSwitchLimits)
+    ;
+        MainConsTag = uint_tag(UIntTagVal),
+        tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint,
+            TaggedMainConsId, OtherConsIds, Goal, Cases, UIntTagVal,
+            TaggedCase, TaggedCases, MaybeIntSwitchLimits)
+    ;
+        MainConsTag = sized_int_tag(SizedIntTag),
         (
-            ( IntTag = int_tag_int(IntTagVal)
-            ; IntTag = int_tag_enum(IntTagVal)
-            ; IntTag = int_tag_char(IntTagVal)
-            ),
-            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int,
-                TaggedMainConsId, OtherConsIds, Goal, Cases, IntTagVal,
-                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
-        ;
-            IntTag = int_tag_uint(UIntTagVal),
-            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint,
-                TaggedMainConsId, OtherConsIds, Goal, Cases, UIntTagVal,
-                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
-        ;
-            IntTag = int_tag_int8(Int8TagVal),
+            SizedIntTag = int_tag_int8(Int8TagVal),
             tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int8,
                 TaggedMainConsId, OtherConsIds, Goal, Cases, Int8TagVal,
                 TaggedCase, TaggedCases, MaybeIntSwitchLimits)
         ;
-            IntTag = int_tag_uint8(UInt8TagVal),
-            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint8,
-                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt8TagVal,
-                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
-        ;
-            IntTag = int_tag_int16(Int16TagVal),
+            SizedIntTag = int_tag_int16(Int16TagVal),
             tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int16,
                 TaggedMainConsId, OtherConsIds, Goal, Cases, Int16TagVal,
                 TaggedCase, TaggedCases, MaybeIntSwitchLimits)
         ;
-            IntTag = int_tag_uint16(UInt16TagVal),
-            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint16,
-                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt16TagVal,
-                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
-        ;
-            IntTag = int_tag_int32(Int32TagVal),
+            SizedIntTag = int_tag_int32(Int32TagVal),
             tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int32,
                 TaggedMainConsId, OtherConsIds, Goal, Cases, Int32TagVal,
                 TaggedCase, TaggedCases, MaybeIntSwitchLimits)
         ;
-            IntTag = int_tag_uint32(UInt32TagVal),
-            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint32,
-                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt32TagVal,
-                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
-        ;
-            IntTag = int_tag_int64(Int64TagVal),
+            SizedIntTag = int_tag_int64(Int64TagVal),
             tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_int64,
                 TaggedMainConsId, OtherConsIds, Goal, Cases, Int64TagVal,
                 TaggedCase, TaggedCases, MaybeIntSwitchLimits)
         ;
-            IntTag = int_tag_uint64(UInt64TagVal),
+            SizedIntTag = int_tag_uint8(UInt8TagVal),
+            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint8,
+                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt8TagVal,
+                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
+        ;
+            SizedIntTag = int_tag_uint16(UInt16TagVal),
+            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint16,
+                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt16TagVal,
+                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
+        ;
+            SizedIntTag = int_tag_uint32(UInt32TagVal),
+            tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint32,
+                TaggedMainConsId, OtherConsIds, Goal, Cases, UInt32TagVal,
+                TaggedCase, TaggedCases, MaybeIntSwitchLimits)
+        ;
+            SizedIntTag = int_tag_uint64(UInt64TagVal),
             tag_cases_in_int_switch(ModuleInfo, SwitchVarType, int_type_uint64,
                 TaggedMainConsId, OtherConsIds, Goal, Cases, UInt64TagVal,
                 TaggedCase, TaggedCases, MaybeIntSwitchLimits)
         )
-    else
+    ;
+        ( MainConsTag = float_tag(_)
+        ; MainConsTag = string_tag(_)
+        ; MainConsTag = foreign_tag(_, _)
+        ; MainConsTag = shared_local_tag_no_args(_, _, _)
+        ; MainConsTag = remote_args_tag(_)
+        ; MainConsTag = local_args_tag(_)
+        ; MainConsTag = direct_arg_tag(_)
+        ; MainConsTag = closure_tag(_, _)
+        ; MainConsTag = no_tag
+        ; MainConsTag = ground_term_const_tag(_, _)
+        ; MainConsTag = type_info_const_tag(_)
+        ; MainConsTag = typeclass_info_const_tag(_)
+        ; MainConsTag = type_ctor_info_tag(_, _, _)
+        ; MainConsTag = base_typeclass_info_tag(_, _, _)
+        ; MainConsTag = deep_profiling_proc_layout_tag(_, _)
+        ; MainConsTag = tabling_info_tag(_, _)
+        ; MainConsTag = table_io_entry_tag(_, _)
+        ),
         list.map(tag_cons_id(ModuleInfo), OtherConsIds, TaggedOtherConsIds),
         TaggedCase = tagged_case(TaggedMainConsId, TaggedOtherConsIds,
             case_id(0), Goal),
         tag_cases_plain(ModuleInfo, SwitchVarType, 1, Cases, TaggedCases),
         MaybeIntSwitchLimits = not_int_switch
+    ;
+        MainConsTag = dummy_tag,
+        unexpected($pred, "dummy_tag")
     ).
 
 %---------------------------------------------------------------------------%
@@ -280,10 +302,9 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is int.min,
     func(int_tag_max/2) is int.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(IntTag),
-        ( IntTag = int_tag_int(TagVal)
-        ; IntTag = int_tag_enum(TagVal)
-        ; IntTag = int_tag_char(TagVal)
+        ( ConsTag = int_tag(TagVal)
+        ; ConsTag = enum_tag(TagVal)
+        ; ConsTag = char_tag(TagVal)
         )
     ),
     ( fit_into_int32(IW, I32) :-
@@ -295,7 +316,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is int8.min,
     func(int_tag_max/2) is int8.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_int8(TagVal))
+        ConsTag = sized_int_tag(int_tag_int8(TagVal))
     ),
     ( fit_into_int32(I8, I32) :-
         IW = int8.to_int(I8),
@@ -307,7 +328,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is int16.min,
     func(int_tag_max/2) is int16.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_int16(TagVal))
+        ConsTag = sized_int_tag(int_tag_int16(TagVal))
     ),
     ( fit_into_int32(I16, I32) :-
         IW = int16.to_int(I16),
@@ -319,7 +340,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is int32.min,
     func(int_tag_max/2) is int32.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_int32(TagVal))
+        ConsTag = sized_int_tag(int_tag_int32(TagVal))
     ),
     ( fit_into_int32(I32, I32) :-
         true
@@ -330,7 +351,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is int64.min,
     func(int_tag_max/2) is int64.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_int64(TagVal))
+        ConsTag = sized_int_tag(int_tag_int64(TagVal))
     ),
     ( fit_into_int32(I64, I32) :-
         int64.to_int(I64, IW),
@@ -342,7 +363,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is uint.min,
     func(int_tag_max/2) is uint.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_uint(TagVal))
+        ConsTag = uint_tag(TagVal)
     ),
     ( fit_into_int32(UW, I32) :-
         IW = uint.cast_to_int(UW),
@@ -354,7 +375,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is uint8.min,
     func(int_tag_max/2) is uint8.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_uint8(TagVal))
+        ConsTag = sized_int_tag(int_tag_uint8(TagVal))
     ),
     ( fit_into_int32(U8, I32) :-
         IW = uint8.to_int(U8),
@@ -366,7 +387,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is uint16.min,
     func(int_tag_max/2) is uint16.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_uint16(TagVal))
+        ConsTag = sized_int_tag(int_tag_uint16(TagVal))
     ),
     ( fit_into_int32(U16, I32) :-
         IW = uint16.cast_to_int(U16),
@@ -378,7 +399,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is uint32.min,
     func(int_tag_max/2) is uint32.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_uint32(TagVal))
+        ConsTag = sized_int_tag(int_tag_uint32(TagVal))
     ),
     ( fit_into_int32(U32, I32) :-
         IW = uint32.cast_to_int(U32),
@@ -390,7 +411,7 @@ tag_cases(ModuleInfo, SwitchVarType, [Case | Cases],
     func(int_tag_min/2) is uint64.min,
     func(int_tag_max/2) is uint64.max,
     ( cons_tag_is_int_tag(ConsTag, TagVal) :-
-        ConsTag = int_tag(int_tag_uint64(TagVal))
+        ConsTag = sized_int_tag(int_tag_uint64(TagVal))
     ),
     ( fit_into_int32(U64, I32) :-
         IW = uint64.cast_to_int(U64),
@@ -524,6 +545,10 @@ num_cons_ids_in_tagged_cases_loop([TaggedCase | TaggedCases],
 estimate_switch_tag_test_cost(ConsTag) = Cost :-
     (
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = foreign_tag(_, _)
         ; ConsTag = shared_local_tag_no_args(_, _, lsectag_always_rest_of_word)
         ),

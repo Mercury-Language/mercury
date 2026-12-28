@@ -93,7 +93,8 @@
 % Routines for generating expressions.
 %
 
-:- func ml_int_tag_to_rval_const(mlds_type, int_tag) = mlds_rval_const.
+:- pred ml_sized_int_tag_to_rval_const(sized_int_cons_tag::in,
+    mlds_rval_const::out, int_type::out) is det.
 
 %---------------------------------------------------------------------------%
 %
@@ -638,44 +639,38 @@ ml_gen_label_func(Info, MaybeAux, DeclFlags, Source, FuncParams,
 % Code for generating expressions.
 %
 
-ml_int_tag_to_rval_const(MLDS_Type, IntTag) = Const :-
-    % Keep this code in sync with ml_generate_test_rval_is_int_tag
-    % in ml_unify_gen_test.m.
+ml_sized_int_tag_to_rval_const(SizedIntTag, Const, IntType) :-
     (
-        IntTag = int_tag_char(Int),
-        Const = mlconst_char(Int)
-    ;
-        IntTag = int_tag_enum(Int),
-        Const = mlconst_enum(Int, MLDS_Type)
-    ;
-        IntTag = int_tag_int(Int),
-        Const = mlconst_int(Int)
-    ;
-        IntTag = int_tag_int8(Int8),
+        SizedIntTag = int_tag_int8(Int8),
+        IntType = int_type_int8,
         Const = mlconst_int8(Int8)
     ;
-        IntTag = int_tag_int16(Int16),
+        SizedIntTag = int_tag_int16(Int16),
+        IntType = int_type_int16,
         Const = mlconst_int16(Int16)
     ;
-        IntTag = int_tag_int32(Int32),
+        SizedIntTag = int_tag_int32(Int32),
+        IntType = int_type_int32,
         Const = mlconst_int32(Int32)
     ;
-        IntTag = int_tag_int64(Int64),
+        SizedIntTag = int_tag_int64(Int64),
+        IntType = int_type_int64,
         Const = mlconst_int64(Int64)
     ;
-        IntTag = int_tag_uint(UInt),
-        Const = mlconst_uint(UInt)
-    ;
-        IntTag = int_tag_uint8(UInt8),
+        SizedIntTag = int_tag_uint8(UInt8),
+        IntType = int_type_uint8,
         Const = mlconst_uint8(UInt8)
     ;
-        IntTag = int_tag_uint16(UInt16),
+        SizedIntTag = int_tag_uint16(UInt16),
+        IntType = int_type_uint16,
         Const = mlconst_uint16(UInt16)
     ;
-        IntTag = int_tag_uint32(UInt32),
+        SizedIntTag = int_tag_uint32(UInt32),
+        IntType = int_type_uint32,
         Const = mlconst_uint32(UInt32)
     ;
-        IntTag = int_tag_uint64(UInt64),
+        SizedIntTag = int_tag_uint64(UInt64),
+        IntType = int_type_uint64,
         Const = mlconst_uint64(UInt64)
     ).
 

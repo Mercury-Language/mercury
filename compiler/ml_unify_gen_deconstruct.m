@@ -207,6 +207,10 @@ ml_generate_det_deconstruction(NonLocals, LHSVar, ConsId, RHSVars, ArgModes,
     ml_cons_id_to_tag(!.Info, ConsId, ConsTag),
     (
         ( ConsTag = int_tag(_)
+        ; ConsTag = uint_tag(_)
+        ; ConsTag = sized_int_tag(_)
+        ; ConsTag = enum_tag(_)
+        ; ConsTag = char_tag(_)
         ; ConsTag = float_tag(_)
         ; ConsTag = string_tag(_)
         ; ConsTag = foreign_tag(_, _)
