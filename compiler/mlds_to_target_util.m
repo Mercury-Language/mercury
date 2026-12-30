@@ -906,6 +906,7 @@ method_ptrs_in_rval(Rval, !CodeAddrsInConsts) :-
             ; RvalConst = mlconst_uint64(_)
             ; RvalConst = mlconst_char(_)
             ; RvalConst = mlconst_enum(_, _)
+            ; RvalConst = mlconst_dummy(_)
             ; RvalConst = mlconst_foreign(_, _, _)
             ; RvalConst = mlconst_float(_)
             ; RvalConst = mlconst_string(_)

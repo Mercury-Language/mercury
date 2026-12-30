@@ -835,7 +835,8 @@
 
 :- type mlds_enum_const
     --->    mlds_enum_const_uint(uint)
-    ;       mlds_enum_const_foreign(foreign_language, string, mlds_type).
+    ;       mlds_enum_const_foreign(foreign_language, string, mlds_type)
+    ;       mlds_dummy_const.
 
 :- type mlds_field_var_decl_flags
     --->    mlds_field_var_decl_flags(
@@ -2128,7 +2129,7 @@
 % mlconst_int                    175697 19.19%
 % mlconst_data_addr_rtti         139137 15.20%
 % mlconst_string                  84416  9.22%
-% mlconst_enum                    79436  8.68%
+% mlconst_enum                    79436  8.68%  (these included dummy values)
 % mlconst_uint                    66453  7.26%
 %
 % mlconst_null                    35393  3.87%
@@ -2147,6 +2148,14 @@
 % mlconst_uint64                     48  0.01%
 % mlconst_int64                      36  0.00%
 % mlconst_data_addr_tabling          24  0.00%
+%
+% The set of function symbols here is mostly in a one-to-one correspondence
+% with the set of cons_tags that represent constants. The exception is that
+% this type has eight separate function symbols, {int,uint}{8,16,32,64},
+% in place of the one sized_int_tag in the cons_tag type. The reason for this
+% is that the compiler does not really process MLDS constants before writing
+% out the MLDS, and therefore it has really no places where it wants to
+% ignore, or otherwise treat uniformly, all sized integers.
 
 :- type mlds_rval_const
     --->    mlconst_code_addr(mlds_code_addr)
@@ -2159,6 +2168,14 @@
     ;       mlconst_int(int)
     ;       mlconst_uint(uint)
             % Word sized integer types.
+
+    ;       mlconst_null(mlds_type)
+            % A null value, of the given type. Usually the type will be
+            % a pointer (mlds_ptr_type) but it could also be string or
+            % a func_type. (Null is not a valid value of type string or
+            % func_type, but null values of those types may be useful
+            % as placeholders in cases where the value will never be used.)
+    ;       mlconst_dummy(mlds_type)
 
     ;       mlconst_int8(int8)
     ;       mlconst_int16(int16)
@@ -2176,13 +2193,6 @@
     ;       mlconst_multi_string(list(string))
             % A multi_string_const is a string containing embedded NULs
             % between each substring in the list.
-
-    ;       mlconst_null(mlds_type)
-            % A null value, of the given type. Usually the type will be
-            % a pointer (mlds_ptr_type) but it could also be string or
-            % a func_type. (Null is not a valid value of type string or
-            % func_type, but null values of those types may be useful
-            % as placeholders in cases where the value will never be used.)
 
     ;       mlconst_named_const(target_prefixes, string)
             % mlconst_named_const(TargetPrefixes, ConstName) represents

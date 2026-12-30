@@ -832,6 +832,7 @@ ml_is_zero_const(Const) = IsZero :-
         ; Const = mlconst_true
         ; Const = mlconst_false
         ; Const = mlconst_enum(_, _)
+        ; Const = mlconst_dummy(_)
         ; Const = mlconst_foreign(_, _, _)
         ; Const = mlconst_named_const(_, _)
         ; Const = mlconst_float(_)

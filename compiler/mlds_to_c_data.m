@@ -479,6 +479,7 @@ is_an_address(Rval) = IsAddr :-
             ; Const = mlconst_true
             ; Const = mlconst_named_const(_, _)
             ; Const = mlconst_enum(_, _)
+            ; Const = mlconst_dummy(_)
             ; Const = mlconst_char(_)
             ; Const = mlconst_string(_)
             ; Const = mlconst_multi_string(_)
@@ -974,6 +975,7 @@ mlds_output_rval_const(_Opts, Stream, Const, !IO) :-
     ;
         ( Const = mlconst_int(N)
         ; Const = mlconst_enum(N, _)
+        ; Const = mlconst_dummy(_), N = 0
         ),
         c_util.output_int_as_c_expr(Stream, N, !IO)
     ;
@@ -1085,6 +1087,9 @@ mlds_output_rval_const(_Opts, Stream, Const, !IO) :-
     ;
         Const = mlconst_enum(_, _),
         record_mlds_rval_const("enum", !TIO)
+    ;
+        Const = mlconst_dummy(_),
+        record_mlds_rval_const("dummy", !TIO)
     ;
         Const = mlconst_int8(_),
         record_mlds_rval_const("int8", !TIO)

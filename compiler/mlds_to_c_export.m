@@ -1,7 +1,7 @@
 %---------------------------------------------------------------------------%
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
-% Copyright (C) 2018, 2020, 2023 The Mercury team.
+% Copyright (C) 2018, 2020, 2023, 2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -412,18 +412,25 @@ mlds_output_export_enum(Opts, Stream, _Indent, ExportedEnum, !IO) :-
 
 mlds_output_exported_enum_constant_hashdef(Stream, ExportedConstant, !IO) :-
     ExportedConstant = mlds_exported_enum_constant(Name, Initializer),
-    ( if
-        Initializer = init_obj(ml_const(mlconst_enum(N, _)))
-    then
-        io.format(Stream, "#define %s %d\n", [s(Name), i(N)], !IO)
-    else if
-        Initializer = init_obj(ml_const(mlconst_foreign(Lang, Value, _)))
-    then
-        expect(unify(Lang, lang_c), $pred,
-            "mlconst_foreign for language other than C."),
-        io.format(Stream, "#define %s %s\n", [s(Name), s(Value)], !IO)
+    ( if Initializer = init_obj(ml_const(Const)) then
+        ( if
+            ( Const = mlconst_enum(N, _)
+            ; Const = mlconst_dummy(_), N = 0
+            )
+        then
+            io.format(Stream, "#define %s %d\n", [s(Name), i(N)], !IO)
+        else if
+            Const = mlconst_foreign(Lang, Value, _)
+        then
+            expect(unify(Lang, lang_c), $pred,
+                "mlconst_foreign for language other than C."),
+            io.format(Stream, "#define %s %s\n", [s(Name), s(Value)], !IO)
+        else
+            unexpected($pred, "initial const is not appropriate for enum")
+        )
     else
-        unexpected($pred, "tag for export enumeration is not enum or foreign")
+        unexpected($pred,
+            "initializer for export enumeration is not for a const")
     ).
 
 %---------------------------------------------------------------------------%

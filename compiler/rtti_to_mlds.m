@@ -1888,6 +1888,7 @@ add_rtti_defn_arcs_const(DefnGlobalVarName, Const, !Graph) :-
         ; Const = mlconst_int64(_)
         ; Const = mlconst_uint64(_)
         ; Const = mlconst_enum(_, _)
+        ; Const = mlconst_dummy(_)
         ; Const = mlconst_char(_)
         ; Const = mlconst_foreign(_, _, _)
         ; Const = mlconst_float(_)

@@ -1111,8 +1111,8 @@ enum_cons_tag_to_ml_const_rval(MLDS_Type, ConsTag, EnumConst, ConstRval) :-
         ConsTag = dummy_tag,
         % Dummy tags should never occur in an enum type, but we also generate
         % an enum class for dummy types.
-        EnumConst = mlds_enum_const_uint(0u),
-        ConstRval = ml_const(mlconst_enum(0, MLDS_Type))
+        EnumConst = mlds_dummy_const,
+        ConstRval = ml_const(mlconst_dummy(MLDS_Type))
     ;
         ( ConsTag = int_tag(_)
         ; ConsTag = uint_tag(_)

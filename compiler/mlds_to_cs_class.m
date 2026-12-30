@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 2010-2012 The University of Melbourne.
-% Copyright (C) 2013-2018, 2020, 2022-2024 The Mercury team.
+% Copyright (C) 2013-2018, 2020, 2022-2024, 2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -282,7 +282,9 @@ output_enum_constant_for_csharp(Info, Stream, IndentStr, EnumConstDefn, !IO) :-
     EnumConstDefn = mlds_enum_const_defn(VarName, _Context, EnumConst),
     VarNameStr = field_var_name_to_ll_string_for_csharp(VarName),
     (
-        EnumConst = mlds_enum_const_uint(EnumUInt),
+        ( EnumConst = mlds_enum_const_uint(EnumUInt)
+        ; EnumConst = mlds_dummy_const, EnumUInt = 0u
+        ),
         io.format(Stream, "%s%s = %u,\n",
             [s(IndentStr), s(VarNameStr), u(EnumUInt)], !IO)
     ;

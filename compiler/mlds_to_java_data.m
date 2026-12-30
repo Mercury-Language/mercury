@@ -910,7 +910,9 @@ output_rval_const_for_java(Info, Stream, Const, !IO) :-
         output_int_const_for_java(Stream, N, !IO),
         io.write_string(Stream, ")", !IO)
     ;
-        Const = mlconst_enum(N, EnumType),
+        ( Const = mlconst_enum(N, EnumType)
+        ; Const = mlconst_dummy(EnumType), N = 0
+        ),
         io.format(Stream, "%s.K",
             [s(type_to_string_for_java(Info, EnumType))], !IO),
         output_int_const_for_java(Stream, N, !IO)

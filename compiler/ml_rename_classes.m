@@ -1,7 +1,7 @@
 %---------------------------------------------------------------------------%
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
-% Copyright (C) 2017 The Mercury team.
+% Copyright (C) 2017, 2026 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -402,6 +402,7 @@ rename_class_names_in_rval_const(Renaming, !Const) :-
         ; !.Const = mlconst_uint64(_)
         ; !.Const = mlconst_char(_)
         ; !.Const = mlconst_enum(_, _)
+        ; !.Const = mlconst_dummy(_)
         ; !.Const = mlconst_float(_)
         ; !.Const = mlconst_string(_)
         ; !.Const = mlconst_multi_string(_)

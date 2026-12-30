@@ -720,6 +720,11 @@ output_rval_const_for_csharp(Info, Stream, Const, !IO) :-
         output_cast_rval_for_csharp(Info, EnumType,
             ml_const(mlconst_int(N)), Stream, !IO)
     ;
+        Const = mlconst_dummy(EnumType),
+        % Explicit cast required.
+        output_cast_rval_for_csharp(Info, EnumType,
+            ml_const(mlconst_int(0)), Stream, !IO)
+    ;
         Const = mlconst_foreign(Lang, Value, Type),
         expect(unify(Lang, lang_csharp), $pred, "language other than C#."),
         % XXX Should we parenthesize this?

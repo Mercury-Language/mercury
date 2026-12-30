@@ -179,7 +179,7 @@ ml_generate_construction_unification(NonLocals, LHSVar, ConsId, RHSVars,
         ;
             ConsTag = dummy_tag,
             % The type information is needed by the Java backend.
-            RvalConst = mlconst_enum(0, LHS_MLDS_Type),
+            RvalConst = mlconst_dummy(LHS_MLDS_Type),
             ConstRval = ml_const(RvalConst)
         ;
             ConsTag = shared_local_tag_no_args(_Ptag, LocalSectag, _),
@@ -1337,7 +1337,7 @@ ml_generate_ground_term_conjunct(ModuleInfo, Target, HighLevelData, VarTable,
         ;
             ConsTag = dummy_tag,
             % The type information is needed by the Java backend.
-            RvalConst = mlconst_enum(0, LHS_MLDS_Type),
+            RvalConst = mlconst_dummy(LHS_MLDS_Type),
             ConstRval = ml_const(RvalConst)
         ;
             ConsTag = float_tag(Float),
@@ -1895,7 +1895,7 @@ ml_gen_const_struct_arg_tag(ConsTag, MLDS_Type, Rval) :-
     ;
         ConsTag = dummy_tag,
         % The type information is needed by the Java backend.
-        RvalConst = mlconst_enum(0, MLDS_Type),
+        RvalConst = mlconst_dummy(MLDS_Type),
         Rval = ml_const(RvalConst)
     ;
         ConsTag = type_ctor_info_tag(ModuleName0, TypeName, TypeArity),

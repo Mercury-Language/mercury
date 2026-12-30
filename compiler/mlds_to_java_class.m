@@ -342,7 +342,9 @@ output_enum_constant_for_java(Stream, Indent, ClassName, ClassArity,
         unqual_class_name_to_string_for_java(ClassName, ClassArity),
     FieldVarNameStr = field_var_name_to_string_for_java(FieldVarName),
     (
-        EnumConst = mlds_enum_const_uint(EnumUInt),
+        ( EnumConst = mlds_enum_const_uint(EnumUInt)
+        ; EnumConst = mlds_dummy_const, EnumUInt = 0u
+        ),
         io.format(Stream,
             "%spublic static final %s K%u = new %s(%u); /* %s */\n",
             [s(IndentStr), s(UnqualClassNameStr), u(EnumUInt),

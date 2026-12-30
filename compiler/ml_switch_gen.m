@@ -667,7 +667,7 @@ ml_tagged_cons_id_to_match_cond(MLDS_Type, TaggedConsId, MatchCond) :-
         ; Tag = local_args_tag(_)
         ; Tag = closure_tag(_, _)
         ),
-        unexpected($pred, "invalid tag type")
+        unexpected($pred, "unexpected tag type in switch")
     ),
     MatchCond = match_value(Rval).
 

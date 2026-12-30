@@ -795,6 +795,7 @@ rval_contains_var(Rval, SearchVarName) = ContainsVar :-
             ; Const = mlconst_int64(_)
             ; Const = mlconst_uint64(_)
             ; Const = mlconst_enum(_, _)
+            ; Const = mlconst_dummy(_)
             ; Const = mlconst_char(_)
             ; Const = mlconst_float(_)
             ; Const = mlconst_string(_)

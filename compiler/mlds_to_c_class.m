@@ -394,7 +394,9 @@ mlds_output_enum_constants(Opts, Stream, Indent, EnumModuleName,
         qual_field_var_name_to_string_for_c(QualFieldVarName),
     c_output_context(Stream, Opts ^ m2co_line_numbers, Context, !IO),
     (
-        EnumConst = mlds_enum_const_uint(EnumUInt),
+        ( EnumConst = mlds_enum_const_uint(EnumUInt)
+        ; EnumConst = mlds_dummy_const, EnumUInt = 0u
+        ),
         io.format(Stream, "%s%s = (MR_Integer) %u",
             [s(IndentStr), s(QualFieldVarNameStr), u(EnumUInt)], !IO)
     ;

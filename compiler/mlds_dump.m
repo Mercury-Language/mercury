@@ -741,6 +741,9 @@ mlds_rval_const_to_strcord(Const) = Cord :-
         Cord = strcord("enum(") ++ mlds_type_to_strcord(Type) ++ comma_cord ++
             intcord(N) ++ strcord(")")
     ;
+        Const = mlconst_dummy(Type),
+        Cord = strcord("dummy(") ++ mlds_type_to_strcord(Type) ++ strcord(")")
+    ;
         Const = mlconst_char(Char),
         Cord = strcord("char ") ++ intcord(Char)
     ;
