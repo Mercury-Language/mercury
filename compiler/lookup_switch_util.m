@@ -126,11 +126,6 @@
 % all the case tags we test afterwards.
 %
 
-    % If the int_tag specifies a value that fits in an int32,
-    % return the value; otherwise, abort.
-    %
-:- func get_int32_tag_value(sized_int_cons_tag) = int32.
-
     % If the cons_tag specifies an int_tag whose value fits in an int32,
     % return the value; otherwise, abort.
     %
@@ -392,6 +387,11 @@ project_solns_to_rval_lists([Case | Cases], !RvalsList) :-
     project_solns_to_rval_lists(Cases, !RvalsList).
 
 %---------------------------------------------------------------------------%
+
+    % If the sized_int_cons_tag specifies a value that fits in an int32,
+    % return the value; otherwise, abort.
+    %
+:- func get_int32_tag_value(sized_int_cons_tag) = int32.
 
 get_int32_tag_value(IntTag) = I32 :-
     (
