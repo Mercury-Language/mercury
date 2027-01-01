@@ -2,7 +2,7 @@
 # vim: ts=4 sw=4 expandtab ft=sh
 #-----------------------------------------------------------------------------#
 # Copyright (C) 1995-2012 The University of Melbourne.
-# Copyright (C) 2013-2026 The Mercury team.
+# Copyright (C) 2013-2027 The Mercury team.
 # This file may only be copied under the terms of the GNU General
 # Public Licence - see the file COPYING in the Mercury distribution.
 #-----------------------------------------------------------------------------#
@@ -3248,7 +3248,7 @@ HAVE_REFPTR_SYMS=
 
 case "$host" in
     *mingw*|*cygwin*)
-        case "$C_COMPILER_TYPE)" in
+        case "$C_COMPILER_TYPE" in
             gcc*) HAVE_REFPTR_SYMS=yes ;;
         esac
     ;;
