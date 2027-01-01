@@ -726,7 +726,7 @@ int main(int argc, char **argv)
 }
 EOF
 
-echo "$CC conftest.c -Fecontest" >&AS_MESSAGE_LOG_FD 2>&1
+echo "$CC conftest.c -Feconftest" >&AS_MESSAGE_LOG_FD 2>&1
 if
     $CC conftest.c -Feconftest > /dev/null
 then
