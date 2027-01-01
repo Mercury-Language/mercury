@@ -75,6 +75,11 @@ Changes that may break compatibility
 * One predicate in the `ranges` module, `nondet_member/2`, has had the order of
   its arguments changed.
 
+* The function `contraction/2` in the `ranges` module now throws an exception
+  if its second argument is zero. Previously, it returned the set containing
+  only zero if its first argument was a non-empty set, and the empty set
+  otherwise.
+
 * The character sequences `<<u` and `>>u` are now recognized as single tokens.
   (They are the names of new versions of the left and right shift operators
   that expect the shift amount to be specified by an unsigned integer;
@@ -1005,38 +1010,65 @@ Changes to the Mercury standard library
 
 ### Changes to the `ranges` module
 
+* We have changed the behaviour of `contraction/2` so that it throws
+  an exception if its second argument is zero. Previously, if the set was
+  not empty, it returned the set containing only zero.
+
+* We have changed the behaviour of `dilation/2`, `plus/2` and `shift/2`
+  so that they throw an exception if computing any element of the result
+  overflows, or if any element of the result would be `min_int`, which
+  a set cannot contain. Previously, they could return incorrect results.
+
+* We have fixed bugs in `contraction/2` that caused it to return incorrect
+  results for some sets, including sets that contain elements that are
+  not multiples of the second argument, and sets that contain elements
+  near `min_int` or `max_int`.
+
 * The following predicate has had the order of its arguments changed:
 
     - pred `nondet_member/2`
 
 * The following predicates and functions have been added:
 
-    - func `make_singleton_set/1`
-    - pred `is_singleton/2`
-    - pred `contains/2`
+    - func `add_to_elements/2`
     - func `count/1`
+    - func `divide_elements_by/2`
+    - func `intersect/2`
+    - func `list_to_ranges/1`
+    - func `make_singleton_set/1`
+    - func `multiply_elements_by/2`
+    - func `negate_each_element/1`
+    - func `set_of_pairwise_sums/2`
+    - func `set_to_ranges/1`
+    - func `ucount/1`
+    - pred `contains/2`
     - pred `delete/3`
     - pred `delete_list/3`
     - pred `difference/3`
-    - func `intersect/2`
-    - pred `intersect/3`
     - pred `insert_list/3`
-    - func `list_to_ranges/1`
+    - pred `intersect/3`
+    - pred `is_singleton/2`
     - pred `list_to_ranges/2`
     - pred `nondet_range_member/3`
-    - pred `restrict_min/3`
     - pred `restrict_max/3`
+    - pred `restrict_min/3`
     - pred `restrict_range/4`
     - pred `search_range/4`
-    - func `set_to_ranges/1`
     - pred `set_to_ranges/2`
-    - func `ucount/1`
     - pred `union/3`
 
-* The following function and predicate have been marked obsolete:
+* The following functions and predicates have been marked obsolete:
 
+    - func `contraction/2`  (replacement: `divide_elements_by/2`)
+    - func `dilation/2`     (replacement: `multiply_elements_by/2`)
     - func `intersection/2` (replacement: `intersect/2`)
-    - pred `range_member/3` (replacement: `nondet_range_member`/3)
+    - func `negate/1`       (replacement: `negate_each_element/1`)
+    - func `plus/2`         (replacement: `set_of_pairwise_sums/2`)
+    - pred `range_member/3` (replacement: `nondet_range_member/3`)
+    - func `shift/2`        (replacement: `add_to_elements/2`)
+
+  Note that the replacements for `contraction/2`, `dilation/2` and `shift/2`
+  take their arguments in the opposite order.
 
 ### Changes to the `rbtree` module
 

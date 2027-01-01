@@ -2207,3 +2207,117 @@ range_foldr(range_foldr_tester, [[-10 .. -7], [-1 .. 1], [7 .. 10]], []) ===> [{
 range_foldr(range_foldr_tester, [[-6 .. -3], [-1 .. 1], [3 .. 6]], []) ===> [{-6, -3}, {-1, 1}, {3, 6}]
 range_foldr(range_foldr_tester, [[-1], [1], [3], [5], [7], [9]], []) ===> [{-1, -1}, {1, 1}, {3, 3}, {5, 5}, {7, 7}, {9, 9}]
 
+*** Test overflow in set_of_pairwise_sums/2 ***
+
+set_of_pairwise_sums([[max_int]], [[0]]) = [[max_int]]
+set_of_pairwise_sums([[max_int]], [[-1]]) = [[(max_int - 1)]]
+set_of_pairwise_sums([[(min_int + 1)]], [[0]]) = [[(min_int + 1)]]
+set_of_pairwise_sums([[(min_int + 1)]], [[1]]) = [[(min_int + 2)]]
+set_of_pairwise_sums([[(min_int + 1)]], [[max_int]]) = [[0]]
+set_of_pairwise_sums([[(min_int + 1) .. max_int]], [[0]]) = [[(min_int + 1) .. max_int]]
+set_of_pairwise_sums([[0]], [[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+set_of_pairwise_sums([[(min_int + 1)], [max_int]], [[0]]) = [[(min_int + 1)], [max_int]]
+set_of_pairwise_sums([[0]], [[(min_int + 1)], [max_int]]) = [[(min_int + 1)], [max_int]]
+set_of_pairwise_sums([[0], [2]], [[(min_int + 1) .. (max_int - 2)]]) = [[(min_int + 1) .. max_int]]
+set_of_pairwise_sums([[(min_int + 1) .. (max_int - 2)]], [[0], [2]]) = [[(min_int + 1) .. max_int]]
+set_of_pairwise_sums([[max_int]], [[1]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[max_int]], [[max_int]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[(min_int + 1)]], [[-1]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[(min_int + 1)]], [[(min_int + 1)]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[0], [max_int]], [[1]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[1]], [[0], [max_int]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[(min_int + 1) .. max_int]], [[1]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+set_of_pairwise_sums([[(min_int + 1) .. max_int]], [[(min_int + 1) .. max_int]]) = <<exception: function `ranges.set_of_pairwise_sums'/2: cannot represent the result>>
+
+*** Test overflow in add_to_elements/2 ***
+
+add_to_elements(0, [[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+add_to_elements(-1, [[max_int]]) = [[(max_int - 1)]]
+add_to_elements(1, [[(min_int + 1)]]) = [[(min_int + 2)]]
+add_to_elements(max_int, [[0]]) = [[max_int]]
+add_to_elements(max_int, [[(min_int + 1)]]) = [[0]]
+add_to_elements(min_int, [[1]]) = [[(min_int + 1)]]
+add_to_elements(min_int, [[max_int]]) = [[-1]]
+add_to_elements(min_int, [[1 .. max_int]]) = [[(min_int + 1) .. -1]]
+add_to_elements(1, [[max_int]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(1, [[0], [max_int]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(1, [[(min_int + 1) .. max_int]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(-1, [[(min_int + 1)]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(-1, [[(min_int + 1)], [0]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(-1, [[(min_int + 1) .. max_int]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(max_int, [[1]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(max_int, [[max_int]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(min_int, [[0]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(min_int, [[-1]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+add_to_elements(min_int, [[(min_int + 1)]]) = <<exception: function `ranges.add_to_elements'/2: cannot represent the result>>
+
+*** Test overflow in multiply_elements_by/2 ***
+
+multiply_elements_by(0, [[(min_int + 1) .. max_int]]) = [[0]]
+multiply_elements_by(1, [[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+multiply_elements_by(-1, [[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+multiply_elements_by(2, [[(max_int // 2)]]) = [[(max_int - 1)]]
+multiply_elements_by(-2, [[(max_int // 2)]]) = [[(min_int + 2)]]
+multiply_elements_by(3, [[(max_int // 3)]]) = [[(max_int - 1)]]
+multiply_elements_by(-3, [[(max_int // 3)]]) = [[(min_int + 2)]]
+multiply_elements_by(max_int, [[1]]) = [[max_int]]
+multiply_elements_by(max_int, [[-1]]) = [[(min_int + 1)]]
+multiply_elements_by(max_int, [[-1 .. 1]]) = [[(min_int + 1)], [0], [max_int]]
+multiply_elements_by((min_int + 1), [[-1 .. 1]]) = [[(min_int + 1)], [0], [max_int]]
+multiply_elements_by(2, [[(max_int // 2 + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(-2, [[(max_int // 2 + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(2, [[max_int]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(2, [[(min_int + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(2, [[1], [max_int]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(3, [[(max_int // 3 + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(4, [[(max_int // 2 + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(max_int, [[2]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(max_int, [[max_int]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by((min_int + 1), [[2]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+
+*** Test overflow in negate_each_element/1 ***
+
+negate_each_element([[max_int]]) = [[(min_int + 1)]]
+negate_each_element([[(min_int + 1)]]) = [[max_int]]
+negate_each_element([[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+
+*** Test overflow in divide_elements_by/2 ***
+
+divide_elements_by(-1, [[(min_int + 1) .. max_int]]) = [[(min_int + 1) .. max_int]]
+divide_elements_by(2, [[max_int]]) = []
+divide_elements_by(2, [[(max_int - 1)]]) = [[(max_int // 2)]]
+divide_elements_by(2, [[(min_int + 1)]]) = []
+divide_elements_by(2, [[(min_int + 2)]]) = [[-(max_int // 2)]]
+divide_elements_by(2, [[(min_int + 1) .. max_int]]) = [[-(max_int // 2) .. (max_int // 2)]]
+divide_elements_by(-2, [[max_int]]) = []
+divide_elements_by(-2, [[(min_int + 1) .. max_int]]) = [[-(max_int // 2) .. (max_int // 2)]]
+divide_elements_by(3, [[max_int]]) = []
+divide_elements_by(3, [[(max_int - 1)]]) = [[(max_int // 3)]]
+divide_elements_by(3, [[(min_int + 1)]]) = []
+divide_elements_by(3, [[(min_int + 2)]]) = [[-(max_int // 3)]]
+divide_elements_by(3, [[(min_int + 1) .. max_int]]) = [[-(max_int // 3) .. (max_int // 3)]]
+divide_elements_by(-3, [[(max_int - 1)]]) = [[-(max_int // 3)]]
+divide_elements_by(max_int, [[0]]) = [[0]]
+divide_elements_by(max_int, [[1]]) = []
+divide_elements_by(max_int, [[2]]) = []
+divide_elements_by(max_int, [[-2]]) = []
+divide_elements_by(max_int, [[max_int]]) = [[1]]
+divide_elements_by(max_int, [[(min_int + 1)]]) = [[-1]]
+divide_elements_by(max_int, [[(min_int + 1) .. max_int]]) = [[-1 .. 1]]
+divide_elements_by((min_int + 1), [[max_int]]) = [[-1]]
+
+*** Test multiplication and division by min_int ***
+
+multiply_elements_by(min_int, []) = []
+multiply_elements_by(min_int, [[0]]) = [[0]]
+multiply_elements_by(min_int, [[1]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(min_int, [[-1]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(min_int, [[(min_int + 1)]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+multiply_elements_by(min_int, [[(min_int + 1) .. max_int]]) = <<exception: function `ranges.multiply_elements_by'/2: cannot represent the result>>
+divide_elements_by(min_int, []) = []
+divide_elements_by(min_int, [[0]]) = [[0]]
+divide_elements_by(min_int, [[1]]) = []
+divide_elements_by(min_int, [[-1]]) = []
+divide_elements_by(min_int, [[(min_int + 1)]]) = []
+divide_elements_by(min_int, [[(min_int + 1) .. max_int]]) = [[0]]
+

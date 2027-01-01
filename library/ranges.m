@@ -341,10 +341,6 @@
 % Arithmetic transformations on elements in a set.
 %
 
-% XXX The behaviour of these operations is currently undefined if an integer
-% overflow occurs, either in the result or in an intermediate computation.
-% NOTE_TO_IMPLEMENTORS XXX we should detect overflow and throw an exception.
-
     % set_of_pairwise_sums(SetA, SetB) computes the Cartesian product of SetA
     % and SetB, adds the two integers in each of the resulting pairs, and
     % returns the set of those sums. This operation is also known as the
@@ -352,6 +348,8 @@
     % The result is empty if either argument is empty.
     % For example, set_of_pairwise_sums(from_list([0, 10]), range(1, 2)) =
     % from_list([1, 2, 11, 12]).
+    % Throws an exception if any of the additions overflows,
+    % or if any of the sums is min_int, which a set cannot contain.
     %
 :- func set_of_pairwise_sums(ranges, ranges) = ranges.
 
@@ -364,6 +362,8 @@
     % adding C to each element of Set.
     % This is equivalent to set_of_pairwise_sums(Set, make_singleton_set(C)),
     % but more efficient.
+    % Throws an exception if adding C to any element of Set overflows,
+    % or if any of the sums is min_int, which a set cannot contain.
     %
 :- func add_to_elements(int, ranges) = ranges.
 
@@ -380,6 +380,8 @@
     % If Set is non-empty and C = 0, then the result contains only 0.
     % If abs(C) > 1, the result has one range for each element of Set,
     % so its size is proportional to count(Set).
+    % Throws an exception if multiplying any element of Set by C overflows,
+    % or if any of the products is min_int, which a set cannot contain.
     %
 :- func multiply_elements_by(int, ranges) = ranges.
 
@@ -1287,15 +1289,59 @@ restrict_range(Min, Max, !Set) :-
 
 %---------------------------------------------------------------------------%
 
-set_of_pairwise_sums(_, nil) = nil.
-set_of_pairwise_sums(SetA, range(LoB, HiB, RestB)) = Sums :-
+set_of_pairwise_sums(SetA, SetB) = Sums :-
+    ( if
+        least(SetA, MinA),
+        greatest(SetA, MaxA),
+        least(SetB, MinB),
+        greatest(SetB, MaxB)
+    then
+        % The smallest sum is MinA + MinB, and the largest is MaxA + MaxB.
+        % If both of these can be represented, then so can all the others.
+        ( if
+            (
+                % Test whether MinA + MinB < min_int + 1, but do so by
+                % subtracting MinB from both sides, since the addition can
+                % overflow. The subtraction cannot overflow: MinB is in
+                % min_int + 1 .. -1, so its result is in min_int + 2 .. 0.
+                MinB < 0,
+                MinA < min_int + 1 - MinB
+            ;
+                % Test whether MaxA + MaxB > max_int, but do so by
+                % subtracting MaxB from both sides, since the addition can
+                % overflow. The subtraction cannot overflow: MaxB is in
+                % 1 .. max_int, so its result is in 0 .. max_int - 1.
+                % MaxA + MaxB > max_int
+                MaxB > 0,
+                MaxA > max_int - MaxB
+            )
+        then
+            error($pred, "cannot represent the result")
+        else
+            set_of_pairwise_sums_loop(SetA, SetB, Sums)
+        )
+    else
+        % At least one of the sets is empty.
+        Sums = nil
+    ).
+
+    % Our caller must ensure that the sum of every element of SetA and
+    % every element of SetB is in the range min_int + 1 .. max_int.
+    %
+:- pred set_of_pairwise_sums_loop(ranges::in, ranges::in, ranges::out) is det.
+
+set_of_pairwise_sums_loop(_, nil, nil).
+set_of_pairwise_sums_loop(SetA, range(LoB, HiB, RestB), Sums) :-
     pairwise_sums_with_range(LoB, HiB, SetA, FirstSums),
-    RestSums = set_of_pairwise_sums(SetA, RestB),
+    set_of_pairwise_sums_loop(SetA, RestB, RestSums),
     union(FirstSums, RestSums, Sums).
 
     % pairwise_sums_with_range(LoB, HiB, SetA, Sums):
     %
     % Sums is the set of pairwise sums of SetA and range(LoB, HiB, nil).
+    %
+    % Our caller must ensure that every one of those sums is in the range
+    % min_int + 1 .. max_int.
     %
 :- pred pairwise_sums_with_range(int::in, int::in, ranges::in, ranges::out)
     is det.
@@ -1306,34 +1352,50 @@ pairwise_sums_with_range(LoB, HiB, SetA, Sums) :-
         Sums = nil
     ;
         SetA = range(LoA, HiA, RestA),
+
+        % The sums of the integers in LoA + 1 .. HiA and the integers in
+        % LoB + 1 .. HiB are the integers from (LoA + 1) + (LoB + 1) to
+        % HiA + HiB. The lower bound of a range/3 term is one less than
+        % its smallest element, which cancels one of the two "+ 1"s, so
+        % we represent these sums as
+        %
+        %   range(LoA + 1 + LoB, HiA + HiB, nil)
+        %
+        % Our caller has checked that the smallest sum is at least min_int + 1,
+        % so this lower bound is at least min_int. However, LoA + LoB can be
+        % min_int - 1 (but no less), so we must add 1 to LoA before adding LoB.
+        %
+        HiSum = HiA + HiB,
         ( if
             RestA = range(NextLoA, NextHiA, NextRestA),
-            NextLoA - HiA < HiB - LoB
+            % Do the sums for the next range in SetA, NextLoA + 1 .. NextHiA,
+            % overlap or abut the sums for LoA + 1 .. HiA?
+            NextLoA + 1 + LoB =< HiSum
         then
-            % The sums of this range of SetA and range(LoB, HiB, nil) are
+            % By the same reasoning as above, the sums for
+            % NextLoA + 1 .. NextHiA are
             %
-            %   range(LoA + LoB + 1, HiA + HiB, nil)
+            %   range(NextLoA + 1 + LoB, NextHiA + HiB, nil)
             %
-            % and those of the next range of SetA are
+            % By the invariants on ranges/0, these can be a separate range
+            % from the sums for LoA + 1 .. HiA only if
             %
-            %   range(NextLoA + LoB + 1, NextHiA + HiB, nil).
+            %   HiA + HiB < NextLoA + 1 + LoB
             %
-            % By the invariants on ranges/0, these can be separate ranges only
-            % if HiA + HiB < NextLoA + LoB + 1. They therefore overlap or abut
-            % if:
+            % Since that is not the case here, the two together form a single
+            % range. Filling in the gap between HiA and NextLoA + 1 in SetA
+            % therefore does not change the set of sums.
             %
-            %       NextLoA + LoB + 1 =< HiA + HiB
-            %   <=> NextLoA + LoB < HiA + HiB
-            %   <=> NextLoA - HiA < HiB - LoB
-            %
-            % In that case, filling in the gap between the two ranges of SetA
-            % does not change the set of sums.
-            %
+            % Our test is equivalent to NextLoA - HiA < HiB - LoB, i.e. to
+            % comparing the size of the gap with the size of LoB + 1 .. HiB,
+            % but either of those subtractions can overflow. Neither side of
+            % our test can overflow, since HiA + HiB is one of the sums, and
+            % NextLoA + 1 + LoB is one less than one of the sums.
             pairwise_sums_with_range(LoB, HiB, range(LoA, NextHiA, NextRestA),
                 Sums)
         else
             pairwise_sums_with_range(LoB, HiB, RestA, RestSums),
-            Sums = range(LoA + LoB + 1, HiA + HiB, RestSums)
+            Sums = range(LoA + 1 + LoB, HiSum, RestSums)
         )
     ).
 
@@ -1345,6 +1407,19 @@ add_to_elements(_, nil) = nil.
 add_to_elements(C, Set @ range(Lo, Hi, Rest)) = Result :-
     ( if C = 0 then
         Result = Set
+    else if
+        % The smallest element of this range is Lo + 1, and its largest is Hi.
+        % Neither subtraction in the condition of this if-then-else can
+        % overflow, due to the sign of C.
+        ( if C > 0 then
+            % Hi + C > max_int
+            Hi > max_int - C
+        else
+            % (Lo + 1) + C < min_int + 1
+            Lo < min_int - C
+        )
+    then
+        error($pred, "cannot represent the result")
     else
         Result = range(Lo + C, Hi + C, add_to_elements(C, Rest))
     ).
@@ -1353,27 +1428,55 @@ shift(Set, C) = add_to_elements(C, Set).
 
 %---------------------%
 
-multiply_elements_by(_, nil) = nil.
-multiply_elements_by(C, Set @ range(_, _, _)) = Result :-
-    ( if C < 0 then
-        Result = multiply_elements_by(-C, negate_each_element(Set))
+multiply_elements_by(C, Set) = Result :-
+    ( if Set = nil then
+        Result = nil
     else if C = 0 then
         Result = range(-1, 0, nil)
     else if C = 1 then
         Result = Set
+    else if C = -1 then
+        Result = negate_each_element(Set)
     else
-        foldr(multiply_element_by(C), Set, nil, Result)
+        % X * C is in the range min_int + 1 .. max_int if-and-only-if`
+        % X is in the range -Limit .. Limit, where Limit is
+        % max_int // abs(C). We compute this as abs(max_int // C),
+        % since abs(min_int) overflows.
+        % We check this before computing any products, since otherwise
+        % we could construct a very large set before detecting an overflow.
+        Limit = int.abs(max_int // C),
+        ( if
+            ( least(Set, Min), Min < -Limit
+            ; greatest(Set, Max), Max > Limit
+            )
+        then
+            error($pred, "cannot represent the result")
+        else
+            % The ranges in the result must be in ascending order.
+            % Since multiply_element_by adds each product to the front of the
+            % result, we must compute the products in descending order.
+            ( if C > 0 then
+                % C is positive, so multiplication by C preserves the order
+                % of the elements. We must therefore visit the elements of Set
+                % in descending order.
+                foldr(multiply_element_by(C), Set, nil, Result)
+            else
+                % C is negative, so multiplication by C reverses the order
+                % of the elements. We must therefore visit the elements of Set
+                % in ascending order.
+                foldl(multiply_element_by(C), Set, nil, Result)
+            )
+        )
     ).
 
+    % Our caller must ensure that X * C is less than every element of
+    % !.Products, and that it is in the range min_int + 1 .. max_int.
+    %
 :- pred multiply_element_by(int::in, int::in, ranges::in, ranges::out) is det.
 
 multiply_element_by(C, X, !Products) :-
     Product = X * C,
-    ( if Product = min_int then
-        error($pred, "cannot represent min_int")
-    else
-        !:Products = range(Product - 1, Product, !.Products)
-    ).
+    !:Products = range(Product - 1, Product, !.Products).
 
 dilation(Set, C) = multiply_elements_by(C, Set).
 
@@ -1396,6 +1499,10 @@ negate(Set) = negate_each_element(Set).
 divide_elements_by(C, Set) = Quotients :-
     ( if C = 0 then
         error($pred, "division by zero")
+    else if C = min_int then
+        % We cannot negate C, since -min_int overflows.
+        % However, 0 is the only multiple of min_int that Set can contain.
+        Quotients = restrict_range(0, 0, Set)
     else if C < 0 then
         Quotients = divide_elements_by(-C, negate_each_element(Set))
     else if C = 1 then
@@ -1415,6 +1522,8 @@ divide_elements_by(C, Set) = Quotients :-
     % We cannot add them to Quotients until we know whether the quotients from
     % the next part of Set are contiguous with them.
     %
+    % Divisor must be positive.
+    %
 :- pred divide_elements_by_loop(int::in, int::in, int::in,
     ranges::in, ranges::out) is det.
 
@@ -1426,8 +1535,18 @@ divide_elements_by_loop(_, PendingLo, PendingHi, nil, Quotients) :-
     ).
 divide_elements_by_loop(Divisor, PendingLo, PendingHi, range(Lo, Hi, Rest),
         Quotients) :-
-    NextLo = div_up_xp(Lo + 1, Divisor) - 1,
-    NextHi = div_down_xp(Hi, Divisor),
+    % The quotients from range(Lo, Hi, nil) are the integers N such that
+    % Lo < N * Divisor =< Hi. Since Divisor is positive, for any integer B,
+    %
+    %   N * Divisor =< B if-and-only-if N =< B / Divisor, rounded down
+    %   N * Divisor >  B if-and-only-if N >  B / Divisor, rounded down
+    %
+    % We therefore need to round both bounds down, i.e. towards minus infinity.
+    % The div function does this. We cannot use // here, since it rounds
+    % towards zero, which would round negative bounds up.
+    %
+    NextLo = Lo div Divisor,
+    NextHi = Hi div Divisor,
     ( if PendingLo = PendingHi then
         % There are no pending quotients.
         divide_elements_by_loop(Divisor, NextLo, NextHi, Rest, Quotients)
@@ -1439,44 +1558,6 @@ divide_elements_by_loop(Divisor, PendingLo, PendingHi, range(Lo, Hi, Rest),
     ).
 
 contraction(Set, C) = divide_elements_by(C, Set).
-
-%---------------------%
-
-   % 0 < B. Round up.
-   %
-:- func div_up_xp(int::in, int::in) = (int::out) is det.
-
-div_up_xp(A, B) = (A > 0 -> div_up_pp(A, B) ; div_up_np(A, B)).
-
-    % 0 < A,B. Round up.
-    %
-:- func div_up_pp(int::in, int::in) = (int::out) is det.
-
-div_up_pp(A, B) = int.unchecked_quotient(A + B - 1, B).
-
-   % A < 0 < B. Round up.
-   %
-:- func div_up_np(int::in, int::in) = (int::out) is det.
-
-div_up_np(A, B) = int.unchecked_quotient(A, B).
-
-   % 0 < B. Round down.
-   %
-:- func div_down_xp(int::in, int::in) = (int::out) is det.
-
-div_down_xp(A, B) = (A > 0 -> div_down_pp(A, B) ; div_down_np(A, B)).
-
-    % 0 < A,B. Round down.
-    %
-:- func div_down_pp(int::in, int::in) = (int::out) is det.
-
-div_down_pp(A, B) = int.unchecked_quotient(A, B).
-
-    % A < 0 < B. Round down.
-    %
-:- func div_down_np(int::in, int::in) = (int::out) is det.
-
-div_down_np(A, B) = int.unchecked_quotient(A - B + 1, B).
 
 %---------------------------------------------------------------------------%
 

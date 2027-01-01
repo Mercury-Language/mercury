@@ -98,7 +98,11 @@ main(!IO) :-
     % Standard higher-order functions on range endpoint pairs in set.
     test_range_foldl(!IO),
     test_range_foldl2(!IO),
-    test_range_foldr(!IO).
+    test_range_foldr(!IO),
+
+    % Arithmetic transformations whose arguments, results or intermediate
+    % values are at or near the limits of the int type.
+    test_overflow(!IO).
 
 %---------------------------------------------------------------------------%
 
@@ -798,7 +802,7 @@ test_constant_op_1(Func, FuncName, RangesList, Constant, !IO) :-
     int::in, ranges::in, io::di, io::uo) is cc_multi.
 
 test_constant_op_2(Func, FuncName, Constant, Ranges, !IO) :-
-    io.format("%s(%d, %s) = ", [s(FuncName), i(Constant), r(Ranges)], !IO),
+    io.format("%s(%s, %s) = ", [s(FuncName), n(Constant), r(Ranges)], !IO),
     ( try []
         Result = Func(Constant, Ranges)
     then
@@ -955,6 +959,229 @@ do_test_range_foldr(Ranges, !IO) :-
 range_foldr_tester(Lo, Hi, Acc, [{Lo, Hi} | Acc]).
 
 %---------------------------------------------------------------------------%
+
+    % Test that the arithmetic transformations return the correct result if
+    % that result can be represented, even if computing it in the obvious way
+    % would overflow, and that they throw an exception if it cannot be.
+    %
+    % An element of a set must be in the range (min_int + 1) .. max_int.
+    %
+:- pred test_overflow(io::di, io::uo) is cc_multi.
+
+test_overflow(!IO) :-
+    io.write_string("*** Test overflow in set_of_pairwise_sums/2 ***\n\n",
+        !IO),
+    list.foldl(test_pairwise_sums_overflow, pairwise_sums_overflow_tests, !IO),
+    io.nl(!IO),
+
+    io.write_string("*** Test overflow in add_to_elements/2 ***\n\n", !IO),
+    list.foldl(test_constant_op_overflow(add_to_elements, "add_to_elements"),
+        add_overflow_tests, !IO),
+    io.nl(!IO),
+
+    io.write_string("*** Test overflow in multiply_elements_by/2 ***\n\n",
+        !IO),
+    list.foldl(
+        test_constant_op_overflow(multiply_elements_by,
+            "multiply_elements_by"),
+        multiply_overflow_tests, !IO),
+    io.nl(!IO),
+
+    io.write_string("*** Test overflow in negate_each_element/1 ***\n\n", !IO),
+    list.foldl(do_test_negate_each_element,
+        [singleton(max_int), singleton(min_int + 1), universe], !IO),
+    io.nl(!IO),
+
+    io.write_string("*** Test overflow in divide_elements_by/2 ***\n\n", !IO),
+    list.foldl(
+        test_constant_op_overflow(divide_elements_by, "divide_elements_by"),
+        divide_overflow_tests, !IO),
+    io.nl(!IO),
+
+    % The negation of min_int is min_int, so an implementation that handles
+    % negative constants by negating them must treat min_int specially.
+    io.write_string("*** Test multiplication and division by min_int ***\n\n",
+        !IO),
+    list.foldl(
+        test_constant_op_overflow(multiply_elements_by,
+            "multiply_elements_by"),
+        min_int_tests, !IO),
+    list.foldl(
+        test_constant_op_overflow(divide_elements_by, "divide_elements_by"),
+        min_int_tests, !IO),
+    io.nl(!IO).
+
+:- pred test_constant_op_overflow((func(int, ranges) = ranges)::in, string::in,
+    {int, ranges}::in, io::di, io::uo) is cc_multi.
+
+test_constant_op_overflow(Func, FuncName, {Constant, Ranges}, !IO) :-
+    io.format("%s(%s, %s) = ", [s(FuncName), n(Constant), r(Ranges)], !IO),
+    ( try []
+        Result = Func(Constant, Ranges)
+    then
+        io.format("%s\n", [r(Result)], !IO)
+    catch S ->
+        S = software_error(Msg),
+        io.format("<<exception: %s>>\n", [s(Msg)], !IO)
+    catch_any Other ->
+        throw(Other)
+    ).
+
+:- pred test_pairwise_sums_overflow({ranges, ranges}::in,
+    io::di, io::uo) is cc_multi.
+
+test_pairwise_sums_overflow({RangesA, RangesB}, !IO) :-
+    io.format("set_of_pairwise_sums(%s, %s) = ", [r(RangesA), r(RangesB)],
+        !IO),
+    ( try []
+        Result = set_of_pairwise_sums(RangesA, RangesB)
+    then
+        io.format("%s\n", [r(Result)], !IO)
+    catch S ->
+        S = software_error(Msg),
+        io.format("<<exception: %s>>\n", [s(Msg)], !IO)
+    catch_any Other ->
+        throw(Other)
+    ).
+
+:- func pairwise_sums_overflow_tests = list({ranges, ranges}).
+
+pairwise_sums_overflow_tests = [
+    % The result can be represented.
+    {singleton(max_int), singleton(0)},
+    {singleton(max_int), singleton(-1)},
+    {singleton(min_int + 1), singleton(0)},
+    {singleton(min_int + 1), singleton(1)},
+    {singleton(min_int + 1), singleton(max_int)},
+    {universe, singleton(0)},
+    {singleton(0), universe},
+
+    % The result can be represented, but one of the sets has a gap between
+    % its two elements that contains more than max_int integers, so computing
+    % the size of the gap overflows.
+    {from_list([min_int + 1, max_int]), singleton(0)},
+    {singleton(0), from_list([min_int + 1, max_int])},
+
+    % The result can be represented, but one of the sets contains more than
+    % max_int integers, so computing its size overflows.
+    {from_list([0, 2]), range(min_int + 1, max_int - 2)},
+    {range(min_int + 1, max_int - 2), from_list([0, 2])},
+
+    % The result cannot be represented.
+    {singleton(max_int), singleton(1)},
+    {singleton(max_int), singleton(max_int)},
+    {singleton(min_int + 1), singleton(-1)},
+    {singleton(min_int + 1), singleton(min_int + 1)},
+    {from_list([0, max_int]), singleton(1)},
+    {singleton(1), from_list([0, max_int])},
+    {universe, singleton(1)},
+    {universe, universe}
+].
+
+:- func add_overflow_tests = list({int, ranges}).
+
+add_overflow_tests = [
+    % The result can be represented.
+    {0, universe},
+    {-1, singleton(max_int)},
+    {1, singleton(min_int + 1)},
+    {max_int, singleton(0)},
+    {max_int, singleton(min_int + 1)},
+    {min_int, singleton(1)},
+    {min_int, singleton(max_int)},
+    {min_int, range(1, max_int)},
+
+    % The result cannot be represented.
+    {1, singleton(max_int)},
+    {1, from_list([0, max_int])},
+    {1, universe},
+    {-1, singleton(min_int + 1)},
+    {-1, from_list([min_int + 1, 0])},
+    {-1, universe},
+    {max_int, singleton(1)},
+    {max_int, singleton(max_int)},
+    {min_int, singleton(0)},
+    {min_int, singleton(-1)},
+    {min_int, singleton(min_int + 1)}
+].
+
+:- func multiply_overflow_tests = list({int, ranges}).
+
+multiply_overflow_tests = [
+    % The result can be represented.
+    {0, universe},
+    {1, universe},
+    {-1, universe},
+    {2, singleton(max_int // 2)},
+    {-2, singleton(max_int // 2)},
+    {3, singleton(max_int // 3)},
+    {-3, singleton(max_int // 3)},
+    {max_int, singleton(1)},
+    {max_int, singleton(-1)},
+    {max_int, range(-1, 1)},
+    {-max_int, range(-1, 1)},
+
+    % The result cannot be represented.
+    {2, singleton(max_int // 2 + 1)},
+    {-2, singleton(max_int // 2 + 1)},
+    {2, singleton(max_int)},
+    {2, singleton(min_int + 1)},
+    {2, from_list([1, max_int])},
+    {3, singleton(max_int // 3 + 1)},
+    {4, singleton(max_int // 2 + 1)},
+    {max_int, singleton(2)},
+    {max_int, singleton(max_int)},
+    {-max_int, singleton(2)}
+].
+
+:- func divide_overflow_tests = list({int, ranges}).
+
+    % The result of dividing by a non-zero constant can always be represented.
+    %
+    % For any size of int, max_int is not a multiple of 2 or 3,
+    % and max_int - 1 is a multiple of both.
+    %
+divide_overflow_tests = [
+    {-1, universe},
+    {2, singleton(max_int)},
+    {2, singleton(max_int - 1)},
+    {2, singleton(min_int + 1)},
+    {2, singleton(min_int + 2)},
+    {2, universe},
+    {-2, singleton(max_int)},
+    {-2, universe},
+    {3, singleton(max_int)},
+    {3, singleton(max_int - 1)},
+    {3, singleton(min_int + 1)},
+    {3, singleton(min_int + 2)},
+    {3, universe},
+    {-3, singleton(max_int - 1)},
+    {max_int, singleton(0)},
+    {max_int, singleton(1)},
+    {max_int, singleton(2)},
+    {max_int, singleton(-2)},
+    {max_int, singleton(max_int)},
+    {max_int, singleton(min_int + 1)},
+    {max_int, universe},
+    {-max_int, singleton(max_int)}
+].
+
+:- func min_int_tests = list({int, ranges}).
+
+min_int_tests = [
+    {min_int, empty},
+    {min_int, singleton(0)},
+    {min_int, singleton(1)},
+    {min_int, singleton(-1)},
+    {min_int, singleton(min_int + 1)},
+    {min_int, universe}
+].
+
+:- func singleton(int) = ranges.
+
+singleton(N) = make_singleton_set(N).
+
+%---------------------------------------------------------------------------%
 %---------------------------------------------------------------------------%
 
 :- func r(ranges) = poly_type.
@@ -980,7 +1207,8 @@ range_to_desc(Lo, Hi, !Descs) :-
     ),
     !:Descs = [Desc | !.Descs].
 
-    % Format an integer, returning a symbolic representation for {min,max}_int.
+    % Format an integer, returning a symbolic representation for {min,max}_int
+    % and for some other values that depend on the size of an int.
     %
 :- func n(int) = poly_type.
 
@@ -1006,10 +1234,24 @@ si(Set) = s(SetStr) :-
 int_to_maybe_symbolic_string(N) = Str :-
     ( if N = min_int then
         Str = "min_int"
-    else if N = min_int + 1 then
-        Str = "(min_int + 1)"
     else if N = max_int then
         Str = "max_int"
+    else if N < min_int + 10 then
+        Str = string.format("(min_int + %d)", [i(N - min_int)])
+    else if N > max_int - 10 then
+        Str = string.format("(max_int - %d)", [i(max_int - N)])
+    else if N = max_int // 2 then
+        Str = "(max_int // 2)"
+    else if N = max_int // 2 + 1 then
+        Str = "(max_int // 2 + 1)"
+    else if N = -(max_int // 2) then
+        Str = "-(max_int // 2)"
+    else if N = max_int // 3 then
+        Str = "(max_int // 3)"
+    else if N = max_int // 3 + 1 then
+        Str = "(max_int // 3 + 1)"
+    else if N = -(max_int // 3) then
+        Str = "-(max_int // 3)"
     else
         string.int_to_string(N, Str)
     ).
