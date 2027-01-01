@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 1997, 2000, 2003, 2005-2006 The University of Melbourne.
-% Copyright (C) 2014-2015, 2021-2026 The Mercury team.
+% Copyright (C) 2014-2015, 2021-2027 The Mercury team.
 % This file is distributed under the terms specified in COPYING.LIB.
 %---------------------------------------------------------------------------%
 %
@@ -115,7 +115,7 @@
     % The number at the end of the predicate name gives the index of the first
     % element.
     %
-    % Fail if the list is not long enough to have an element
+    % Throw an exception if the list is not long enough to have an element
     % at the given index.
     %
 :- pred det_index0(ra_list(T)::in, int::in, T::out) is det.
@@ -498,7 +498,7 @@ list_to_ra_list(List, RAList) :-
         acc_ra_list(RevList, Size, MaxSkewBinary, nil, RAList)
     ).
 
-    % Reverse the given list (using non-native reverse) and count
+    % Reverse the given list (using non-naive reverse) and count
     % the number of items in the list at the same time.
     %
 :- pred reverse_prepend_and_count(list(T)::in, list(T)::in, list(T)::out,
