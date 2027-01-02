@@ -4099,7 +4099,7 @@ Options for developers only
     --dump-hlds-options <options>
         With `--dump-hlds', include extra detail in the dump. Each type of
         detail is included in the dump if its corresponding letter occurs in
-        the option argument. The set available of letters, and the details
+        the option argument. The set of available letters, and the details
         whose printing each letter calls for, are as follows.
         
         a: argument modes in unifications
@@ -4126,6 +4126,7 @@ Options for developers only
         B: mode constraint information
         C: clause information
         D: instmap deltas of goals
+        E: deep profiling information
         G: compile-time garbage collection annotations
         I: imported predicates
         L: restrict type table entries to local definitions
@@ -4135,7 +4136,7 @@ Options for developers only
         R: information about possible reuse
         S: structure sharing information
         T: type and typeclass tables
-        U: unify and compare predicate in the predicate table
+        U: unify and compare predicates in the predicate table
         X: global structures for constant terms
         Y: use indentation in insts to show structure
         Z: global structures for call and answer tables

@@ -72,7 +72,6 @@
                 dump_mode_constraints           :: bool,    % B
                 dump_clauses                    :: bool,    % C
                 dump_goal_instmap_deltas        :: bool,    % D
-                % XXX We do not seem TO USE the dump_deep_profiling field.
                 dump_deep_profiling             :: bool,    % E
                 dump_ctgc                       :: bool,    % G
                 % The dump_imports field controls both

@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 2009-2012 The University of Melbourne.
-% Copyright (C) 2014-2026 The Mercury team.
+% Copyright (C) 2014-2027 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -502,7 +502,7 @@ do_format_goal(InfoGoal, Indent, Follow, Goal, !State) :-
         DumpPurity = no
     ),
 
-    DumpDeepProf = DumpOptions ^ dump_goal_purity_markers,
+    DumpDeepProf = DumpOptions ^ dump_deep_profiling,
     (
         DumpDeepProf = yes,
         MaybeDPInfo = goal_info_get_maybe_dp_info(GoalInfo),
