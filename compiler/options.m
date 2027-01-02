@@ -5998,7 +5998,10 @@ optdb(oc_dev_dump,  dump_hlds_alias,                   string(""),
     priv_short_arg_help('D', "dump-hlds-alias", [], "dump-alias", [
         w("With"), opt("--dump-hlds", ","), w("include extra detail"),
         w("in the dump. Each dump alias is shorthand for a set of"),
-        w("option letters. The list of aliases is in handle_options.m.")])).
+        w("option letters (whose meanings are given by the documentation"),
+        w("of the next option, --dump-hlds-options). The aliases are listed"),
+        w("in the convert_dump_alias predicate at the tail end"),
+        w("of compiler/check_options.m.")])).
 optdb(oc_dev_dump,  dump_hlds_options,                 string(""),
     arg_help("dump-hlds-options", "options", [
         w("With"), opt("--dump-hlds", ","), w("include extra detail"),

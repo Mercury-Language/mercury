@@ -4093,8 +4093,10 @@ Options for developers only
     -D dump-alias
     --dump-hlds-alias dump-alias
         With `--dump-hlds', include extra detail in the dump. Each dump alias
-        is shorthand for a set of option letters. The list of aliases is in
-        handle_options.m.
+        is shorthand for a set of option letters (whose meanings are given by
+        the documentation of the next option, --dump-hlds-options). The aliases
+        are listed in the convert_dump_alias predicate at the tail end of
+        compiler/check_options.m.
 
     --dump-hlds-options <options>
         With `--dump-hlds', include extra detail in the dump. Each type of
