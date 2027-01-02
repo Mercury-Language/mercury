@@ -2,7 +2,7 @@
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
 % Copyright (C) 2009-2012 The University of Melbourne.
-% Copyright (C) 2014-2026 The Mercury team.
+% Copyright (C) 2014-2027 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -72,6 +72,7 @@
                 dump_mode_constraints           :: bool,    % B
                 dump_clauses                    :: bool,    % C
                 dump_goal_instmap_deltas        :: bool,    % D
+                % XXX We do not seem TO USE the dump_deep_profiling field.
                 dump_deep_profiling             :: bool,    % E
                 dump_ctgc                       :: bool,    % G
                 % The dump_imports field controls both
@@ -289,10 +290,58 @@ empty_dump_options =
 
 :- func setup_hlds_dump_options(string) = hlds_dump_options.
 
-setup_hlds_dump_options(Str) = DumpOptions :-
-    DumpOptions0 = empty_dump_options,
+setup_hlds_dump_options(Str) = !:DumpOptions :-
+    !:DumpOptions = empty_dump_options,
     string.to_char_list(Str, Chars),
-    list.foldl(apply_dump_option, Chars, DumpOptions0, DumpOptions).
+    list.foldl(apply_dump_option, Chars, !DumpOptions),
+    (
+        !.DumpOptions ^ dump_goal_instmap_deltas = no
+    ;
+        !.DumpOptions ^ dump_goal_instmap_deltas = yes,
+        !DumpOptions ^ dump_goal_instmap_vars := yes
+    ),
+    (
+        !.DumpOptions ^ dump_type_table_only_local = no
+    ;
+        !.DumpOptions ^ dump_type_table_only_local = yes,
+        !DumpOptions ^ dump_type_typeclass_tables := yes
+    ),
+    ( if
+        ( !.DumpOptions ^ dump_unify_argmodes = yes
+        ; !.DumpOptions ^ dump_call_builtin_status = yes
+        ; !.DumpOptions ^ dump_goal_type_contexts = yes
+        ; !.DumpOptions ^ dump_goal_determinism = yes
+        ; !.DumpOptions ^ dump_region_annotations = yes
+        ; !.DumpOptions ^ dump_follow_vars = yes
+        ; !.DumpOptions ^ dump_goal_features = yes
+        ; !.DumpOptions ^ dump_goal_instmap_vars = yes
+        ; !.DumpOptions ^ dump_call_pred_ids = yes
+        ; !.DumpOptions ^ dump_clause_modes = yes
+        ; !.DumpOptions ^ dump_goal_nonlocals = yes
+        ; !.DumpOptions ^ dump_goal_birth_death_sets = yes
+        ; !.DumpOptions ^ dump_termination_analysis = yes
+        ; !.DumpOptions ^ dump_unification_details = yes
+        ; !.DumpOptions ^ dump_var_numbers_in_names = yes
+        ; !.DumpOptions ^ dump_unify_argmodes_struct = yes
+        ; !.DumpOptions ^ dump_goal_purity_markers = yes
+        ; !.DumpOptions ^ dump_arg_passing_info = yes
+        ; !.DumpOptions ^ dump_mode_constraints = yes
+        ; !.DumpOptions ^ dump_clauses = yes
+        ; !.DumpOptions ^ dump_goal_instmap_deltas = yes
+        ; !.DumpOptions ^ dump_deep_profiling = yes
+        ; !.DumpOptions ^ dump_ctgc = yes
+        ; !.DumpOptions ^ dump_imports = yes
+        ; !.DumpOptions ^ dump_goal_ids_paths = yes
+        ; !.DumpOptions ^ dump_use_reuse_info = yes
+        ; !.DumpOptions ^ dump_struct_sharing_info = yes
+        ; !.DumpOptions ^ dump_unify_compare_preds = yes
+        ; !.DumpOptions ^ dump_structured_insts = yes
+        )
+    then
+        !DumpOptions ^ dump_predicates := yes
+    else
+        true
+    ).
 
 :- pred apply_dump_option(char::in,
     hlds_dump_options::in, hlds_dump_options::out) is det.

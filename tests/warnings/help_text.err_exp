@@ -1,6 +1,6 @@
 Name: mmc - Melbourne Mercury Compiler
 Copyright (C) 1993-2012 The University of Melbourne
-Copyright (C) 2013-2026 The Mercury team
+Copyright (C) 2013-2027 The Mercury team
 Usage: mmc [<options>] <arguments>
 
 Arguments:
@@ -4099,7 +4099,46 @@ Options for developers only
     --dump-hlds-options <options>
         With `--dump-hlds', include extra detail in the dump. Each type of
         detail is included in the dump if its corresponding letter occurs in
-        the option argument (see the Mercury User's Guide for details).
+        the option argument. The set available of letters, and the details
+        whose printing each letter calls for, are as follows.
+        
+        a: argument modes in unifications
+        b: builtin vs nonbuiltin
+        c: contexts of goals and types
+        d: goal determinisms
+        e: region-based memory management annotations
+        f: follow_vars sets of goals
+        g: goal features
+        i: variables whose instantiation changes in a goal
+        l: pred/mode ids and unify contexts of callees
+        m: mode information about clauses
+        n: nonlocal variables of goals
+        p: variable births and deaths
+        r: resume points of goals
+        s: store maps of goals
+        t: termination analysis results
+        u: unification details, including categories
+        v: variable numbers in variable names
+        x: the predicate table
+        y: structured insts in the arg-modes of unifications
+        z: purity annotations on impure and semipure goals
+        A: argument passing information
+        B: mode constraint information
+        C: clause information
+        D: instmap deltas of goals
+        G: compile-time garbage collection annotations
+        I: imported predicates
+        L: restrict type table entries to local definitions
+        M: mode and inst tables
+        O: structure of the call graph
+        P: goal id and path information
+        R: information about possible reuse
+        S: structure sharing information
+        T: type and typeclass tables
+        U: unify and compare predicate in the predicate table
+        X: global structures for constant terms
+        Y: use indentation in insts to show structure
+        Z: global structures for call and answer tables
 
     PRIVATE OPTION
     --dump-hlds-inst-limit <N>

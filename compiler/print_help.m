@@ -2099,7 +2099,7 @@ reflow_lines(Format, LineLen, Pieces, CindexTopics, FindexTopics,
         0, _CurLineLen, cord.init, CurLine1, cord.init, FinishedLineCord1),
     CindexTopics = cord.list(CindexCord),
     FindexTopics = cord.list(FindexCord),
-    finish_cur_line(CurLine1, FinishedLineCord1, FinishedLineCord),
+    finish_cur_line_ignore(CurLine1, FinishedLineCord1, FinishedLineCord),
     FinishedLines = cord.list(FinishedLineCord).
 
     % The pieces of the current line.
@@ -2315,8 +2315,49 @@ reflow_lines_loop_over_lines(Format, LineLen, Pieces, !CindexCord, !FindexCord,
             reflow_lines_loop_over_words(LineLen, Words, !CurLine, !CurLineLen,
                 !FinishedLineCord)
         ;
+            HeadPiece = table_start(TableKindStr),
+            finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord),
+            (
+                Format = help_plain_text
+            ;
+                Format = help_texinfo,
+                add_word(LineLen, "@table", !CurLine, !CurLineLen,
+                    !FinishedLineCord),
+                add_word(LineLen, TableKindStr, !CurLine, !.CurLineLen, _,
+                    !FinishedLineCord),
+                finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord)
+            )
+        ;
+            HeadPiece = table_item(HelpStr, TexInfoStr),
+            (
+                Format = help_plain_text,
+                % Finish the PREVIOUS table item, if any.
+                finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord),
+                add_word(LineLen, HelpStr, !CurLine, !CurLineLen,
+                    !FinishedLineCord)
+            ;
+                Format = help_texinfo,
+                % Finish the PREVIOUS table item, if any.
+                finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord),
+                add_word(LineLen, "@item", !CurLine, !CurLineLen,
+                    !FinishedLineCord),
+                add_word(LineLen, TexInfoStr, !CurLine, !.CurLineLen, _,
+                    !FinishedLineCord),
+                finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord)
+            )
+        ;
+            HeadPiece = table_end,
+            % Finish the PREVIOUS table item (there should be one).
+            finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord),
+            (
+                Format = help_plain_text
+            ;
+                Format = help_texinfo,
+                cord.snoc("@end table", !FinishedLineCord)
+            )
+        ;
             HeadPiece = blank_line,
-            finish_cur_line(!.CurLine, !FinishedLineCord),
+            finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord),
             (
                 Format = help_plain_text,
                 cord.snoc("", !FinishedLineCord)
@@ -2324,9 +2365,7 @@ reflow_lines_loop_over_lines(Format, LineLen, Pieces, !CindexCord, !FindexCord,
                 Format = help_texinfo,
                 cord.snoc("", !FinishedLineCord),
                 cord.snoc("@sp 1", !FinishedLineCord)
-            ),
-            !:CurLine = cord.init,
-            !:CurLineLen = 0
+            )
         ;
             HeadPiece = help_text_only(HelpTextPieces),
             (
@@ -2432,22 +2471,30 @@ add_word(LineLen, Word, !CurLine, !CurLineLen, !FinishedLineCord) :-
             cord.snoc(Word, !CurLine),
             !:CurLineLen = NextLineLen
         else
-            finish_cur_line(!.CurLine, !FinishedLineCord),
+            finish_cur_line_ignore(!.CurLine, !FinishedLineCord),
             !:CurLine = cord.singleton(Word),
             !:CurLineLen = WordLen
         )
     ).
 
-:- pred finish_cur_line(cur_line::in,
+:- pred finish_cur_line_ignore(cur_line::in,
     finished_lines::in, finished_lines::out) is det.
 
-finish_cur_line(CurLine, !FinishedLineCord) :-
-    FinishedLine = string.append_list(cord.list(CurLine)),
+finish_cur_line_ignore(CurLine, !FinishedLineCord) :-
+    finish_cur_line(CurLine, _, _, !FinishedLineCord).
+
+:- pred finish_cur_line(cur_line::in, cur_line::out, int::out,
+    finished_lines::in, finished_lines::out) is det.
+
+finish_cur_line(!CurLine, !:CurLineLen, !FinishedLineCord) :-
+    FinishedLine = string.append_list(cord.list(!.CurLine)),
     ( if FinishedLine = "" then
         true
     else
         cord.snoc(FinishedLine, !FinishedLineCord)
-    ).
+    ),
+    !:CurLine = cord.init,
+    !:CurLineLen = 0.
 
 %---------------------------------------------------------------------------%
 %---------------------------------------------------------------------------%

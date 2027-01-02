@@ -1,7 +1,7 @@
 %---------------------------------------------------------------------------%
 % vim: ft=mercury ts=4 sw=4 et
 %---------------------------------------------------------------------------%
-% Copyright (C) 2025 The Mercury team.
+% Copyright (C) 2025, 2027 The Mercury team.
 % This file may only be copied under the terms of the GNU General
 % Public License - see the file COPYING in the Mercury distribution.
 %---------------------------------------------------------------------------%
@@ -231,6 +231,13 @@
     ;       var(string, string)                 % @var{str1}str2
     ;       file_var(string, string)            % @file{@var{str1}.str2}
     ;       file_var(string, string, string)    % @file{@var{str1}.str2}str3
+    %       The argument of table_start is what goes after "@table";
+    %       in the texinfo output; it can be e.g. "@asis".
+    ;       table_start(string)                 % @table S
+    %       The first argument of table_item is for the help text;
+    %       the second argument is what goes after @item in the texinfo output.
+    ;       table_item(string, string)          % @item @samp{A}
+    ;       table_end                           % @end table
     ;       blank_line
     ;       help_text_only(list(help_piece))    %
     ;       texinfo_only(list(help_piece))      %
